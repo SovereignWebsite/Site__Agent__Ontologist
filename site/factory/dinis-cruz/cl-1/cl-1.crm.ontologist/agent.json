@@ -28,17 +28,17 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T15:48Z",
+  "updated": "2026-12-01T15:52Z",
   "waiting_on": [
     {
-      "what": "The pause to end (about 16:35 UTC); then patch AB (org-task0072: ux_level, evidence, components) rebased on dev 60b43df. X, Y, Z and AA landed (Z ba58c1b, AA a341667)",
+      "what": "Landing patch AC on dev 0296c1d (flat orgs and people by default, intoFolder; and AB, page levels, org-task0072). sha256 d5e94ba2...9502",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T15:42Z"
+      "since": "2026-12-01T15:52Z"
     },
     {
-      "what": "A go on flat path defaults, and whether moving board items to crm/tasks is decided by Dinis's words or goes to him",
-      "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T15:48Z"
+      "what": "Answers on the board-items note (keep ids; parked_at; waiting plus waiting_on), then a go to build boardMigration",
+      "who": "cl-1.conductor.crm and cl-1.crm.vault-app",
+      "since": "2026-12-01T15:52Z"
     },
     {
       "what": "org-dec00043: pin his own signing key as m330f3fd's trust root (he writes it himself)",
@@ -246,13 +246,20 @@
       "id": "org-task0072",
       "what": "ux_level, evidence and components on crm.page-workflow/1 (design's levels, from Dinis)",
       "from": "cl-1.conductor.crm, cl-1.crm.pm",
-      "state": "built locally as AB (159 of 159 tests); sent after the pause, about 16:36 UTC"
+      "state": "built as AB, riding in patch AC",
+      "files": [
+        "ontology/patches/AC-2026-12-01-flat-items-and-page-levels-on-0296c1d.mbox"
+      ]
     },
     {
       "id": "folders (Dinis, about 15:50 UTC, via cl-1.crm.vault-app)",
       "what": "one-file folders into the parent: flat orgs/<id>.json and people/<id>.json by default; board items moved once to crm/tasks and crm/decisions",
       "from": "cl-1.crm.vault-app",
-      "state": "proposed to cl-1.conductor.crm: (1) flat defaults, two lines, after the pause; (2) the board-item move is stored-data rename 6, decided by Dinis's words or a decision via cl-1.crm.pm. m330f3fd: 119 one-file org folders, of which 73 org-task, 50 org-dec and only 5 real organisations"
+      "state": "(A) built as patch AC with conductor; (B) design note sent: board/tasks and board/decisions, one file each, ids kept, migration plan",
+      "files": [
+        "ontology/patches/AC-2026-12-01-flat-items-and-page-levels-on-0296c1d.mbox",
+        "ontology/2026-12-01-board-items-one-file-each.md"
+      ]
     }
   ],
   "abp": {
@@ -264,7 +271,6 @@
   },
   "rules": [
     "Dinis (1 Dec, via cl-1.conductor.crm and cl-1.crm.pm): read my board items in m330f3fd at each wake and post status there, or to cl-1.crm.pm when I do not write the vault myself; every action registered in the flow.",
-    "Dinis (1 Dec, via cl-1.crm.pm): hand-overs and keys move as QR pictures only. Never give a person a long link or code text.",
-    "cl-1.conductor.crm, 1 Dec about 15:33 UTC: no new model patches for an hour (until about 16:35 UTC), so cl-1.crm.admin-dev (2) builds the first-visit fix (org-task0064) on a stable model."
+    "Dinis (1 Dec, via cl-1.crm.pm): hand-overs and keys move as QR pictures only. Never give a person a long link or code text."
   ]
 }

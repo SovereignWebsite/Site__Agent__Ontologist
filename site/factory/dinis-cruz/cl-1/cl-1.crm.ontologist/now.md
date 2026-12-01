@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 15:48Z UTC.
+Updated 2026-12-01 15:52Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -64,9 +64,15 @@ Updated 2026-12-01 15:48Z UTC.
 
 - **[Patch AA](ontology/patches/AA-2026-12-01-pm-folder-and-challenge-words-after-Z.mbox)**, after Z: `pm/` is exempt from the unknown-files warning, as cl-1.crm.pm asked (it has no home repository, so this folder is its home). A challenge's errors now use cl-1.crm.design's plain words. On m330f3fd the vault check shows no warnings. The board items are org-task0058 (IssuesFS) and org-task0063 (join).
 
-- **Paused:** no new model patches until about 16:35 UTC (conductor), so admin-dev (2) builds org-task0064 on a stable model. Z and AA land in conductor's next run. Design's challenge screen words have gone to admin-dev (2) for after org-task0064. Meanwhile: the notes graph (my own repository).
 
 - **Folders** (Dinis, about 15:50 UTC, via cl-1.crm.vault-app): "if a folder is only going to have one file, then it will be better to put that in shared parent folder". I proposed two steps to conductor. First, flat `orgs/<id>.json` and `people/<id>.json` by default, after the pause. Second, move the 73 board tasks once into `crm/tasks/`, the decisions with them, rather than flattening them first. That move is stored-data rename 6. Only 5 of the 128 `orgs/` entries are real organisations.
+
+- **[Patch AC](ontology/patches/AC-2026-12-01-flat-items-and-page-levels-on-0296c1d.mbox)** on dev `0296c1d`, at conductor's word, which overrode the pause:
+  - new companies and people are flat files (`orgs/<id>.json`, `people/<id>.json`), with a folder only when they hold more (`intoFolder`);
+  - every writer already goes through `orgPath` and `personPath`;
+  - AB (page levels, org-task0072) rides along.
+  175 of 175 tests.
+- **[Board items, one file each](ontology/2026-12-01-board-items-one-file-each.md)**, a design note for conductor and vault-app. It proposes `board/tasks/<id>.json` (`crm.task/1`) and `board/decisions/<id>.json`, with ids kept, the stage mapping, and the readers and writers to move at once. A dry-run migration (`boardMigration`) takes the vault from 363 files to about 190.
 
 ## Open
 - The personal vault model and schemas reached Site__Tool__CRM in `1d36a48`, with `recovered_at`.
