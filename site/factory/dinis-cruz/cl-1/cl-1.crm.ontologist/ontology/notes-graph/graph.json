@@ -12,7 +12,7 @@
     "article": 3,
     "fix": 8,
     "agent": 1,
-    "guidance": 6
+    "guidance": 13
   },
   "nodes": [
     {
@@ -81,6 +81,67 @@
       "label": "see the sherpa's walk; design-side review by cl-1.crm.design"
     },
     {
+      "id": "guidance:G74",
+      "type": "guidance",
+      "label": "One label, one destination: links that share a name go to the same place",
+      "verdict": "bad, fixed (v0.1.92)",
+      "for": [
+        "dev",
+        "design",
+        "onboarding"
+      ]
+    },
+    {
+      "id": "guidance:G75",
+      "type": "guidance",
+      "label": "Test every primary button at 320 px and 390 px: buttons wrap, labels stay short",
+      "verdict": "bad, fixed (v0.1.92)",
+      "for": [
+        "dev",
+        "design"
+      ]
+    },
+    {
+      "id": "guidance:G76",
+      "type": "guidance",
+      "label": "Name doors by who walks through them; an advanced page opens with a line sending the wrong reader to the right page",
+      "verdict": "bad, fixed (v0.1.92)",
+      "for": [
+        "design",
+        "onboarding"
+      ]
+    },
+    {
+      "id": "guidance:G79",
+      "type": "guidance",
+      "label": "A question waiting for someone is findable from the board and from Today, and an overdue one is marked like an overdue next step",
+      "verdict": "does not work, still open (v0.1.92)",
+      "for": [
+        "design",
+        "dev"
+      ]
+    },
+    {
+      "id": "guidance:G80",
+      "type": "guidance",
+      "label": "A confirm step leads with a plain summary; the exact files fold under \"Show the files\"",
+      "verdict": "bad, proposal, still open (v0.1.92)",
+      "for": [
+        "design",
+        "dev"
+      ]
+    },
+    {
+      "id": "guidance:G82",
+      "type": "guidance",
+      "label": "On a phone, lead with one way in and fold the rest under \"Other ways\"",
+      "verdict": "bad, proposal, still open (v0.1.92)",
+      "for": [
+        "design",
+        "onboarding"
+      ]
+    },
+    {
       "id": "guidance:G83",
       "type": "guidance",
       "label": "Working pages use the width; reading pages keep a reading measure",
@@ -137,6 +198,16 @@
       "verdict": "bad, fix sent",
       "for": [
         "onboarding",
+        "design",
+        "dev"
+      ]
+    },
+    {
+      "id": "guidance:G92",
+      "type": "guidance",
+      "label": "The task before the chrome on a phone",
+      "verdict": "bad",
+      "for": [
         "design",
         "dev"
       ]
@@ -429,6 +500,86 @@
   ],
   "edges": [
     {
+      "from": "guidance:G74",
+      "rel": "indexes",
+      "to": "issue:crm-ux-008"
+    },
+    {
+      "from": "guidance:G74",
+      "rel": "states",
+      "to": "principle:p-one-label-one-target"
+    },
+    {
+      "from": "guidance:G75",
+      "rel": "indexes",
+      "to": "issue:crm-ux-007"
+    },
+    {
+      "from": "guidance:G75",
+      "rel": "states",
+      "to": "principle:p-let-buttons-wrap-nothing-wider-than-the-"
+    },
+    {
+      "from": "guidance:G76",
+      "rel": "indexes",
+      "to": "issue:crm-ux-009"
+    },
+    {
+      "from": "guidance:G76",
+      "rel": "states",
+      "to": "principle:p-one-path-for-a-newcomer-expert-routes-fo"
+    },
+    {
+      "from": "guidance:G79",
+      "rel": "indexes",
+      "to": "issue:crm-ux-014"
+    },
+    {
+      "from": "guidance:G79",
+      "rel": "states",
+      "to": "principle:p-what-waits-on-you-shows-where-you-alread"
+    },
+    {
+      "from": "guidance:G80",
+      "rel": "indexes",
+      "to": "issue:crm-ux-012"
+    },
+    {
+      "from": "guidance:G80",
+      "rel": "indexes",
+      "to": "issue:crm-ux-013"
+    },
+    {
+      "from": "guidance:G80",
+      "rel": "states",
+      "to": "principle:p-inputs-before-the-button-that-submits-th"
+    },
+    {
+      "from": "guidance:G80",
+      "rel": "states",
+      "to": "principle:p-show-people-sentences-not-data-structure"
+    },
+    {
+      "from": "guidance:G82",
+      "rel": "indexes",
+      "to": "issue:crm-ux-011"
+    },
+    {
+      "from": "guidance:G82",
+      "rel": "indexes",
+      "to": "issue:crm-ux-015"
+    },
+    {
+      "from": "guidance:G82",
+      "rel": "states",
+      "to": "principle:p-one-primary-action-per-step-the-rest-fol"
+    },
+    {
+      "from": "guidance:G82",
+      "rel": "states",
+      "to": "principle:p-the-answer-on-the-first-screen-phone-inc"
+    },
+    {
       "from": "guidance:G83",
       "rel": "indexes",
       "to": "issue:crm-ux-001"
@@ -487,6 +638,16 @@
       "from": "guidance:G88",
       "rel": "states",
       "to": "principle:p-one-path-one-set-of-words-the-same-steps"
+    },
+    {
+      "from": "guidance:G92",
+      "rel": "indexes",
+      "to": "issue:crm-ux-010"
+    },
+    {
+      "from": "guidance:G92",
+      "rel": "states",
+      "to": "principle:p-the-task-before-the-chrome-on-a-phone"
     },
     {
       "from": "issue:crm-ux-001",

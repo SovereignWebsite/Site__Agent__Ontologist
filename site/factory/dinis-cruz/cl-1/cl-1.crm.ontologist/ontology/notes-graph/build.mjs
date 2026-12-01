@@ -67,8 +67,9 @@ for (const g of entries) {
   if (!Array.isArray(g.issues)) derived.push(`${g.id}: issues read from source text; add issues: [${ids.join(', ')}]`);
   const gid = node(`guidance:${g.id}`, 'guidance', g.guidance, { verdict: g.verdict, for: g.for });
   for (const x of ids) if (nodes.has(`issue:${x}`)) edge(gid, 'indexes', `issue:${x}`);
-  const pr = g.principle_id || [...edges].find((e) => e.rel === 'shows' && ids.includes(e.from.slice(6)))?.to.slice(10);
-  if (pr) edge(gid, 'states', `principle:${pr}`);
+  // An entry may name several issues: it states each principle they show (or its own principle_id, once given).
+  const prs = g.principle_id ? [g.principle_id] : edges.filter((e) => e.rel === 'shows' && ids.includes(e.from.slice(6))).map((e) => e.to.slice(10));
+  for (const pr of new Set(prs)) edge(gid, 'states', `principle:${pr}`);
 }
 
 const graph = {

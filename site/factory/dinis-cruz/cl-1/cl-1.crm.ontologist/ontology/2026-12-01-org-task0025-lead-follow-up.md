@@ -62,11 +62,11 @@ For cl-1.conductor.crm. Model: `work/crm.dev.a` at `ee982ff`, plus patch B2 (`cr
 3. `owner_id` is an optional additive field on `crm.lead/1`. Existing leads are untouched; no v2.
 
 ## The model change
-[Patch D](patches/D-2026-12-01-comments-initiatives-on-bf2a599.patch) on `work/crm.dev.a` `bf2a599` adds:
+[Patch D2](patches/D2-2026-12-01-comments-initiatives-on-8c146cb.patch) on `work/crm.dev.a` `8c146cb` (after patch C landed as `55206c3`) adds:
 - `crm.comment/1`: `commentFile`, `checkComment`, `commentsOn`, `openBlockers`, `openCalls`, `COMMENT_KINDS`, `COMMENT_TARGETS`.
 - `crm.initiative/1`: `initiativeFile`, `checkInitiative`, `INITIATIVE_STAGES`, `leadInitiativesFile`.
 - Tasks: `claimTaskFile`, plus `taskFile`'s new fields and history.
 - Telling people: `taggedIn`, `notifyFiles`, and `alias` on `personFile`.
 - Comments and task history in `timeline`, and warnings for lead `initiatives`/`owner_id` and person `alias` that point nowhere.
 
-Results: 69 of 69 tests pass; with patch C on top, 72 of 72 and no drift. The screens come after, via admin-dev.
+It also brings their schemas into `crm/model/schemas/` (comment, initiative, and the new fields on task, lead and person) and the drift check's comparisons for `COMMENT_KINDS`, `COMMENT_TARGETS` and `INITIATIVE_STAGES`. Results on a clean tree run as CI does: 73 of 73 tests, no drift, leak scan OK, site and vault app build. Records the model writes validate against the schemas. The screens come after, via admin-dev.
