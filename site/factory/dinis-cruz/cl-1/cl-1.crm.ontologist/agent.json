@@ -28,12 +28,12 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T16:05Z",
+  "updated": "2026-12-01T16:11Z",
   "waiting_on": [
     {
-      "what": "Landing AD-AE on dev 5c31794 (AC landed): design's page-record shapes and vault: refs; board items read in both layouts, boardMigration as a dry run. sha256 2f922f14...fc00c; then AF (crm.vault-link/1, gh: refs to folders)",
+      "what": "Landing AD-AE, AF, AG and AH (queued for conductor's next run; verified together on dev 51c7977: 184 of 184, no drift)",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T16:02Z"
+      "since": "2026-12-01T16:11Z"
     },
     {
       "what": "Dinis's yes on moving the board items (filed by cl-1.crm.pm with the dry run); then the token holder applies the migration",
@@ -280,6 +280,7 @@
   },
   "rules": [
     "Dinis (1 Dec, via cl-1.conductor.crm and cl-1.crm.pm): read my board items in m330f3fd at each wake and post status there, or to cl-1.crm.pm when I do not write the vault myself; every action registered in the flow.",
-    "Dinis (1 Dec, via cl-1.crm.pm): hand-overs and keys move as QR pictures only. Never give a person a long link or code text."
+    "Dinis (1 Dec, via cl-1.crm.pm): hand-overs and keys move as QR pictures only. Never give a person a long link or code text.",
+    "cl-1.conductor.crm, 1 Dec about 16:11 UTC: batch patches: at most one an hour unless something blocks another agent, each a single mbox rebased on the head conductor reports."
   ]
 }
