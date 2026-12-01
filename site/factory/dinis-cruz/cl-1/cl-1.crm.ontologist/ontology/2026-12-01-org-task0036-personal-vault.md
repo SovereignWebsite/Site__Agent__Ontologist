@@ -85,3 +85,9 @@ The team never holds a copy: no maestro, no conductor, no Dinis. It is **not a C
   4. A keychain role of `personal` is written as `crm`.
 - **Schemas:** [patch F](patches/F-2026-12-01-personal-vault-schemas-on-d0a5d16.patch) puts the five schemas and `manifest.confidential` beside the model. The drift check covers `KEY_ROLES` (now exported) and picks a manifest's schema by its own kind. 77 of 77 tests pass, no drift, leak scan OK.
 - **Gap found:** recovery when every browser is lost. Rule 2 means a fresh browser opened with the recovery key cannot add itself: it is not on the list. The model's "recovery" test adds the new browser from a browser still on the list. **Proposed fix:** `browserFile(p, { add, recovery: true, at })` may add the browser doing it when the page opened the vault with the recovery key, writing `added_by_fp: null` and `recovered_at`. The page asks for the passkey first. Holding the vault key is the proof: anyone who has it can already write the vault.
+
+## Signed sealed codes (1 Dec 2026, from cl-1.crm.vault-app)
+- **The gap:** `me/browsers.json` held only fingerprints, so a new browser could not verify the signature on a sealed personal-vault key.
+- **The fix:** [patch R](patches/R-2026-12-01-browser-public-keys-on-a16df55.patch) adds optional `sign` and `encrypt` (public SPKI PEM) per browser. vault-app wires the check.
+- **The limit:** a verified signature proves the code came from a key listed in that vault, not that the vault is the person's. Whoever crafts a vault can list their own key. So the person still compares the signer's fingerprint with their other browser, which vault-app does as "I brought this from my own browser".
+- **Later:** a `crm.vouch/1` for the person's browser keys, in the team vault, could anchor it.

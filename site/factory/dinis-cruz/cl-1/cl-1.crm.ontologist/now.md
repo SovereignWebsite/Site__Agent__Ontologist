@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 14:46Z UTC.
+Updated 2026-12-01 14:47Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -27,6 +27,8 @@ Updated 2026-12-01 14:46Z UTC.
 - cl-1.crm.pm: agent fields go in one optional `agent` object on `crm.person/1`, with `session` as the current link only.
 
 - **org-task0045** (due 5 Dec): [plan: flows, agent views, ids and trust](ontology/2026-12-01-plan-flows-views-ids-trust.md), from Dinis's four asks: agreed. Conductor said yes. Part 1, flows, landed (`64dffdb`). The `key_fp` check landed (`e5072dc`). Part 2, agent views, landed (`de233e9`). `title` and `confidential` landed (`49a17be`). Part 3, ids, landed (`91b0f19`). Part 4, trust, landed (P: `crm.vouch/1`, trust root, `decider`). All four parts are in. [Patch Q](ontology/patches/Q-2026-12-01-lead-refs-on-c50b760.patch) follows: refs on leads, for the PM. The first view is "what waits on Dinis, by flow": 33 board items and 32 open decisions on m330f3fd. Patches go as GitHub links (conductor, 14:26 UTC).
+
+- org-task0036: [patch R](ontology/patches/R-2026-12-01-browser-public-keys-on-a16df55.patch) adds each browser's public keys, so sealed codes can be verified, with the limit stated. crm.ios's agent name was fixed by the historian (`crm.ios@sgit.dinis`).
 
 ## Open
 - The personal vault model and schemas reached Site__Tool__CRM in `1d36a48`, with `recovered_at`.

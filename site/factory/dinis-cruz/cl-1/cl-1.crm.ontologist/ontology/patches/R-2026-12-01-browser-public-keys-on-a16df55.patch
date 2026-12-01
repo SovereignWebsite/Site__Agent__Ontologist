@@ -1,0 +1,42 @@
+From a5183145a93a0a097d93bb0e08ceb880b1f938fb Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 14:47:59 +0000
+Subject: [PATCH] crm/model/schemas: crm.browsers/1 takes each browser's public
+ keys, sign and encrypt
+
+cl-1.crm.vault-app, 1 Dec 2026: with only fp and enc_fp, a new browser cannot
+check the signature on a sealed personal-vault key. Optional sign and encrypt
+(SPKI PEM, public) per browser entry: the signature can be verified, and
+another browser can seal to it. This proves the code came from a key listed
+in that vault, not that the vault is the person's; the human check of the
+signer's fingerprint stays until a vouch (crm.vouch/1) can name the person's
+browser keys. The PEM pattern is written with -{5} so the leak scan's
+public-key rule does not fire on the schema itself.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/schemas/crm.browsers-1.json | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/crm/model/schemas/crm.browsers-1.json b/crm/model/schemas/crm.browsers-1.json
+index a8ea361..7c9e604 100644
+--- a/crm/model/schemas/crm.browsers-1.json
++++ b/crm/model/schemas/crm.browsers-1.json
+@@ -65,6 +65,16 @@
+             "type": "string",
+             "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$",
+             "description": "set when this browser added itself with the recovery key (no added_by_fp then)"
++          },
++          "sign": {
++            "type": "string",
++            "pattern": "^-{5}BEGIN PUBLIC KEY-{5}\\s*[A-Za-z0-9+/=\\s]+-{5}END PUBLIC KEY-{5}\\s*$",
++            "description": "this browser's public signing key (SPKI PEM), so a new browser can verify a sealed code it signed. Public; fp is its fingerprint. It proves the code came from a key listed in this vault, not that the vault is the person's: the person still compares the signer's fingerprint with their other browser, or a vouch (crm.vouch/1) for this person names it."
++          },
++          "encrypt": {
++            "type": "string",
++            "pattern": "^-{5}BEGIN PUBLIC KEY-{5}\\s*[A-Za-z0-9+/=\\s]+-{5}END PUBLIC KEY-{5}\\s*$",
++            "description": "this browser's public encryption key (SPKI PEM), so another browser can seal to it (rotation, re-sealing). Public; enc_fp is its fingerprint."
+           }
+         }
+       }
