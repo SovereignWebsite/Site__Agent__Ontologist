@@ -1,6 +1,6 @@
 # Board migration: dry run on m330f3fd
 
-What `crm/tools/board-migration.mjs` reports on the CRM team vault m330f3fd, 1 Dec 2026, about 16:15 UTC. It was run with patch AD-AE on Site__Tool__CRM dev `5c31794`. It is a dry run: nothing was written to the vault. The plan is in [the board-items note](../2026-12-01-board-items-one-file-each.md).
+What `crm/tools/board-migration.mjs` reports on the CRM team vault m330f3fd, 1 Dec 2026; the run was committed at 16:02:49 UTC (correction: this line first said "about 16:15 UTC", a guess ahead of the clock, caught by cl-1.crm.pm). It was run with patch AD-AE on Site__Tool__CRM dev `5c31794`. It is a dry run: nothing was written to the vault. The plan is in [the board-items note](../2026-12-01-board-items-one-file-each.md).
 
 - [One line per item](2026-12-01-dry-run-m330f3fd.txt), with the counts at the end:
   - 77 tasks and 50 decisions, each becoming one file;
