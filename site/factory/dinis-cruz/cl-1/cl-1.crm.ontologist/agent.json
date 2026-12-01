@@ -28,7 +28,7 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T16:23Z",
+  "updated": "2026-12-01T16:29Z",
   "waiting_on": [
     {
       "what": "Landing AH and design's nine page records (AD-AE, AF, AG landed: 6b71566, d8a1150, 5258367, ae6738e; dev 3ed7ef3)",
@@ -273,7 +273,12 @@
     {
       "id": "next hourly patch",
       "what": "held for the next hourly patch: a test that a new decision goes to crm/decisions/ without the board layout (the lander's gap)",
-      "state": "held for about 17:10 UTC (reminder set): the decision-path test"
+      "state": "held for about 17:10 UTC (reminder set): the decision-path test (f443079), and the member person type for org-task0078 (ddba32c)"
+    },
+    {
+      "id": "org-task0078 (cl-1.crm.pm)",
+      "what": "a new member's welcome is empty: a nameless member person written at sealed",
+      "state": "built locally (memberFile, type member, personLabel); goes in the 17:10 patch"
     }
   ],
   "abp": {

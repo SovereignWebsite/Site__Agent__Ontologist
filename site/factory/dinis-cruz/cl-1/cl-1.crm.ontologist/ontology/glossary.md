@@ -9,7 +9,7 @@ The words users see, what each means, and where it lives in the model. Kept by c
 | **Company** | An organisation the team deals with. In the team vault, also an account (`org-acc*`) or the team (`org-team*`) | `crm.org/1`, `orgs/<id>` |
 | **Person** | Anyone recorded in the CRM | `crm.person/1`, `people/<id>` |
 | **Contact** | A person with no `type`: someone outside the team | `crm.person/1` without `type` |
-| **Team member, Agent, Made-up person** | A person with `type` `team`, `agent` or `synthetic` | `person.type` |
+| **Team member, Agent, Made-up person, Member** | A person with `type` `team`, `agent`, `synthetic` or `member`. A member joined the team's CRM and may have no name until they write it ("New member") | `person.type` |
 | **Lead** | A company's place in the sales pipeline: stage, owner, next step | `crm.lead/1`, `crm/leads/<org-id>` |
 | **Task** | A piece of the team's work, owned by one agent or person (proposed; today a company plus a lead, `org-task*`) | `crm.task/1`, `crm/tasks/<id>` (patch B) |
 | **Decision** | A question with 2 to 6 options, a recommendation and an answer | `crm.decision/1`, `crm/decisions/<id>` |
