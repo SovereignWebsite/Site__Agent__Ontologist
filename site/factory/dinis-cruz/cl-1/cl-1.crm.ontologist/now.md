@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 22:22Z UTC.
+Updated 2026-12-01 22:23Z UTC.
 
 ## Done
+
+- **Notes graph** rebuilt on dev 5db7675 (org-task0030): two pages moved from U2 to U3; 206 links. m330f3fd: no drift.
 
 - **AP landed** as 6ef87ce, on admin-dev (6)'s 670430c (member menu after walk 16). Nothing of mine is with conductor.
 

@@ -823,7 +823,7 @@
       "label": "/app/#/today",
       "record": "today",
       "question": "What should I do first today?",
-      "ux_level": 2,
+      "ux_level": 3,
       "href": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/admin/page-workflows/today.json"
     },
     {
@@ -832,7 +832,7 @@
       "label": "Welcome",
       "record": "welcome",
       "question": "I have just opened this vault for the first time: what is it, what do I do first, and where do I stand?",
-      "ux_level": 2,
+      "ux_level": 3,
       "href": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/admin/page-workflows/welcome.json"
     },
     {
