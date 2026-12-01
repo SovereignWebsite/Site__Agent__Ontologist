@@ -28,10 +28,10 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T15:29Z",
+  "updated": "2026-12-01T15:31Z",
   "waiting_on": [
     {
-      "what": "Landing patch W (crm.join/1, For you hand-overs; sha256 0c1e5515...045c) then X (the challenge kind; sha256 ee919174...06e7), then Y (unknown vault files named; the clock check reads only past times; sha256 425ac575...94e4), on dev 9995dae (V landed as e79b2a1, 535ed6d)",
+      "what": "Landing patch W (crm.join/1, For you hand-overs; sha256 0c1e5515...045c) then X (the challenge kind; sha256 ee919174...06e7), then Y (unknown vault files named; the clock check reads only past times; sha256 425ac575...94e4), then Z (EDGES and edgesOf), on dev 9995dae (V landed as e79b2a1, 535ed6d)",
       "who": "cl-1.conductor.crm",
       "since": "2026-12-01T15:27Z"
     },
@@ -204,11 +204,12 @@
     {
       "id": "IssuesFS (Dinis's memo, via cl-1.crm.librarian)",
       "what": "map IssuesFS's ontology, taxonomy and lexicon ideas into the CRM model",
-      "state": "conductor's order: (1) challenge kind, patch X; (2) unknown files reported, patch Y; (3) EDGES and edgesOf, next",
+      "state": "all three built: X (challenge kind), Y (unknown files), Z (EDGES and edgesOf); with cl-1.conductor.crm",
       "files": [
         "ontology/2026-12-01-issuesfs-into-the-crm-model.md",
         "ontology/patches/X-2026-12-01-challenge-kind-after-W.mbox",
-        "ontology/patches/Y-2026-12-01-unknown-vault-files-after-X.mbox"
+        "ontology/patches/Y-2026-12-01-unknown-vault-files-after-X.mbox",
+        "ontology/patches/Z-2026-12-01-typed-edges-after-Y.mbox"
       ]
     },
     {

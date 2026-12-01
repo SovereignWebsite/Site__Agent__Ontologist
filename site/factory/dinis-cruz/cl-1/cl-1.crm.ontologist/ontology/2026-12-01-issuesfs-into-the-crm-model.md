@@ -76,3 +76,11 @@ The reclassification itself is a stage or type change with a history line (`task
 3. `EDGES` and `edgesOf` (model and drift; then the notes graph reads it).
 
 Patches as before, each after V lands.
+
+## Decided and built
+- **Order (cl-1.conductor.crm, 1 Dec 2026):** the challenge first, then unknown files, then edges.
+- **Built:**
+  - [patch X](patches/X-2026-12-01-challenge-kind-after-W.mbox) (the `challenge` kind);
+  - [patch Y](patches/Y-2026-12-01-unknown-vault-files-after-X.mbox) (unknown files named, as a warning);
+  - [patch Z](patches/Z-2026-12-01-typed-edges-after-Y.mbox) (`EDGES`, `vaultEdges` and `edgesOf`: 31 edges, inverses derived).
+- **Next:** the notes graph reads `EDGES` instead of its own joins.
