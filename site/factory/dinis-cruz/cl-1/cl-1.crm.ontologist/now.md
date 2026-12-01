@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 15:27Z UTC.
+Updated 2026-12-01 15:29Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -57,6 +57,8 @@ Updated 2026-12-01 15:27Z UTC.
 - **[Patch W](ontology/patches/W-2026-12-01-join-and-for-you-handover-on-9995dae.mbox)**, rebased on dev `9995dae`, for cl-1.crm.vault-app (org-task0063, self-serve join): `crm.join/1` (`checkJoin`, `joinCode`, `joinMatches`), and For you's schemas with a `handover` item kind. The drift check validates `site/app/for/`. 148 of 148 tests.
 
 - **[Patch X](ontology/patches/X-2026-12-01-challenge-kind-after-W.mbox)**, after W: the `challenge` comment kind (conductor's first IssuesFS pick). A challenge on a decision, task or page never changes it, and stays open until resolved. The decision shows "1 open challenge". 155 of 155 tests.
+
+- **[Patch Y](ontology/patches/Y-2026-12-01-unknown-vault-files-after-X.mbox)**, after X: `drift-check --vault` names JSON files that match no schema, as a warning (on m330f3fd: `pm/agent.json`). It also fixes V's clock check, which now reads only `at` and `*_at`, because a `due` date is meant to be in the future. 156 of 156 tests.
 
 ## Open
 - The personal vault model and schemas reached Site__Tool__CRM in `1d36a48`, with `recovered_at`.
