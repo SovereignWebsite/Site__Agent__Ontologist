@@ -28,12 +28,17 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T15:20Z",
+  "updated": "2026-12-01T15:21Z",
   "waiting_on": [
     {
       "what": "Landing patch V on dev 3adad87 (U1 to U4 landed): page workflows in the repository, comments on a page, decision titles (warning first), guide view, done_when and nextForYou, crm.recipient/1, times ahead of the clock. sha256 85082b57...136e",
       "who": "cl-1.conductor.crm",
       "since": "2026-12-01T15:20Z"
+    },
+    {
+      "what": "Which of the IssuesFS proposals to build, and in what order",
+      "who": "cl-1.conductor.crm",
+      "since": "2026-12-01T15:21Z"
     },
     {
       "what": "org-dec00043: pin his own signing key as m330f3fd's trust root (he writes it himself)",
@@ -204,7 +209,10 @@
     {
       "id": "IssuesFS (Dinis's memo, via cl-1.crm.librarian)",
       "what": "map IssuesFS's ontology, taxonomy and lexicon ideas into the CRM model",
-      "state": "to read: the librarian's research note 53f7c94 and Issues-FS__Docs"
+      "state": "note written: three proposals (unknown files reported, a challenge comment kind, EDGES and edgesOf); waiting on cl-1.conductor.crm",
+      "files": [
+        "ontology/2026-12-01-issuesfs-into-the-crm-model.md"
+      ]
     },
     {
       "id": "done_when, recipients, clock check",
