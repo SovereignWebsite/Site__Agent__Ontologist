@@ -1,0 +1,247 @@
+From e09a33fb0a9f3194969853609b8e6d487a6e5015 Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 15:26:55 +0000
+Subject: [PATCH] crm/model: a challenge to a decision, task or page, which
+ never changes it
+
+Dinis Cruz, 1 Dec 2026 (memo, about 15:03 UTC): "we might have made a design
+decision that they can challenge", and "what they might describe a bug might be
+a feature". From the IssuesFS note (disputed edges); cl-1.conductor.crm chose it
+first. crm.comment/1 gains kind 'challenge', on a decision (answered or not), a
+task or a page, starting its own thread; a 'resolved' reply closes it, as for a
+blocker. openChallenges, challengeLabel ("1 open challenge"),
+challengedDecisions (answered or closed decisions with open challenges, for the
+decider), challenges and challenge_label on decisionQueue rows, a 'challenge'
+flow (twelve machines) and its counts in flowCounts. Schema, flows, tests.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs                    | 33 ++++++++++++++++---
+ crm/model/flows/challenge.json       | 32 +++++++++++++++++++
+ crm/model/schemas/crm.comment-1.json |  3 +-
+ crm/tests/challenge.test.mjs         | 48 ++++++++++++++++++++++++++++
+ crm/tests/comments.test.mjs          |  2 +-
+ crm/tests/drift.test.mjs             |  2 +-
+ 6 files changed, 113 insertions(+), 7 deletions(-)
+ create mode 100644 crm/model/flows/challenge.json
+ create mode 100644 crm/tests/challenge.test.mjs
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index 4235758..c03e6e5 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -1400,7 +1400,8 @@ export function decisionQueue(v, now = Date.now()) {
+     const due = decisionDueAt(d), db = decisionBlocks(v, decisionKey(d)), blocked = db.items.length + db.people.length, waits = !!String(d.if_you_wait || '').trim();
+     const tier = (due != null && due <= today + DAYMS && waits) || blocked >= 2 ? 'now' : (due != null && due <= today + 7 * DAYMS) || blocked === 1 ? 'week' : 'later';
+     const asked = Date.parse(d.asked_at || '') || null;
+-    return { id: decisionKey(d), about: d.task ? 'task' : 'company', name: name(d), d, tier, blocked,
++    const challenges = openChallenges(v, 'decision', decisionKey(d)).length;
++    return { id: decisionKey(d), about: d.task ? 'task' : 'company', name: name(d), d, tier, blocked, challenges, challenge_label: challengeLabel(challenges),
+       hard: due != null && waits && due <= today + DAYMS, overdue: due != null && due < now,
+       stale: tier === 'later' && asked != null && now - asked > 7 * DAYMS, due, asked };
+   });
+@@ -1688,7 +1689,13 @@ export function pageWorkflowFile(pw) {
+ // on.type is lead (id: the company id; a comment on a company is on its lead), task, initiative or decision (its key).
+ // A comment is never edited: a reply, a resolution and a booked call are new comments. kind: comment; blocker (open until
+ // a 'resolved' reply); call (asks for a call: call.with, call.slots?; a reply carrying call.booked books it); resolved.
+-export const COMMENT_KINDS = ['comment', 'blocker', 'call', 'resolved'];
++export const COMMENT_KINDS = ['comment', 'blocker', 'call', 'resolved', 'challenge'];
++// A challenge (Dinis Cruz, 1 Dec 2026: "we might have made a design decision that they can challenge"; and "what they might
++// describe a bug might be a feature"; cl-1.conductor.crm chose it first from the IssuesFS note): a comment of kind
++// 'challenge' on a decision (answered or not), a task or a page. It never changes what it challenges. It stays open until
++// a reply of kind 'resolved' closes it, as a blocker does. The decision's page shows "1 open challenge"; an answered
++// decision with an open challenge is listed by challengedDecisions for the decider, who may ask it again or not.
++export const CHALLENGE_TARGETS = ['decision', 'task', 'page'];
+ export const COMMENT_TARGETS = ['lead', 'task', 'initiative', 'decision', 'page'];
+ export const INITIATIVE_STAGES = [{ id: 'open', name: 'Open' }, { id: 'done', name: 'Done' }, { id: 'parked', name: 'Parked' }];
+ const targetExists = (v, on) => on?.type === 'lead' ? v.orgs.some((o) => o.id === on.id)
+@@ -1711,7 +1718,9 @@ export function checkComment(v, c) {
+   const parent = c.reply_to != null ? (v.comments || []).find((x) => x.id === c.reply_to) : null;
+   if (c.reply_to != null && !parent) e.push(`${at} no comment ${c.reply_to} to reply to`);
+   if (parent && (parent.on?.type !== c.on?.type || parent.on?.id !== c.on?.id)) e.push(`${at} replies to a comment on something else`);
+-  if (c.kind === 'resolved' && (!parent || !['blocker', 'call'].includes(parent.kind))) e.push(`${at} resolved must reply to a blocker or a call`);
++  if (c.kind === 'resolved' && (!parent || !['blocker', 'call', 'challenge'].includes(parent.kind))) e.push(`${at} resolved must reply to a blocker, a call or a challenge`);
++  if (c.kind === 'challenge' && !CHALLENGE_TARGETS.includes(c.on?.type)) e.push(`${at} a challenge is on a ${CHALLENGE_TARGETS.join(', ')} only`);
++  if (c.kind === 'challenge' && c.reply_to != null) e.push(`${at} a challenge starts its own thread (no reply_to)`);
+   if (c.kind === 'call' && !(Array.isArray(c.call?.with) && c.call.with.length)) e.push(`${at} a call needs call.with`);
+   if (c.call != null) {
+     e.push(...taggedErrors(v, c.call.with, `${at} call.with:`).map((x) => x.replace(' tagged ', ' ')));
+@@ -1742,6 +1751,19 @@ export function openBlockers(v, type, id) {
+   const cs = commentsOn(v, type, id);
+   return cs.filter((c) => c.kind === 'blocker' && !cs.some((r) => r.reply_to === c.id && r.kind === 'resolved'));
+ }
++export function openChallenges(v, type, id) {
++  const cs = commentsOn(v, type, id);
++  return cs.filter((c) => c.kind === 'challenge' && !cs.some((r) => r.reply_to === c.id && r.kind === 'resolved'));
++}
++export const challengeLabel = (n) => (n > 0 ? `${n} open challenge${n === 1 ? '' : 's'}` : '');
++// Decisions already answered or closed that have an open challenge, oldest challenge first: for the decider to look at.
++export function challengedDecisions(v) {
++  return (v.decisions || []).filter((d) => d && (d.answer != null || d.closed != null)).map((d) => {
++    const open = openChallenges(v, 'decision', decisionKey(d));
++    return { id: decisionKey(d), title: d.title || d.question, state: d.answer != null ? 'answered' : 'closed', open: open.length, label: challengeLabel(open.length),
++      challenges: open.map((c) => ({ id: c.id, by: c.by, at: c.at, text: c.text.slice(0, 200) })).sort((a, b) => a.at.localeCompare(b.at)) };
++  }).filter((r) => r.open > 0).sort((a, b) => a.challenges[0].at.localeCompare(b.challenges[0].at));
++}
+ export function openCalls(v, type, id) {
+   const cs = commentsOn(v, type, id);
+   return cs.filter((c) => c.kind === 'call' && !cs.some((r) => r.reply_to === c.id && (r.kind === 'resolved' || r.call?.booked)));
+@@ -1795,7 +1817,7 @@ export function claimTaskFile(v, taskId, { person, at }) {
+ export function taggedIn(v, person) {
+   const has = (r) => Array.isArray(r.tagged) && r.tagged.includes(person);
+   return [
+-    ...(v.comments || []).filter((c) => has(c) || c.call?.with?.includes(person)).map((c) => ({ type: 'comment', id: c.id, on: c.on, kind: c.kind, by: c.by, at: c.at, text: c.text.slice(0, 200), open: c.kind === 'blocker' ? openBlockers(v, c.on.type, c.on.id).some((x) => x.id === c.id) : c.kind === 'call' ? openCalls(v, c.on.type, c.on.id).some((x) => x.id === c.id) : false })),
++    ...(v.comments || []).filter((c) => has(c) || c.call?.with?.includes(person)).map((c) => ({ type: 'comment', id: c.id, on: c.on, kind: c.kind, by: c.by, at: c.at, text: c.text.slice(0, 200), open: c.kind === 'blocker' ? openBlockers(v, c.on.type, c.on.id).some((x) => x.id === c.id) : c.kind === 'challenge' ? openChallenges(v, c.on.type, c.on.id).some((x) => x.id === c.id) : c.kind === 'call' ? openCalls(v, c.on.type, c.on.id).some((x) => x.id === c.id) : false })),
+     ...(v.tasks || []).filter(has).map((t) => ({ type: 'task', id: t.id, title: t.title, stage: t.stage, at: t.updated_at, open: !TASK_DONE.has(t.stage) })),
+     ...(v.initiatives || []).filter(has).map((i) => ({ type: 'initiative', id: i.id, title: i.title, stage: i.stage, at: i.updated_at, open: i.stage === 'open' })),
+   ].sort((a, b) => String(b.at).localeCompare(String(a.at)));
+@@ -1839,6 +1861,8 @@ export const FLOWS = [
+     transitions: [{ from: null, to: 'open', via: 'initiativeFile', by: 'anyone' }, { from: '*', to: '*', via: 'initiativeFile', by: 'the owner' }] },
+   { schema: 'crm.flow/1', id: 'blocker', record: 'crm.comment/1', field: 'kind blocker, and its replies', states: [{ id: 'open', name: 'Blocked' }, { id: 'resolved', name: 'Resolved', terminal: true }], free: false,
+     transitions: [{ from: null, to: 'open', via: 'commentFile (kind blocker)', by: 'anyone' }, { from: 'open', to: 'resolved', via: 'commentFile (kind resolved, reply_to)', by: 'anyone' }] },
++  { schema: 'crm.flow/1', id: 'challenge', record: 'crm.comment/1', field: 'kind challenge, and its replies (on a decision, task or page; never changes it)', states: [{ id: 'open', name: 'Challenged' }, { id: 'resolved', name: 'Resolved', terminal: true }], free: false,
++    transitions: [{ from: null, to: 'open', via: 'commentFile (kind challenge)', by: 'anyone' }, { from: 'open', to: 'resolved', via: 'commentFile (kind resolved, reply_to)', by: 'anyone' }] },
+   { schema: 'crm.flow/1', id: 'call', record: 'crm.comment/1', field: 'kind call, and its replies', states: [{ id: 'asked', name: 'Call asked' }, { id: 'booked', name: 'Booked', terminal: true }, { id: 'resolved', name: 'Resolved', terminal: true }], free: false,
+     transitions: [{ from: null, to: 'asked', via: 'commentFile (kind call)', by: 'anyone' }, { from: 'asked', to: 'booked', via: 'commentFile (a reply with call.booked)', by: 'anyone' }, { from: 'asked', to: 'resolved', via: 'commentFile (kind resolved)', by: 'anyone' }] },
+   { schema: 'crm.flow/1', id: 'draft', record: 'drafts/<id>.json (v: 1)', field: 'derived: approval and send', states: [{ id: 'draft', name: 'Draft' }, { id: 'approved', name: 'Approved' }, { id: 'sent', name: 'Sent', terminal: true }], free: false,
+@@ -1864,6 +1888,7 @@ export function flowCounts(v) {
+     invite: count(MEMBER_STAGES.map((s) => s.id), (v.onboarding || []).filter((o) => o.track === 'member').map((o) => o.stage)),
+     initiative: count(INITIATIVE_STAGES.map((s) => s.id), (v.initiatives || []).map((i) => i.stage)),
+     blocker: count(['open', 'resolved'], cs.filter((c) => c.kind === 'blocker').map((c) => (open(c) ? 'open' : 'resolved'))),
++    challenge: count(['open', 'resolved'], cs.filter((c) => c.kind === 'challenge').map((c) => (open(c) ? 'open' : 'resolved'))),
+     call: count(['asked', 'booked', 'resolved'], cs.filter((c) => c.kind === 'call').map((c) => (open(c) ? 'asked' : cs.some((r) => r.reply_to === c.id && r.call?.booked) ? 'booked' : 'resolved'))),
+     draft: count(['draft', 'approved', 'sent'], ob.map((x) => x.state)),
+     agent: count(['active', 'ended'], v.people.filter((p) => p.type === 'agent' && p.agent).map((p) => p.agent.status || 'active')),
+diff --git a/crm/model/flows/challenge.json b/crm/model/flows/challenge.json
+new file mode 100644
+index 0000000..38b4e6c
+--- /dev/null
++++ b/crm/model/flows/challenge.json
+@@ -0,0 +1,32 @@
++{
++  "schema": "crm.flow/1",
++  "id": "challenge",
++  "record": "crm.comment/1",
++  "field": "kind challenge, and its replies (on a decision, task or page; never changes it)",
++  "states": [
++    {
++      "id": "open",
++      "name": "Challenged"
++    },
++    {
++      "id": "resolved",
++      "name": "Resolved",
++      "terminal": true
++    }
++  ],
++  "free": false,
++  "transitions": [
++    {
++      "from": null,
++      "to": "open",
++      "via": "commentFile (kind challenge)",
++      "by": "anyone"
++    },
++    {
++      "from": "open",
++      "to": "resolved",
++      "via": "commentFile (kind resolved, reply_to)",
++      "by": "anyone"
++    }
++  ]
++}
+diff --git a/crm/model/schemas/crm.comment-1.json b/crm/model/schemas/crm.comment-1.json
+index 7554491..42b5678 100644
+--- a/crm/model/schemas/crm.comment-1.json
++++ b/crm/model/schemas/crm.comment-1.json
+@@ -55,7 +55,8 @@
+         "comment",
+         "blocker",
+         "call",
+-        "resolved"
++        "resolved",
++        "challenge"
+       ]
+     },
+     "text": {
+diff --git a/crm/tests/challenge.test.mjs b/crm/tests/challenge.test.mjs
+new file mode 100644
+index 0000000..e57946d
+--- /dev/null
++++ b/crm/tests/challenge.test.mjs
+@@ -0,0 +1,48 @@
++// A challenge: a comment that disputes a decision, task or page without changing it (cl-1.crm.ontologist, 1 Dec 2026).
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import * as crm from '../model/crm.mjs';
++
++const j = (x) => JSON.stringify(x), AT = '2026-12-01T15:30:00Z';
++const vaultFiles = () => ({
++  'manifest.json': j({ schema: 'crm.vault/1', owner: 'Owner A' }),
++  'orgs/o-1/org.json': j({ schema: 'crm.org/1', id: 'o-1', name: 'Example team', kind: 'community' }),
++  'crm/decisions/o-1.json': j({ schema: 'crm.decision/1', org: 'o-1', title: 'Keep contacts in your own browser', question: 'Keep contacts in the browser?',
++    options: [{ id: 'y', label: 'Yes' }, { id: 'n', label: 'No' }], answer: { option: 'y', by: 'Owner A', at: '2026-12-01T12:00:00Z' } }),
++});
++const C = (id, extra) => j({ schema: 'crm.comment/1', id, on: { type: 'decision', id: 'o-1' }, kind: 'challenge', text: 'A phone loses its data more often than a laptop.', by: 'Pat Example', at: AT, ...extra });
++
++test('a challenge on an answered decision is open until resolved, and never changes the decision', () => {
++  const files = vaultFiles();
++  const before = files['crm/decisions/o-1.json'];
++  files['crm/comments/c-1.json'] = C('c-1');
++  let v = crm.readVault(files);
++  assert.deepEqual(crm.checkCrm(v), []);
++  assert.equal(crm.openChallenges(v, 'decision', 'o-1').length, 1);
++  const [row] = crm.challengedDecisions(v);
++  assert.equal(row.label, '1 open challenge');
++  assert.equal(row.state, 'answered');
++  assert.equal(files['crm/decisions/o-1.json'], before);
++  assert.equal(crm.flowCounts(v).challenge.open, 1);
++  files['crm/comments/c-2.json'] = j({ schema: 'crm.comment/1', id: 'c-2', on: { type: 'decision', id: 'o-1' }, kind: 'resolved', reply_to: 'c-1', text: 'Kept as answered; phones get a backup prompt.', by: 'Owner A', at: '2026-12-01T15:40:00Z' });
++  v = crm.readVault(files);
++  assert.deepEqual(crm.checkCrm(v), []);
++  assert.deepEqual(crm.challengedDecisions(v), []);
++  assert.equal(crm.flowCounts(v).challenge.resolved, 1);
++});
++
++test('an open decision shows its challenges in the queue; a challenge is only on a decision, task or page', () => {
++  const files = vaultFiles();
++  files['crm/decisions/o-1.json'] = j({ ...JSON.parse(files['crm/decisions/o-1.json']), answer: undefined });
++  files['crm/comments/c-1.json'] = C('c-1');
++  files['crm/comments/c-3.json'] = C('c-3', { at: '2026-12-01T15:31:00Z' });
++  const q = crm.decisionQueue(crm.readVault(files), Date.parse(AT));
++  assert.equal(q[0].challenges, 2);
++  assert.equal(q[0].challenge_label, '2 open challenges');
++  files['crm/comments/c-4.json'] = j({ schema: 'crm.comment/1', id: 'c-4', on: { type: 'lead', id: 'o-1' }, kind: 'challenge', text: 'x', by: 'Pat', at: AT });
++  files['crm/comments/c-5.json'] = C('c-5', { reply_to: 'c-1' });
++  const e = crm.checkCrm(crm.readVault(files)).join('\n');
++  assert.match(e, /c-4: a challenge is on a decision, task, page only/);
++  assert.match(e, /c-5: a challenge starts its own thread/);
++  assert.equal(crm.challengeLabel(0), '');
++});
+diff --git a/crm/tests/comments.test.mjs b/crm/tests/comments.test.mjs
+index 6dc7169..14fc95c 100644
+--- a/crm/tests/comments.test.mjs
++++ b/crm/tests/comments.test.mjs
+@@ -70,7 +70,7 @@ test('comments are checked, never edited, and refuse keys', () => {
+   assert.throws(() => crm.commentFile(v, ok), /never edited/);
+   assert.throws(() => crm.commentFile(v, { ...ok, id: 'c-0002', on: { type: 'lead', id: 'o-nope' } }), /no such lead o-nope/);
+   assert.throws(() => crm.commentFile(v, { ...ok, id: 'c-0003', on: { type: 'company', id: 'o-0a0b0c0d' } }), /on.type is not/);
+-  assert.throws(() => crm.commentFile(v, { ...ok, id: 'c-0004', kind: 'resolved', reply_to: 'c-0001' }), /resolved must reply to a blocker or a call/);
++  assert.throws(() => crm.commentFile(v, { ...ok, id: 'c-0004', kind: 'resolved', reply_to: 'c-0001' }), /resolved must reply to a blocker, a call or a challenge/);
+   assert.throws(() => crm.commentFile(v, { ...ok, id: 'c-0005', kind: 'call' }), /a call needs call.with/);
+   assert.throws(() => crm.commentFile(v, { ...ok, id: 'c-0006', tagged: ['p-nobody'] }), /tagged p-nobody is no person here/);
+   assert.throws(() => crm.commentFile(v, { ...ok, id: 'c-0007', text: '-----BEGIN OPENSSH ' + 'PRIVATE KEY-----' }), /looks like a key/);
+diff --git a/crm/tests/drift.test.mjs b/crm/tests/drift.test.mjs
+index 9470aeb..4136624 100644
+--- a/crm/tests/drift.test.mjs
++++ b/crm/tests/drift.test.mjs
+@@ -39,7 +39,7 @@ test('a vault record that breaks its schema is reported, not fatal', async () =>
+ 
+ test('a comment kind added to the model without its schema is drift', async () => {
+   const dir = mkdtempSync(join(tmpdir(), 'drift-'));
+-  const src = readFileSync(MODEL, 'utf8').replace("'call', 'resolved']", "'call', 'resolved', 'praise']");
++  const src = readFileSync(MODEL, 'utf8').replace("'resolved', 'challenge']", "'resolved', 'challenge', 'praise']");
+   writeFileSync(join(dir, 'crm.mjs'), src);
+   const { drift } = await driftCheck({ model: join(dir, 'crm.mjs'), sources: null });
+   assert.equal(drift.length, 1);

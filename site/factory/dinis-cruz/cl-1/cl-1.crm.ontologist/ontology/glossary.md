@@ -29,6 +29,7 @@ The words users see, what each means, and where it lives in the model. Kept by c
 | **Your devices** | The browsers and iOS apps whose keys a person has, on their person record | `person.keys` (`kind` browser or ios) |
 | **Comment** | Discussion on a lead, task, initiative or decision; never edited | `crm.comment/1`, `crm/comments/<id>` |
 | **Blocker** | A comment saying something stops progress; open until a reply resolves it | `comment.kind: blocker` |
+| **Challenge** | A comment disputing a decision, task or page ("this bug is a feature"); it never changes what it challenges, and stays open until resolved | `comment.kind: challenge` |
 | **Call request** | A comment asking for a call with named people, with times offered | `comment.kind: call`, `call.with`, `call.slots` |
 
 ## States and lists

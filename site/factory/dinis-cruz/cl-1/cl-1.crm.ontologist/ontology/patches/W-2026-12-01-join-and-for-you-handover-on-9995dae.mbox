@@ -1,4 +1,4 @@
-From 73aaaaa878b0bf33211433b14f1e4e6c9c785d33 Mon Sep 17 00:00:00 2001
+From 2363b818bdd1472bb600c931336c79fc7778904e Mon Sep 17 00:00:00 2001
 From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
 Date: Tue, 1 Dec 2026 15:24:16 +0000
 Subject: [PATCH] crm/model: a self-serve join entry (crm.join/1), and For you
@@ -33,10 +33,10 @@ Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
  create mode 100644 crm/tests/join.test.mjs
 
 diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
-index 153fadf..d30ebc7 100644
+index ae27034..4235758 100644
 --- a/crm/model/crm.mjs
 +++ b/crm/model/crm.mjs
-@@ -1454,6 +1454,67 @@ export function nextForYou(v, person) {
+@@ -1458,6 +1458,67 @@ export function nextForYou(v, person) {
      refused: open.filter((t) => !ok(t)).map((t) => ({ id: t.id, why: t.done_when == null ? 'no done_when (a finish the browser can check, or mark_done)' : doneWhenProblems(t.done_when).join('; ') })) };
  }
  
