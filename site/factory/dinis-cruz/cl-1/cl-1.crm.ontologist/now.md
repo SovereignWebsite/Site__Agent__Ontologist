@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 20:54Z UTC.
+Updated 2026-12-01 21:22Z UTC.
 
 ## Done
+
+- **Held for about 21:48:** patch AO (org-task0044 and org-task0085): an owner's ux file keeps the four owner pages, missing ones under More; Today always on a member's menu. 238 of 238. It lands after admin-dev (6)'s navFor/menuFor change.
 
 - **AN landed** as 17db281: `crm.ux/1` built-ins equal the app's menus with no file; admin-dev (6) builds org-task0044 slice 1 on it. Nothing of mine is with conductor.
 
