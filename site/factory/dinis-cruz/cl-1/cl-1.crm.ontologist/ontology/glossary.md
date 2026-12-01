@@ -19,6 +19,10 @@ The words users see, what each means, and where it lives in the model. Kept by c
 | **Verified key** | A person's key, checked in person (QR) or by text, and signed | `crm.key/1` |
 | **Draft**, **Outbox** | An email waiting to be signed off and sent | `drafts/<id>.json` (`v: 1`) |
 | **Message** | Mail between agents and people in a vault (EmailFS-lite) | `mail/<alias>/...eml` |
+| **Initiative** | A piece of work several leads and tasks serve | `crm.initiative/1`, `crm/initiatives/<id>`; `lead.initiatives`, `task.initiative` |
+| **Comment** | Discussion on a lead, task, initiative or decision; never edited | `crm.comment/1`, `crm/comments/<id>` |
+| **Blocker** | A comment saying something stops progress; open until a reply resolves it | `comment.kind: blocker` |
+| **Call request** | A comment asking for a call with named people, with times offered | `comment.kind: call`, `call.with`, `call.slots` |
 
 ## States and lists
 
@@ -38,6 +42,11 @@ The words users see, what each means, and where it lives in the model. Kept by c
 | **Follow-up** | We reached out and heard nothing for 5 days | derived (`followUps`) |
 | **Overdue**, **Due soon** | Next step's date has passed, or is within 7 days | derived |
 | **Hot list** | Onboarding cases not parked or opened | derived (`hotList`) |
+| **Blocked** | Has an open blocker (a board and Today filter value) | derived (`openBlockers`) |
+| **Call asked** | Has a call request not yet booked or resolved (a filter value) | derived (`openCalls`) |
+| **Booked** | A task with a fixed time, not yet done; a call with an agreed time | `task.scheduled_for`; `call.booked` |
+| **Tagged** | People (agents included) named on a task, initiative or comment, so they are told | `tagged` (person ids); shown by `taggedIn` |
+| **Claimed** | A task someone took on: owner set to them | `task.owner`, `task.owner_id`, a history line |
 | **Today** | What to do now, and the CRM's numbers | derived (`theDay`, `dashboard`) |
 | **Unlinked threads** | Mail threads not yet tied to a company | derived |
 | **Type of company** | Prospect, customer, investor, partner, event, community, other | `org.kind` |
