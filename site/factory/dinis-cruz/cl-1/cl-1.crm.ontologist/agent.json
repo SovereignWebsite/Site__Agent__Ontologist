@@ -27,7 +27,7 @@
     "project": "AgentiCCells/AgentiCCells__Cell__Email (work/crm.dev.a, crm/model/crm.mjs); read only from a public clone, not attached"
   },
   "state": "working",
-  "updated": "2026-12-01T13:31Z",
+  "updated": "2026-12-01T13:33Z",
   "waiting_on": [
     {
       "what": "Maestro's public signing key (sha256:a213b3697477e7c0), to verify the vault-key envelope",
@@ -60,12 +60,14 @@
     "id": "org-task0015",
     "what": "One vocabulary for the CRM",
     "from": "cl-1.conductor.crm",
-    "state": "picks 1 to 3 specified for cl-1.crm.vault-app (patch A); decision fix and tasks proposed (patch B); glossary and renames written; next: JSON Schemas and drift check",
+    "state": "spec to vault-app (patch A); patch B, decision fix, glossary and renames with conductor; JSON Schemas and drift check written; iOS shapes asked of crm.ios",
     "files": [
       "ontology/2026-12-01-reader-checks-spec.md",
       "ontology/2026-12-01-decision-stage-fix.md",
       "ontology/glossary.md",
-      "ontology/patches/"
+      "ontology/patches/",
+      "ontology/schemas/",
+      "ontology/drift/check.mjs"
     ]
   },
   "vault_access": {
