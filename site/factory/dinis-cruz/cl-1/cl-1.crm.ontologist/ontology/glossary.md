@@ -20,6 +20,9 @@ The words users see, what each means, and where it lives in the model. Kept by c
 | **Draft**, **Outbox** | An email waiting to be signed off and sent | `drafts/<id>.json` (`v: 1`) |
 | **Message** | Mail between agents and people in a vault (EmailFS-lite) | `mail/<alias>/...eml` |
 | **Initiative** | A piece of work several leads and tasks serve | `crm.initiative/1`, `crm/initiatives/<id>`; `lead.initiatives`, `task.initiative` |
+| **Event** | One thing that happened on a page (viewed, logged in, pasted a code, opened a vault), with no names and no free text | `crm.event/1`, `events/<day>/...` |
+| **Message to a browser** | An agent's message sealed to one browser's key; only who, to whom and when can be read | `crm.browser-message/1`, `inbox/` or `for/<fp>/` |
+| **Your devices** | The browsers and iOS apps whose keys a person has, on their person record | `person.keys` (`kind` browser or ios) |
 | **Comment** | Discussion on a lead, task, initiative or decision; never edited | `crm.comment/1`, `crm/comments/<id>` |
 | **Blocker** | A comment saying something stops progress; open until a reply resolves it | `comment.kind: blocker` |
 | **Call request** | A comment asking for a call with named people, with times offered | `comment.kind: call`, `call.with`, `call.slots` |
@@ -53,6 +56,8 @@ The words users see, what each means, and where it lives in the model. Kept by c
 | **Personal CRM vault** | A CRM a person keeps for their own contacts (a `crm.vault/1`); in the keychain its role is `crm`, so "personal" means only the personal vault | `crm.vault/1` |
 | **Unlock** | Prove you are here with the device's passkey: once per browser session (up to 8 hours), across tabs | `sessionStorage` `crm.unlocked` (a time, no secret) |
 | **Confirm it's you** | The passkey asked again at a sensitive step: signing, approving a send, answering a decision | |
+| **Decisions** (page) | Open decisions, oldest first, with what each one blocks | derived (`decisionQueue`, `decisionBlocks`) |
+| **Closed** (decision) | Not answered, but no longer asked: stale, merged into another, or withdrawn | `decision.closed.reason` |
 | **Today** | What to do now, and the CRM's numbers | derived (`theDay`, `dashboard`) |
 | **Unlinked threads** | Mail threads not yet tied to a company | derived |
 | **Type of company** | Prospect, customer, investor, partner, event, community, other | `org.kind` |
@@ -66,6 +71,7 @@ The words users see, what each means, and where it lives in the model. Kept by c
 - A record's key is its file name: company and person `id`, lead `org`, link `thread`, key `person`, case `case`, decision `org` (or `task`), task `id`.
 - Times are ISO UTC with whole seconds when written; fractions are accepted when read. Dates are `yyyy-mm-dd`. A logged action's `at` may be either; a bare date is read as 12:00 UTC.
 - "Who did it" fields (`by`, `owner`, `added_by`, `linked_by`, `verified_by`, `created_by`, `updated_by`, `asked_by`) hold a display name, not an id.
+- Hand-overs and keys move as QR pictures only (Dinis, 1 Dec 2026). A page never shows a person a long link or a code as text to copy.
 - Examples use made-up people on `example.com`, `example.net`, `example.org` or `.invalid` only.
 
 ## Proposed renames (for cl-1.conductor.crm; any that change stored data need Dinis's word)

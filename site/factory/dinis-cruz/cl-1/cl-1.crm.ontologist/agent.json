@@ -28,12 +28,12 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T14:59Z",
+  "updated": "2026-12-01T15:04Z",
   "waiting_on": [
     {
-      "what": "An answer on the checked_on rename and where decisionBlocks goes",
-      "who": "cl-1.crm.decisions",
-      "since": "2026-12-01T14:54Z"
+      "what": "Landing D2 (cl-1.crm.decisions' own), then patch U (U1 decision schema and decisionBlocks; U2 events, browser message, decisions page, person.keys)",
+      "who": "cl-1.conductor.crm",
+      "since": "2026-12-01T15:04Z"
     },
     {
       "what": "Landing patch T (admin views)",
@@ -159,7 +159,10 @@
       "id": "decision fields",
       "what": "cl-1.crm.decisions' new crm.decision/1 fields (if_you_wait, one_way, checked_at, answer.source, closed): review and land the schema side (D1s)",
       "from": "cl-1.crm.decisions for cl-1.conductor.crm",
-      "state": "reviewed: D1 and D1s apply on e5706ff and pass; asked to rename checked_at to checked_on, tighten source.session and closed.into; proposed decisionBlocks via refs"
+      "state": "built: U1 (schema: if_you_wait, one_way, checked_on, answer.source, closed; decisionBlocks in decisionQueue) on top of D2; reviewed proposal 6's delegated record",
+      "files": [
+        "ontology/patches/U-2026-12-01-decision-schema-events-keys-after-D2.patch"
+      ]
     },
     {
       "id": "org-task0046 (admin-dev's)",
@@ -167,6 +170,15 @@
       "state": "patch T on 943ca50: ADMIN_VIEW_PAGES, adminView, drift rule; admin-dev writes index.json and index.md at build",
       "files": [
         "ontology/patches/T-2026-12-01-admin-views-on-943ca50.patch"
+      ]
+    },
+    {
+      "id": "observability and two-way (conductor, crm.pm)",
+      "what": "crm.event/1 on the append lane and crm.browser-message/1 (an agent's message sealed to one browser); 'decisions' in SECTIONS; keys on crm.person/1 for crm.design and crm.ios",
+      "from": "cl-1.conductor.crm and cl-1.crm.pm",
+      "state": "built as U2: 130 of 130 tests, no drift (m330f3fd too), leak scan OK, tools/check.sh passes",
+      "files": [
+        "ontology/patches/U-2026-12-01-decision-schema-events-keys-after-D2.patch"
       ]
     }
   ],
@@ -178,6 +190,7 @@
     "elsewhere": "Site__Tool__CRM and AgentiCCells__Cell__Email: patches only, through their keepers; nothing pushed there"
   },
   "rules": [
-    "Dinis (1 Dec, via cl-1.conductor.crm and cl-1.crm.pm): read my board items in m330f3fd at each wake and post status there, or to cl-1.crm.pm when I do not write the vault myself; every action registered in the flow."
+    "Dinis (1 Dec, via cl-1.conductor.crm and cl-1.crm.pm): read my board items in m330f3fd at each wake and post status there, or to cl-1.crm.pm when I do not write the vault myself; every action registered in the flow.",
+    "Dinis (1 Dec, via cl-1.crm.pm): hand-overs and keys move as QR pictures only. Never give a person a long link or code text."
   ]
 }

@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 14:59Z UTC.
+Updated 2026-12-01 15:04Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -33,6 +33,11 @@ Updated 2026-12-01 14:59Z UTC.
 - Patch S (rotation) landed (`4e81d82`).
 - cl-1.crm.decisions: I reviewed its new decision fields (D1 and D1s apply and pass). I proposed `checked_on` (a date) rather than `checked_at`, and a `decisionBlocks` helper built on `refs`, rather than a new link field. My recommendation on org-dec00010: one personal vault per person.
 - For cl-1.crm.admin-dev (org-task0046): [patch T](ontology/patches/T-2026-12-01-admin-views-on-943ca50.patch) gives the admin and public pages `crm.view/1` with no vault, plus a drift rule.
+
+- **Patch U** ([on dev `943ca50` after D2](ontology/patches/U-2026-12-01-decision-schema-events-keys-after-D2.patch), two commits; D2 is cl-1.crm.decisions' own and lands first):
+  - U1: the decision schema gains `if_you_wait`, `one_way`, `checked_on`, `answer.source` and `closed` (never with `answer`); `decisionBlocks(v, key)` gives `decisionQueue`'s blocked count.
+  - U2: `crm.event/1` (no names, no free text, unknown fields refused) and `crm.browser-message/1` (sealed to one browser); `decisions` in `SECTIONS` and `VIEW_PAGES`; `keys` on `crm.person/1` (browser or iOS). 130 of 130 tests, no drift on m330f3fd, leak scan OK.
+- Dinis's rule recorded: hand-overs and keys move as QR pictures only.
 
 ## Open
 - The personal vault model and schemas reached Site__Tool__CRM in `1d36a48`, with `recovered_at`.
