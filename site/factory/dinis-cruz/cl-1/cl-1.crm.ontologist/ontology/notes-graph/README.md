@@ -41,3 +41,7 @@ The build now also reads the page records, `--pages <Site__Tool__CRM crm/admin/p
   - Every principle a page follows is now stated by a guide entry.
   - Graph: 26 guidance entries, 26 principles, 186 links.
   - `p-nothing-secret-leaves-the-device` has no source in Dinis's words yet, so it is in no record and not in the graph.
+- **About 16:45 UTC:** two more principles, from cl-1.crm.librarian: `p-link-every-ask` (G120, Dinis about 16:35 UTC) and `p-nothing-secret-leaves-the-device` (G121).
+  - A principle now carries a `status`. It is `draft` while every entry stating it is a draft; G121 is part Dinis's words and part cl-1.crm.design's inference, awaiting his confirmation. Otherwise it is `stated`.
+  - Graph: 28 principles (1 draft), 28 guidance entries, 206 links.
+  - Two derived links: G120 and G121 name their issues only in `source` text (crm-ux-036; crm-ux-016 and 017). An `issues` list on each would remove them.

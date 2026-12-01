@@ -104,6 +104,10 @@ for (const g of entries) {
   // An entry may name several issues: it states each principle they show (or its own principle_id, once given).
   const prs = Array.isArray(g.principle_ids) ? g.principle_ids : g.principle_id ? [g.principle_id] : edges.filter((e) => e.rel === 'shows' && ids.includes(e.from.slice(6))).map((e) => e.to.slice(10));
   for (const pr of new Set(prs)) edge(gid, 'states', node(`principle:${pr}`, 'principle', pr));
+  // A principle stays a draft while every entry stating it is a draft (G121: part Dinis's words, part an inference
+  // awaiting his confirmation, cl-1.crm.librarian); one entry not a draft makes it stated.
+  const draft = /^draft\b/i.test(String(g.verdict || ''));
+  for (const pr of new Set(prs)) { const n = nodes.get(`principle:${pr}`); n.status = n.status === 'stated' || !draft ? 'stated' : 'draft'; }
 }
 
 const graph = {

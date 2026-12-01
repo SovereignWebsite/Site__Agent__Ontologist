@@ -70,13 +70,13 @@
   },
   "counts": {
     "issue": 23,
-    "page": 14,
-    "principle": 26,
+    "page": 16,
+    "principle": 28,
     "article": 3,
     "fix": 14,
-    "agent": 3,
+    "agent": 4,
     "component": 3,
-    "guidance": 26
+    "guidance": 28
   },
   "nodes": [
     {
@@ -93,6 +93,11 @@
       "id": "agent:cl-1.crm.librarian",
       "type": "agent",
       "label": "cl-1.crm.librarian"
+    },
+    {
+      "id": "agent:cl-1.crm.onboarding",
+      "type": "agent",
+      "label": "cl-1.crm.onboarding"
     },
     {
       "id": "article:/designs/crm-tool/articles/a-design-is-not-a-theme.html",
@@ -250,6 +255,29 @@
         "dev",
         "design",
         "onboarding",
+        "agents"
+      ]
+    },
+    {
+      "id": "guidance:G120",
+      "type": "guidance",
+      "label": "Every message that asks a person to do something on the site carries the short plain link to the page; never a link carrying a key or code",
+      "verdict": "principle (Dinis)",
+      "for": [
+        "onboarding",
+        "agents",
+        "design",
+        "dev"
+      ]
+    },
+    {
+      "id": "guidance:G121",
+      "type": "guidance",
+      "label": "Only public keys leave the browser; what comes back opens only in the browser it was sealed to",
+      "verdict": "draft: first half in Dinis's words, second half cl-1.crm.design's, awaiting his confirmation",
+      "for": [
+        "dev",
+        "design",
         "agents"
       ]
     },
@@ -743,6 +771,15 @@
       "href": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/admin/page-workflows/board.json"
     },
     {
+      "id": "page:/app/#/decisions",
+      "type": "page",
+      "label": "Decisions",
+      "record": "decisions",
+      "question": "What is waiting for me to decide, and what was decided for me?",
+      "ux_level": 2,
+      "href": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/admin/page-workflows/decisions.json"
+    },
+    {
       "id": "page:/app/#/follow-ups",
       "type": "page",
       "label": "Follow-ups",
@@ -754,7 +791,11 @@
     {
       "id": "page:/app/#/me",
       "type": "page",
-      "label": "/app/#/me"
+      "label": "/app/#/me",
+      "record": "you-invitee",
+      "question": "How do I get into the team's CRM from this device, safely, in under two minutes?",
+      "ux_level": null,
+      "href": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/admin/page-workflows/you-invitee.json"
     },
     {
       "id": "page:/app/#/open",
@@ -778,6 +819,15 @@
       "question": "What should I do first today?",
       "ux_level": 2,
       "href": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/admin/page-workflows/today.json"
+    },
+    {
+      "id": "page:/app/#/welcome",
+      "type": "page",
+      "label": "welcome",
+      "record": "welcome",
+      "question": "I have just opened this vault for the first time: what is it, what do I do first, and where do I stand?",
+      "ux_level": null,
+      "href": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/admin/page-workflows/welcome.json"
     },
     {
       "id": "page:/articles/",
@@ -809,132 +859,170 @@
     {
       "id": "principle:p-accessible-by-default",
       "type": "principle",
-      "label": "Every page passes the same accessibility checks the deploy runs."
+      "label": "Every page passes the same accessibility checks the deploy runs.",
+      "status": "stated"
     },
     {
       "id": "principle:p-answer-on-first-screen",
       "type": "principle",
-      "label": "The answer on the first screen, phone included."
+      "label": "The answer on the first screen, phone included.",
+      "status": "stated"
     },
     {
       "id": "principle:p-bigger-is-simpler",
       "type": "principle",
-      "label": "p-bigger-is-simpler"
+      "label": "p-bigger-is-simpler",
+      "status": "stated"
     },
     {
       "id": "principle:p-design-is-not-a-theme",
       "type": "principle",
-      "label": "A design is a point of view; a theme is colour and type on top."
+      "label": "A design is a point of view; a theme is colour and type on top.",
+      "status": "stated"
     },
     {
       "id": "principle:p-errors-say-what-to-do",
       "type": "principle",
-      "label": "An error says what happened and what to do next."
+      "label": "An error says what happened and what to do next.",
+      "status": "stated"
     },
     {
       "id": "principle:p-grey-for-least",
       "type": "principle",
-      "label": "Grey is for what matters least; state carried by shape, colour and a word."
+      "label": "Grey is for what matters least; state carried by shape, colour and a word.",
+      "status": "stated"
     },
     {
       "id": "principle:p-human-and-agent-view",
       "type": "principle",
-      "label": "p-human-and-agent-view"
+      "label": "p-human-and-agent-view",
+      "status": "stated"
     },
     {
       "id": "principle:p-inputs-before-submit",
       "type": "principle",
-      "label": "Inputs before the button that submits them."
+      "label": "Inputs before the button that submits them.",
+      "status": "stated"
+    },
+    {
+      "id": "principle:p-link-every-ask",
+      "type": "principle",
+      "label": "p-link-every-ask",
+      "status": "stated"
     },
     {
       "id": "principle:p-more-than-one-factor",
       "type": "principle",
-      "label": "Verify a person with more than one factor, reusing what the team already runs."
+      "label": "Verify a person with more than one factor, reusing what the team already runs.",
+      "status": "stated"
+    },
+    {
+      "id": "principle:p-nothing-secret-leaves-the-device",
+      "type": "principle",
+      "label": "p-nothing-secret-leaves-the-device",
+      "status": "draft"
     },
     {
       "id": "principle:p-nothing-wider-than-the-viewport",
       "type": "principle",
-      "label": "Let buttons wrap; nothing wider than the viewport."
+      "label": "Let buttons wrap; nothing wider than the viewport.",
+      "status": "stated"
     },
     {
       "id": "principle:p-one-label-one-target",
       "type": "principle",
-      "label": "One label, one target."
+      "label": "One label, one target.",
+      "status": "stated"
     },
     {
       "id": "principle:p-one-path-for-newcomers",
       "type": "principle",
-      "label": "One path for a newcomer; expert routes folded away."
+      "label": "One path for a newcomer; expert routes folded away.",
+      "status": "stated"
     },
     {
       "id": "principle:p-one-path-one-set-of-words",
       "type": "principle",
-      "label": "One path, one set of words, the same steps everywhere."
+      "label": "One path, one set of words, the same steps everywhere.",
+      "status": "stated"
     },
     {
       "id": "principle:p-one-primary-action-per-step",
       "type": "principle",
-      "label": "One primary action per step; the rest folded."
+      "label": "One primary action per step; the rest folded.",
+      "status": "stated"
     },
     {
       "id": "principle:p-page-answers-a-question",
       "type": "principle",
-      "label": "A page answers a question; the answer goes on the first screen."
+      "label": "A page answers a question; the answer goes on the first screen.",
+      "status": "stated"
     },
     {
       "id": "principle:p-personal-data-in-personal-vault",
       "type": "principle",
-      "label": "Each person's sensitive data lives in a vault only they hold."
+      "label": "Each person's sensitive data lives in a vault only they hold.",
+      "status": "stated"
     },
     {
       "id": "principle:p-proof-in-proportion-to-risk",
       "type": "principle",
-      "label": "Ask for proof in proportion to the risk: once per session, or at a sensitive step, never on every page load."
+      "label": "Ask for proof in proportion to the risk: once per session, or at a sensitive step, never on every page load.",
+      "status": "stated"
     },
     {
       "id": "principle:p-qr-pictures-only",
       "type": "principle",
-      "label": "p-qr-pictures-only"
+      "label": "p-qr-pictures-only",
+      "status": "stated"
     },
     {
       "id": "principle:p-same-state-same-look",
       "type": "principle",
-      "label": "The same state looks the same everywhere: overdue is overdue, whatever the item."
+      "label": "The same state looks the same everywhere: overdue is overdue, whatever the item.",
+      "status": "stated"
     },
     {
       "id": "principle:p-say-who-and-why",
       "type": "principle",
-      "label": "Tell people who sent them and why they are here."
+      "label": "Tell people who sent them and why they are here.",
+      "status": "stated"
     },
     {
       "id": "principle:p-sentences-not-data",
       "type": "principle",
-      "label": "Show people sentences, not data structures."
+      "label": "Show people sentences, not data structures.",
+      "status": "stated"
     },
     {
       "id": "principle:p-shape-then-rows-then-detail",
       "type": "principle",
-      "label": "Show the shape, then the rows, then detail on demand."
+      "label": "Show the shape, then the rows, then detail on demand.",
+      "status": "stated"
     },
     {
       "id": "principle:p-show-waits-where-people-look",
       "type": "principle",
-      "label": "What waits on you shows where you already look."
+      "label": "What waits on you shows where you already look.",
+      "status": "stated"
     },
     {
       "id": "principle:p-task-before-chrome",
       "type": "principle",
-      "label": "The task before the chrome on a phone."
+      "label": "The task before the chrome on a phone.",
+      "status": "stated"
     },
     {
       "id": "principle:p-use-the-width",
       "type": "principle",
-      "label": "Working pages use the width; reading pages keep a reading measure."
+      "label": "Working pages use the width; reading pages keep a reading measure.",
+      "status": "stated"
     },
     {
       "id": "principle:p-ux-per-person",
       "type": "principle",
-      "label": "p-ux-per-person"
+      "label": "p-ux-per-person",
+      "status": "stated"
     }
   ],
   "edges": [
@@ -962,6 +1050,26 @@
       "from": "guidance:G113",
       "rel": "states",
       "to": "principle:p-qr-pictures-only"
+    },
+    {
+      "from": "guidance:G120",
+      "rel": "states",
+      "to": "principle:p-link-every-ask"
+    },
+    {
+      "from": "guidance:G121",
+      "rel": "indexes",
+      "to": "issue:crm-ux-016"
+    },
+    {
+      "from": "guidance:G121",
+      "rel": "indexes",
+      "to": "issue:crm-ux-017"
+    },
+    {
+      "from": "guidance:G121",
+      "rel": "states",
+      "to": "principle:p-nothing-secret-leaves-the-device"
     },
     {
       "from": "guidance:G74",
@@ -1714,6 +1822,26 @@
       "to": "agent:cl-1.crm.design"
     },
     {
+      "from": "page:/app/#/decisions",
+      "rel": "follows",
+      "to": "principle:p-human-and-agent-view"
+    },
+    {
+      "from": "page:/app/#/decisions",
+      "rel": "follows",
+      "to": "principle:p-one-primary-action-per-step"
+    },
+    {
+      "from": "page:/app/#/decisions",
+      "rel": "follows",
+      "to": "principle:p-say-who-and-why"
+    },
+    {
+      "from": "page:/app/#/decisions",
+      "rel": "kept_by",
+      "to": "agent:cl-1.crm.design"
+    },
+    {
       "from": "page:/app/#/follow-ups",
       "rel": "follows",
       "to": "principle:p-bigger-is-simpler"
@@ -1722,6 +1850,41 @@
       "from": "page:/app/#/follow-ups",
       "rel": "kept_by",
       "to": "agent:cl-1.crm.design"
+    },
+    {
+      "from": "page:/app/#/me",
+      "rel": "follows",
+      "to": "principle:p-bigger-is-simpler"
+    },
+    {
+      "from": "page:/app/#/me",
+      "rel": "follows",
+      "to": "principle:p-errors-say-what-to-do"
+    },
+    {
+      "from": "page:/app/#/me",
+      "rel": "follows",
+      "to": "principle:p-nothing-secret-leaves-the-device"
+    },
+    {
+      "from": "page:/app/#/me",
+      "rel": "follows",
+      "to": "principle:p-one-primary-action-per-step"
+    },
+    {
+      "from": "page:/app/#/me",
+      "rel": "follows",
+      "to": "principle:p-qr-pictures-only"
+    },
+    {
+      "from": "page:/app/#/me",
+      "rel": "follows",
+      "to": "principle:p-say-who-and-why"
+    },
+    {
+      "from": "page:/app/#/me",
+      "rel": "kept_by",
+      "to": "agent:cl-1.crm.onboarding"
     },
     {
       "from": "page:/app/#/people",
@@ -1772,6 +1935,31 @@
       "from": "page:/app/#/today",
       "rel": "kept_by",
       "to": "agent:cl-1.crm.design"
+    },
+    {
+      "from": "page:/app/#/welcome",
+      "rel": "follows",
+      "to": "principle:p-bigger-is-simpler"
+    },
+    {
+      "from": "page:/app/#/welcome",
+      "rel": "follows",
+      "to": "principle:p-nothing-secret-leaves-the-device"
+    },
+    {
+      "from": "page:/app/#/welcome",
+      "rel": "follows",
+      "to": "principle:p-one-primary-action-per-step"
+    },
+    {
+      "from": "page:/app/#/welcome",
+      "rel": "follows",
+      "to": "principle:p-say-who-and-why"
+    },
+    {
+      "from": "page:/app/#/welcome",
+      "rel": "kept_by",
+      "to": "agent:cl-1.crm.onboarding"
     },
     {
       "from": "page:/articles/",
@@ -1869,5 +2057,8 @@
       "to": "article:/designs/crm-tool/articles/use-the-screen-you-have.html"
     }
   ],
-  "derived": []
+  "derived": [
+    "G120: issues read from source text; add issues: [crm-ux-036]",
+    "G121: issues read from source text; add issues: [crm-ux-016, crm-ux-017]"
+  ]
 }
