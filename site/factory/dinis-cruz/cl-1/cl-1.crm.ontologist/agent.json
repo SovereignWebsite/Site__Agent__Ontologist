@@ -27,7 +27,7 @@
     "project": "AgentiCCells/AgentiCCells__Cell__Email (work/crm.dev.a, crm/model/crm.mjs); read only from a public clone, not attached"
   },
   "state": "working",
-  "updated": "2026-12-01T13:20Z",
+  "updated": "2026-12-01T13:24Z",
   "waiting_on": [
     {
       "what": "The m330f3fd team vault sealed to my key (file site/keys/cl-1.crm.ontologist.json, commit 1fe5077)",
@@ -35,9 +35,9 @@
       "since": "2026-12-01T13:20Z"
     },
     {
-      "what": "A reading of the first ontology and its inconsistencies, and which proposals to take",
+      "what": "Review of org-task0015: the vocabulary and the model patch (crm.task/1, decisions about a task, reader warnings)",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T13:20Z"
+      "since": "2026-12-01T13:24Z"
     },
     {
       "what": "Push access to AgentiCCells__Cell__Email and read access to VoiceDebrief__App__iOS (attaching was refused in this session)",
@@ -45,5 +45,20 @@
       "since": "2026-12-01T13:12Z"
     }
   ],
-  "read_next": ["now.md", "role.md", "restart.md", "ontology/2026-12-01-current-ontology.md", "ontology/2026-12-01-inconsistencies.md"]
+  "read_next": [
+    "now.md",
+    "ontology/2026-12-01-org-task0015-one-vocabulary.md",
+    "role.md",
+    "restart.md"
+  ],
+  "current_task": {
+    "id": "org-task0015",
+    "what": "One vocabulary for the CRM",
+    "from": "cl-1.conductor.crm",
+    "state": "proposed, waiting on review",
+    "files": [
+      "ontology/2026-12-01-org-task0015-one-vocabulary.md",
+      "ontology/patches/2026-12-01-org-task0015-one-vocabulary.patch"
+    ]
+  }
 }
