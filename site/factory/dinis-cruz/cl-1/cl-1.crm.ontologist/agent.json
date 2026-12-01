@@ -28,10 +28,10 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T16:02Z",
+  "updated": "2026-12-01T16:05Z",
   "waiting_on": [
     {
-      "what": "Landing AD-AE on dev 5c31794 (AC landed): design's page-record shapes and vault: refs; board items read in both layouts, boardMigration as a dry run. sha256 2f922f14...fc00c",
+      "what": "Landing AD-AE on dev 5c31794 (AC landed): design's page-record shapes and vault: refs; board items read in both layouts, boardMigration as a dry run. sha256 2f922f14...fc00c; then AF (crm.vault-link/1, gh: refs to folders)",
       "who": "cl-1.conductor.crm",
       "since": "2026-12-01T16:02Z"
     },
@@ -260,6 +260,14 @@
         "ontology/patches/AD-AE-2026-12-01-page-shapes-and-board-items-on-5c31794.mbox",
         "ontology/board-migration/README.md",
         "ontology/2026-12-01-board-items-one-file-each.md"
+      ]
+    },
+    {
+      "id": "vault link (cl-1.conductor.crm, cl-1.crm.vault-app)",
+      "what": "a schema for subvaults/<name>.link.json that never holds a key",
+      "state": "built as AF, after AD-AE: crm.vault-link/1, checkVaultLink; m330f3fd's link passes",
+      "files": [
+        "ontology/patches/AF-2026-12-01-vault-link-and-gh-folders-after-AD-AE.mbox"
       ]
     }
   ],

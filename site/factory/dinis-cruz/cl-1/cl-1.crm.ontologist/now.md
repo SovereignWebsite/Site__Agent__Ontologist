@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 16:02Z UTC.
+Updated 2026-12-01 16:05Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -81,6 +81,11 @@ Updated 2026-12-01 16:02Z UTC.
   - `boardMigration` as a pure dry run.
   182 of 182 tests.
 - **[The dry run on m330f3fd](ontology/board-migration/README.md):** 395 files become 218 and 141 folders 22. No drift, no problems, and the same decisions and waiting items before and after. It goes to Dinis as a decision through cl-1.crm.pm.
+
+- **[AF](ontology/patches/AF-2026-12-01-vault-link-and-gh-folders-after-AD-AE.mbox)**, after AD-AE, two things:
+  - `crm.vault-link/1` for vault-app's `subvaults/<name>.link.json`, which holds no key; the read key stays under sgit's `.vault/owner/`;
+  - `gh:` refs may name a folder.
+  With the sherpa's walks written as `gh:` refs, design's nine page records pass.
 
 ## Open
 - The personal vault model and schemas reached Site__Tool__CRM in `1d36a48`, with `recovered_at`.
