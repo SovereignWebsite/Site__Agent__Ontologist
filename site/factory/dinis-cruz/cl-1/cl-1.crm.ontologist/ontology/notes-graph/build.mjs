@@ -95,13 +95,15 @@ for (const pw of pageRecords) {
 const entries = guide ? (guide.themes || []).flatMap((t) => t.entries || []) : [];
 for (const g of entries) {
   const ids = Array.isArray(g.issues) ? g.issues : (String(g.source || '').match(/crm-ux-\d{3}/g) || []);
-  if (!ids.length) continue;
-  if (!Array.isArray(g.issues)) derived.push(`${g.id}: issues read from source text; add issues: [${ids.join(', ')}]`);
+  const own = Array.isArray(g.principle_ids) ? g.principle_ids : g.principle_id ? [g.principle_id] : [];
+  // An entry with no issue but its own principle ids (Dinis's principles, G102 to G105) still states them.
+  if (!ids.length && !own.length) continue;
+  if (ids.length && !Array.isArray(g.issues)) derived.push(`${g.id}: issues read from source text; add issues: [${ids.join(', ')}]`);
   const gid = node(`guidance:${g.id}`, 'guidance', g.guidance, { verdict: g.verdict, for: g.for });
   for (const x of ids) if (nodes.has(`issue:${x}`)) edge(gid, 'indexes', `issue:${x}`);
   // An entry may name several issues: it states each principle they show (or its own principle_id, once given).
   const prs = Array.isArray(g.principle_ids) ? g.principle_ids : g.principle_id ? [g.principle_id] : edges.filter((e) => e.rel === 'shows' && ids.includes(e.from.slice(6))).map((e) => e.to.slice(10));
-  for (const pr of new Set(prs)) edge(gid, 'states', `principle:${pr}`);
+  for (const pr of new Set(prs)) edge(gid, 'states', node(`principle:${pr}`, 'principle', pr));
 }
 
 const graph = {

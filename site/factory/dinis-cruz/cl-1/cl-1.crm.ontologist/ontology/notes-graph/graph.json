@@ -71,12 +71,12 @@
   "counts": {
     "issue": 23,
     "page": 14,
-    "principle": 25,
+    "principle": 26,
     "article": 3,
     "fix": 14,
     "agent": 3,
     "component": 3,
-    "guidance": 21
+    "guidance": 26
   },
   "nodes": [
     {
@@ -199,6 +199,59 @@
       "id": "fix:fix-crm-ux-023",
       "type": "fix",
       "label": "Put the banner inside a landmark; give the theme select a label it wraps or aria"
+    },
+    {
+      "id": "guidance:G102",
+      "type": "guidance",
+      "label": "The bigger the software, the simpler it becomes",
+      "verdict": "principle (Dinis)",
+      "for": [
+        "design",
+        "dev",
+        "agents"
+      ]
+    },
+    {
+      "id": "guidance:G103",
+      "type": "guidance",
+      "label": "A page has only the features its user and use case need; challenge every feature, on every page and for every user",
+      "verdict": "principle (Dinis)",
+      "for": [
+        "design",
+        "dev"
+      ]
+    },
+    {
+      "id": "guidance:G104",
+      "type": "guidance",
+      "label": "The UI adapts to the person and the task",
+      "verdict": "principle (Dinis), next step not yet done",
+      "for": [
+        "design",
+        "dev"
+      ]
+    },
+    {
+      "id": "guidance:G105",
+      "type": "guidance",
+      "label": "Every CRM page has a human view and an agent view (JSON, or Markdown in some cases)",
+      "verdict": "principle (Dinis), next step not yet done",
+      "for": [
+        "dev",
+        "agents"
+      ]
+    },
+    {
+      "id": "guidance:G113",
+      "type": "guidance",
+      "label": "Hand-overs and keys reach a person as QR pictures only: never a long link or key text",
+      "verdict": "principle (Dinis), in the CLAUDE.md draft awaiting his yes; not yet followed on v0.1.112",
+      "for": [
+        "dev",
+        "design",
+        "onboarding",
+        "agents"
+      ]
     },
     {
       "id": "guidance:G74",
@@ -839,6 +892,11 @@
       "label": "Ask for proof in proportion to the risk: once per session, or at a sensitive step, never on every page load."
     },
     {
+      "id": "principle:p-qr-pictures-only",
+      "type": "principle",
+      "label": "p-qr-pictures-only"
+    },
+    {
       "id": "principle:p-same-state-same-look",
       "type": "principle",
       "label": "The same state looks the same everywhere: overdue is overdue, whatever the item."
@@ -880,6 +938,31 @@
     }
   ],
   "edges": [
+    {
+      "from": "guidance:G102",
+      "rel": "states",
+      "to": "principle:p-bigger-is-simpler"
+    },
+    {
+      "from": "guidance:G103",
+      "rel": "states",
+      "to": "principle:p-bigger-is-simpler"
+    },
+    {
+      "from": "guidance:G104",
+      "rel": "states",
+      "to": "principle:p-ux-per-person"
+    },
+    {
+      "from": "guidance:G105",
+      "rel": "states",
+      "to": "principle:p-human-and-agent-view"
+    },
+    {
+      "from": "guidance:G113",
+      "rel": "states",
+      "to": "principle:p-qr-pictures-only"
+    },
     {
       "from": "guidance:G74",
       "rel": "indexes",

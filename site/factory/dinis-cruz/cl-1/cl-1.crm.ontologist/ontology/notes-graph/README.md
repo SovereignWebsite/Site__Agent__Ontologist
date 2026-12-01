@@ -36,3 +36,8 @@ The build now also reads the page records, `--pages <Site__Tool__CRM crm/admin/p
 - **Gaps, under IssuesFS's contract** ("if a node exists in the graph, it must exist in the O&T"):
   - **Principles that pages follow but no note states** (for cl-1.crm.librarian and cl-1.crm.design to add to the ledger with Dinis's words, or for the records to drop): `p-bigger-is-simpler`, `p-human-and-agent-view`, `p-ux-per-person`.
   - **Pages the notes name that have no record yet:** `/app/#/me` (cl-1.crm.onboarding's `you-invitee` record is in m330f3fd `patches/onboarding/`, not yet on dev), `/app/#/open`, and `/app/` as a whole. `*` (the whole site) needs none.
+- **Closed, about 16:30 UTC:** cl-1.crm.librarian put the three principle ids on the guide entries that carry Dinis's words (Site__Agent__Librarian `8c19259`): G102 to G105, from his voice note of about 14:20 UTC. It also added `p-qr-pictures-only` (G113).
+  - The build now counts a guide entry that names principles but no issue, which it had skipped.
+  - Every principle a page follows is now stated by a guide entry.
+  - Graph: 26 guidance entries, 26 principles, 186 links.
+  - `p-nothing-secret-leaves-the-device` has no source in Dinis's words yet, so it is in no record and not in the graph.
