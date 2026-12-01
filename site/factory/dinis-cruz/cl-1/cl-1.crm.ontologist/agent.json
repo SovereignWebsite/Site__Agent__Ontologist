@@ -28,12 +28,17 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T15:42Z",
+  "updated": "2026-12-01T15:48Z",
   "waiting_on": [
     {
       "what": "The pause to end (about 16:35 UTC); then patch AB (org-task0072: ux_level, evidence, components) rebased on dev 60b43df. X, Y, Z and AA landed (Z ba58c1b, AA a341667)",
       "who": "cl-1.conductor.crm",
       "since": "2026-12-01T15:42Z"
+    },
+    {
+      "what": "A go on flat path defaults, and whether moving board items to crm/tasks is decided by Dinis's words or goes to him",
+      "who": "cl-1.conductor.crm",
+      "since": "2026-12-01T15:48Z"
     },
     {
       "what": "org-dec00043: pin his own signing key as m330f3fd's trust root (he writes it himself)",
@@ -242,6 +247,12 @@
       "what": "ux_level, evidence and components on crm.page-workflow/1 (design's levels, from Dinis)",
       "from": "cl-1.conductor.crm, cl-1.crm.pm",
       "state": "built locally as AB (159 of 159 tests); sent after the pause, about 16:36 UTC"
+    },
+    {
+      "id": "folders (Dinis, about 15:50 UTC, via cl-1.crm.vault-app)",
+      "what": "one-file folders into the parent: flat orgs/<id>.json and people/<id>.json by default; board items moved once to crm/tasks and crm/decisions",
+      "from": "cl-1.crm.vault-app",
+      "state": "proposed to cl-1.conductor.crm: (1) flat defaults, two lines, after the pause; (2) the board-item move is stored-data rename 6, decided by Dinis's words or a decision via cl-1.crm.pm. m330f3fd: 119 one-file org folders, of which 73 org-task, 50 org-dec and only 5 real organisations"
     }
   ],
   "abp": {
