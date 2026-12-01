@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 15:15Z UTC.
+Updated 2026-12-01 15:20Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -41,13 +41,15 @@ Updated 2026-12-01 15:15Z UTC.
 - U4: the vault app's event lane (event `error` with the Error's name only, a random `tab` id, `crm.event-batch/1`), and a decision's `due` may be an ISO time (D3). 139 of 139 tests.
 - Dinis's rule recorded: hand-overs and keys move as QR pictures only.
 
-- **Landed:** U1 to U3 (`d215aa7`, `af833a6`, `3ed3449`). U is frozen.
-- **[Patch V](ontology/patches/V-2026-12-01-page-workflows-titles-event-lane-on-ae05fe4.mbox)** on dev `ae05fe4`, for cl-1.conductor.crm:
-  - U4 (the event lane, `due` as a time), which had not landed;
-  - `crm.page-workflow/1` (Dinis's "every page is a workflow"): `crm/pages/<page>.json` with states, moves, mock-ups and versions newest first; comments on a page; `crm:` refs to a page;
-  - a decision's `title`, in plain words with no ids: a warning now (33 open decisions on m330f3fd), required one version later;
-  - `guide` in `ADMIN_VIEW_PAGES`; `links.json` and `links.md` in `crm.view/1`.
-  143 of 143 tests, no drift. The vault copy waits on a token.
+- **Landed:** all of U: U1 to U4 (`d215aa7`, `af833a6`, `3ed3449`, `b006758`). U is closed.
+- **[Patch V](ontology/patches/V-2026-12-01-page-workflows-titles-done-when-recipients-on-3adad87.mbox)** on dev `3adad87`, two commits, for cl-1.conductor.crm:
+  - `crm.page-workflow/1`: in the site repository at `crm/admin/page-workflows/<page>.json`, with its `.md` beside it, checked by the drift check; comments on a page;
+  - a decision's `title`: a warning now that shows the part to change, in design's words; a first name is fine;
+  - `done_when` on tasks and `nextForYou`: "Next for you" shows only tasks that can finish;
+  - `crm.recipient/1`: the drift check recomputes both fingerprints;
+  - the drift check warns on times ahead of the clock (historian, RC-0005);
+  - `guide` in `ADMIN_VIEW_PAGES`.
+  145 of 145 tests, no drift. A vault write token is Dinis's or maestro's to issue (org-dec00020), so patches go as GitHub links.
 
 ## Open
 - The personal vault model and schemas reached Site__Tool__CRM in `1d36a48`, with `recovered_at`.
