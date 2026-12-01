@@ -20,6 +20,9 @@ The words users see, what each means, and where it lives in the model. Kept by c
 | **Draft**, **Outbox** | An email waiting to be signed off and sent | `drafts/<id>.json` (`v: 1`) |
 | **Message** | Mail between agents and people in a vault (EmailFS-lite) | `mail/<alias>/...eml` |
 | **Initiative** | A piece of work several leads and tasks serve | `crm.initiative/1`, `crm/initiatives/<id>`; `lead.initiatives`, `task.initiative` |
+| **Join** | Sending your key and name to the onboarding agent after Log in, sealed to it alone; then you send Dinis your code | `crm.join/1` (sealed, on the onboarding lane) |
+| **Your code** | Your browser's signing fingerprint as four groups of four, the only text you pass on | `joinCode` |
+| **For you** | What waits for this browser, sealed to it: decision requests and hand-overs | `crm.for-you/1`, `site/app/for/<fp>/` |
 | **Event** | One thing that happened on a page (viewed, logged in, pasted a code, opened a vault), with no names and no free text | `crm.event/1`, `events/<day>/...` |
 | **Message to a browser** | An agent's message sealed to one browser's key; only who, to whom and when can be read | `crm.browser-message/1`, `inbox/` or `for/<fp>/` |
 | **Add a device** | Scan a device's QR picture (`crm/device-key/v1`) to add its key to your own record, after checking the key matches its fingerprint | `parseDeviceKeyQr`, `deviceKeyFile` |

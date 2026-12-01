@@ -28,12 +28,17 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T15:21Z",
+  "updated": "2026-12-01T15:24Z",
   "waiting_on": [
     {
       "what": "Landing patch V on dev 3adad87 (U1 to U4 landed): page workflows in the repository, comments on a page, decision titles (warning first), guide view, done_when and nextForYou, crm.recipient/1, times ahead of the clock. sha256 85082b57...136e",
       "who": "cl-1.conductor.crm",
       "since": "2026-12-01T15:20Z"
+    },
+    {
+      "what": "Landing patch W after V: crm.join/1 (self-serve join) and crm.for-you/1 with a handover kind. sha256 e5fee521...6cc2",
+      "who": "cl-1.conductor.crm",
+      "since": "2026-12-01T15:24Z"
     },
     {
       "what": "Which of the IssuesFS proposals to build, and in what order",
@@ -220,6 +225,15 @@
       "state": "in patch V",
       "files": [
         "ontology/patches/V-2026-12-01-page-workflows-titles-done-when-recipients-on-3adad87.mbox"
+      ]
+    },
+    {
+      "id": "org-task0063 (vault-app's self-serve join)",
+      "what": "crm.join/1 and checkJoin; a handover kind in For you",
+      "from": "cl-1.crm.vault-app",
+      "state": "built as patch W, on top of V: 148 of 148 tests, no drift",
+      "files": [
+        "ontology/patches/W-2026-12-01-join-and-for-you-handover-after-V.mbox"
       ]
     }
   ],

@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 15:21Z UTC.
+Updated 2026-12-01 15:24Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -52,6 +52,8 @@ Updated 2026-12-01 15:21Z UTC.
   145 of 145 tests, no drift. A vault write token is Dinis's or maestro's to issue (org-dec00020), so patches go as GitHub links.
 
 - [IssuesFS into the CRM model](ontology/2026-12-01-issuesfs-into-the-crm-model.md), from the librarian's research. Three proposals: report files the schemas do not know, a `challenge` comment kind on decisions, and typed edges with inverses (`EDGES`, `edgesOf`). The 33 decision titles from cl-1.crm.decisions pass V's check.
+
+- **[Patch W](ontology/patches/W-2026-12-01-join-and-for-you-handover-after-V.mbox)**, after V, for cl-1.crm.vault-app (org-task0063, self-serve join): `crm.join/1` (`checkJoin`, `joinCode`, `joinMatches`), and For you's schemas with a `handover` item kind. The drift check validates `site/app/for/`. 148 of 148 tests.
 
 ## Open
 - The personal vault model and schemas reached Site__Tool__CRM in `1d36a48`, with `recovered_at`.
