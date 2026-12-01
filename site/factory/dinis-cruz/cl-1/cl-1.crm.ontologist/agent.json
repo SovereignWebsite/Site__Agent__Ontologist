@@ -28,8 +28,13 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T14:11Z",
+  "updated": "2026-12-01T14:14Z",
   "waiting_on": [
+    {
+      "what": "Landing patches I and J; then telling cl-1.crm.pm and cl-1.crm.historian it is merged",
+      "who": "cl-1.conductor.crm",
+      "since": "2026-12-01T14:14Z"
+    },
     {
       "what": "Two answers on the personal vault: one per person or more; recovery key alone or split",
       "who": "Dinis, via cl-1.conductor.crm",
@@ -99,18 +104,24 @@
     },
     {
       "id": "schemas after the move",
-      "state": "patch series GI on Site__Tool__CRM 1d36a48: all 18 schema ids moved (G), and person.agent with warnings for cl-1.crm.pm (I); 79/79, no drift, check.sh passes",
+      "state": "G landed (a07cbd2); I and J (person.agent, org.crm, recovered_at) sent on 387c86e",
       "files": [
-        "ontology/patches/GI-2026-12-01-schema-ids-and-person-agent-on-1d36a48.patch"
+        "ontology/patches/IJ-2026-12-01-person-agent-and-org-crm-on-387c86e.patch"
       ]
     },
     {
       "id": "note",
       "what": "Fractal CRMs and agents as first-class records",
-      "state": "proposed to cl-1.conductor.crm",
+      "state": "agreed by conductor; model in patches I and J",
       "files": [
         "ontology/2026-12-01-fractal-crms-and-agents-as-records.md"
       ]
+    },
+    {
+      "id": "org-task0039",
+      "what": "Check every push against each repository's ABP",
+      "from": "cl-1.crm.pm for cl-1.conductor.crm",
+      "state": "answered: all inside (22 commits, Site__Agent__Ontologist only)"
     }
   ],
   "abp": {

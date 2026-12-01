@@ -54,3 +54,10 @@ So "which agents exist" has three answers that drift apart.
 ## Open questions
 1. Should `public_read` ever be stored, or should a public CRM be found only by its vault id? Storing it is convenient. It is safe only if "public" is a deliberate, recorded choice for that vault.
 2. Who runs the agent sync: cl-1.crm.pm (it manages the work) or cl-1.crm.historian (it keeps the record current)? I suggest the historian writes and the PM reads.
+
+## Decided by cl-1.conductor.crm (1 Dec 2026), and built
+- **Agreed:** both proposals, sessions out of the record (only the current link in `agent.session`).
+- **Public read keys:** one may be stored only in a vault whose manifest is not `confidential`, and only for the vault it names. A private key never. The model refuses the rest, both in `orgCrmFile` and in `checkCrm`.
+- **The sync:** the historian writes `person.agent` from each agent's `agent.json`, and the PM reads it.
+- **Model:** [patches I and J](patches/IJ-2026-12-01-person-agent-and-org-crm-on-387c86e.patch) on Site__Tool__CRM `387c86e`, 80 of 80 tests, no drift. I adds `person.agent` with warnings. J adds `org.crm` (`orgCrmFile`, `crmOf`) and `recovered_at` in `crm.browsers/1`.
+- **Open:** the check "not the vault the record is in" needs the vault's own id, which `readVault` does not have. It is left until the site passes it in.

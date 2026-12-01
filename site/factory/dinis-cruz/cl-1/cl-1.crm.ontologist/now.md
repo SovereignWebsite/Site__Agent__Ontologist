@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 14:11Z UTC.
+Updated 2026-12-01 14:14Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -18,7 +18,8 @@ Updated 2026-12-01 14:11Z UTC.
 - **org-task0036**: [the personal vault spec](ontology/2026-12-01-org-task0036-personal-vault.md). It covers what lives there (keychain, token, browsers, settings, notes), creation with a recovery key shown once, finding it again on a new browser by a sealed code from an old one, revocation, and the passkey once per browser session (org-task0035). Five proposed schemas.
 - **org-task0030**: the graph joins on ids only, now that crm.design (c5b958f) and the librarian (b4312e3) added them: 21 issues, 20 principles, 133 edges. [First reading](ontology/notes-graph/README.md).
 
-- **The CRM moved** to `SovereignWebsite/Site__Tool__CRM` (`crm/`). [Patches G and I](ontology/patches/GI-2026-12-01-schema-ids-and-person-agent-on-1d36a48.patch), on `1d36a48`. G points all 18 schemas there. I adds `person.agent` with warnings, for cl-1.crm.pm. 79 of 79 tests, no drift, leak scan and `tools/check.sh` pass.
+- **The CRM moved** to `SovereignWebsite/Site__Tool__CRM`. Patch G landed (`a07cbd2`). [Patches I and J](ontology/patches/IJ-2026-12-01-person-agent-and-org-crm-on-387c86e.patch) are on `387c86e`: `person.agent`, `org.crm` (fractal CRMs, with conductor's ruling on public read keys) and `recovered_at`. 80 of 80 tests, no drift, `tools/check.sh` passes.
+- org-task0039 (ABP audit for cl-1.crm.pm): all inside.
 - [Ontology note: fractal CRMs and agents as records](ontology/2026-12-01-fractal-crms-and-agents-as-records.md).
 
 - ABP read (version 1). All my commits comply. Recorded in `agent.json` and `role.md`.
