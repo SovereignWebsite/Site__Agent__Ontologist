@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 15:34Z UTC.
+Updated 2026-12-01 15:42Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -53,7 +53,7 @@ Updated 2026-12-01 15:34Z UTC.
 
 - [IssuesFS into the CRM model](ontology/2026-12-01-issuesfs-into-the-crm-model.md), from the librarian's research. Three proposals: report files the schemas do not know, a `challenge` comment kind on decisions, and typed edges with inverses (`EDGES`, `edgesOf`). The 33 decision titles from cl-1.crm.decisions pass V's check.
 
-- **Landed:** patch V (`e79b2a1`, `535ed6d`, after D3) and patch W (`8d21af4`).
+- **Landed:** V (`e79b2a1`, `535ed6d`), W (`8d21af4`), X, Y, Z (`ba58c1b`) and AA (`a341667`); dev is `60b43df`. All three IssuesFS picks are in.
 - **[Patch W](ontology/patches/W-2026-12-01-join-and-for-you-handover-on-9995dae.mbox)**, rebased on dev `9995dae`, for cl-1.crm.vault-app (org-task0063, self-serve join): `crm.join/1` (`checkJoin`, `joinCode`, `joinMatches`), and For you's schemas with a `handover` item kind. The drift check validates `site/app/for/`. 148 of 148 tests.
 
 - **[Patch X](ontology/patches/X-2026-12-01-challenge-kind-after-W.mbox)**, after W: the `challenge` comment kind (conductor's first IssuesFS pick). A challenge on a decision, task or page never changes it, and stays open until resolved. The decision shows "1 open challenge". 155 of 155 tests.

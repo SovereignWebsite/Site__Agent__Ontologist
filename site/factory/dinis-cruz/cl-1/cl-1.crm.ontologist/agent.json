@@ -28,12 +28,12 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T15:34Z",
+  "updated": "2026-12-01T15:42Z",
   "waiting_on": [
     {
-      "what": "Landing X, Y, Z and AA on dev 00b80b1 (W landed as 8d21af4): the challenge kind, unknown vault files, EDGES and edgesOf, the pm/ exemption and the challenge's plain-word errors. AA sha256 6da74862...e331",
+      "what": "The pause to end (about 16:35 UTC); then patch AB (org-task0072: ux_level, evidence, components) rebased on dev 60b43df. X, Y, Z and AA landed (Z ba58c1b, AA a341667)",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T15:33Z"
+      "since": "2026-12-01T15:42Z"
     },
     {
       "what": "org-dec00043: pin his own signing key as m330f3fd's trust root (he writes it himself)",
@@ -204,7 +204,7 @@
     {
       "id": "IssuesFS (Dinis's memo, via cl-1.crm.librarian)",
       "what": "map IssuesFS's ontology, taxonomy and lexicon ideas into the CRM model",
-      "state": "all three built: X (challenge kind), Y (unknown files), Z (EDGES and edgesOf); with cl-1.conductor.crm",
+      "state": "landed: X, Y, Z (ba58c1b) and AA (a341667); dev 60b43df",
       "files": [
         "ontology/2026-12-01-issuesfs-into-the-crm-model.md",
         "ontology/patches/X-2026-12-01-challenge-kind-after-W.mbox",
@@ -236,6 +236,12 @@
       "files": [
         "ontology/patches/AA-2026-12-01-pm-folder-and-challenge-words-after-Z.mbox"
       ]
+    },
+    {
+      "id": "org-task0072",
+      "what": "ux_level, evidence and components on crm.page-workflow/1 (design's levels, from Dinis)",
+      "from": "cl-1.conductor.crm, cl-1.crm.pm",
+      "state": "built locally as AB (159 of 159 tests); sent after the pause, about 16:36 UTC"
     }
   ],
   "abp": {
