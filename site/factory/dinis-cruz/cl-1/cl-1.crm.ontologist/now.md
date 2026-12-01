@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 14:03Z UTC.
+Updated 2026-12-01 14:08Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -18,7 +18,11 @@ Updated 2026-12-01 14:03Z UTC.
 - **org-task0036**: [the personal vault spec](ontology/2026-12-01-org-task0036-personal-vault.md). It covers what lives there (keychain, token, browsers, settings, notes), creation with a recovery key shown once, finding it again on a new browser by a sealed code from an old one, revocation, and the passkey once per browser session (org-task0035). Five proposed schemas.
 - **org-task0030**: the graph joins on ids only, now that crm.design (c5b958f) and the librarian (b4312e3) added them: 21 issues, 20 principles, 133 edges. [First reading](ontology/notes-graph/README.md).
 
+- **The CRM moved** to `SovereignWebsite/Site__Tool__CRM` (`crm/`). [Patch G](ontology/patches/G-2026-12-01-schema-ids-site-tool-crm-on-e6dbccf.patch) points the schemas there (75 of 75 tests, no drift, leak scan, `tools/check.sh` all pass).
+- [Ontology note: fractal CRMs and agents as records](ontology/2026-12-01-fractal-crms-and-agents-as-records.md).
+
 ## Open
+- Patch F (personal vault schemas) was made on the Email Cell's `d0a5d16`. It needs remaking on Site__Tool__CRM once vault-app's personal vault branch is there.
 - **org-task0035**: already built by cl-1.crm.vault-app (`4fd1365`: once per tab, afresh within 5 minutes for sensitive steps). I had read `work/crm.dev.a`, where it was not yet merged. [My spec](ontology/2026-12-01-org-task0035-passkey-once-per-session.md) is now three additions on top of it: across tabs, an 8-hour cap, and no prompt over the loading screen. `manifest.confidential` is added to `crm.vault/1`.
 - Lesson: read the helper's own branch, not only `work/crm.dev.a`, before specifying.
 - **org-task0036**: vault-app built the model (`d0a5d16`). [Patch F](ontology/patches/F-2026-12-01-personal-vault-schemas-on-d0a5d16.patch) puts the schemas beside it (77 of 77 tests, no drift). I found a gap: a browser opened with the recovery key cannot add itself; a fix is proposed. Dinis's two answers are still pending.

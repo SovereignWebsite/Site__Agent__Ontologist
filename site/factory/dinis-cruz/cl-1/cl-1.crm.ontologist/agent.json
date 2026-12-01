@@ -24,10 +24,11 @@
   },
   "repositories": {
     "home": "SovereignWebsite/Site__Agent__Ontologist (dev; this area)",
-    "project": "AgentiCCells/AgentiCCells__Cell__Email (work/crm.dev.a, crm/model/crm.mjs); read only from a public clone, not attached"
+    "project": "SovereignWebsite/Site__Tool__CRM, folder crm/ (dev; moved there 1 Dec 2026, about 14:15 UTC); read from a public clone, patches by git format-patch origin/dev through cl-1.conductor.crm",
+    "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T14:03Z",
+  "updated": "2026-12-01T14:08Z",
   "waiting_on": [
     {
       "what": "Two answers on the personal vault: one per person or more; recovery key alone or split",
@@ -93,6 +94,21 @@
       "state": "built by vault-app: 4fd1365 (once per tab, fresh steps) and 8e63fb3 (across tabs)",
       "files": [
         "ontology/2026-12-01-org-task0035-passkey-once-per-session.md"
+      ]
+    },
+    {
+      "id": "schemas after the move",
+      "state": "patch G: schema $id and x-crm.model point at Site__Tool__CRM (on e6dbccf; all checks pass)",
+      "files": [
+        "ontology/patches/G-2026-12-01-schema-ids-site-tool-crm-on-e6dbccf.patch"
+      ]
+    },
+    {
+      "id": "note",
+      "what": "Fractal CRMs and agents as first-class records",
+      "state": "proposed to cl-1.conductor.crm",
+      "files": [
+        "ontology/2026-12-01-fractal-crms-and-agents-as-records.md"
       ]
     }
   ]
