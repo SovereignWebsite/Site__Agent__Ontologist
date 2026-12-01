@@ -28,12 +28,12 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T14:15Z",
+  "updated": "2026-12-01T14:19Z",
   "waiting_on": [
     {
-      "what": "Landing patch J (org.crm, recovered_at)",
+      "what": "Landing patch K (readVault vault_id, no self-pointing CRM)",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T14:15Z"
+      "since": "2026-12-01T14:19Z"
     },
     {
       "what": "Two answers on the personal vault: one per person or more; recovery key alone or split",
@@ -104,9 +104,9 @@
     },
     {
       "id": "schemas after the move",
-      "state": "G and I landed (a07cbd2, 1f8d71c, e47c227); J (org.crm, recovered_at) sent on e47c227",
+      "state": "G, I, J landed (a07cbd2, e47c227, 2ac7d2d); K (readVault vault_id) sent on 99a7f9d",
       "files": [
-        "ontology/patches/J-2026-12-01-org-crm-and-recovered-at-on-e47c227.patch"
+        "ontology/patches/K-2026-12-01-readvault-vault-id-on-99a7f9d.patch"
       ]
     },
     {
