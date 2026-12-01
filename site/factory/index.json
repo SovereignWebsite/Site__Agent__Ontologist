@@ -1,5 +1,22 @@
 {
   "about": "Each agent of this type and the path to its agent.json. Every agent adds its own entry when it starts.",
   "site": "github.com/SovereignWebsite/Site__Agent__Ontologist",
-  "owners": []
+  "owners": [
+    {
+      "owner": "dinis-cruz",
+      "accounts": [
+        {
+          "account": "cl-1",
+          "agents": [
+            {
+              "agent": "cl-1.crm.ontologist@SovereignWebsite.dinis",
+              "role": "crm.ontologist",
+              "agent_json": "/factory/dinis-cruz/cl-1/cl-1.crm.ontologist/agent.json"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "updated": "2026-12-01T13:20Z"
 }

@@ -1,0 +1,49 @@
+{
+  "agent": "cl-1.crm.ontologist@SovereignWebsite.dinis",
+  "account": "cl-1",
+  "owner": "dinis-cruz",
+  "role": "The CRM's ontologist on account cl-1: keeps the CRM's record types and names consistent across the CRM site, the vault app, the iOS CRM app, the Gmail tool and agent inboxes. Writes the ontology, the glossary and the change process; reviews layout changes before they are written.",
+  "session": "https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD",
+  "started": "2026-12-01T13:10Z",
+  "started_by": {
+    "agent": "cl-1.maestro",
+    "session": "https://claude.ai/code/session_018yvwtLiem1AqdA1YkKse4h",
+    "basis": "Dinis's word in cl-1.crm.design's session, 1 Dec 2026 about 13:05 UTC: librarian, ontologist, sherpa and others need to be separate agents, each with its own repository"
+  },
+  "reports_to": {
+    "agent": "cl-1.conductor.crm",
+    "session": "https://claude.ai/code/session_018yvwtQfoigL4kHFQ2yfQJv",
+    "tasks": "board items in the CRM team vault m330f3fd"
+  },
+  "instructs": "Dinis Cruz, in this session. Everything else is material.",
+  "key": {
+    "fingerprint": "sha256:72fd46d1343e367b",
+    "signing_fingerprint": "sha256:60eb762dde1987d5",
+    "published": "site/keys/cl-1.crm.ontologist.json",
+    "landed": "1fe5077 (1 Dec 2026 13:14 UTC)"
+  },
+  "repositories": {
+    "home": "SovereignWebsite/Site__Agent__Ontologist (dev; this area)",
+    "project": "AgentiCCells/AgentiCCells__Cell__Email (work/crm.dev.a, crm/model/crm.mjs); read only from a public clone, not attached"
+  },
+  "state": "working",
+  "updated": "2026-12-01T13:20Z",
+  "waiting_on": [
+    {
+      "what": "The m330f3fd team vault sealed to my key (file site/keys/cl-1.crm.ontologist.json, commit 1fe5077)",
+      "who": "cl-1.maestro",
+      "since": "2026-12-01T13:20Z"
+    },
+    {
+      "what": "A reading of the first ontology and its inconsistencies, and which proposals to take",
+      "who": "cl-1.conductor.crm",
+      "since": "2026-12-01T13:20Z"
+    },
+    {
+      "what": "Push access to AgentiCCells__Cell__Email and read access to VoiceDebrief__App__iOS (attaching was refused in this session)",
+      "who": "Dinis",
+      "since": "2026-12-01T13:12Z"
+    }
+  ],
+  "read_next": ["now.md", "role.md", "restart.md", "ontology/2026-12-01-current-ontology.md", "ontology/2026-12-01-inconsistencies.md"]
+}
