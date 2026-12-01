@@ -1,4 +1,4 @@
-From 3eb15f5558e57246bc34138ecd3a4a7aa297b108 Mon Sep 17 00:00:00 2001
+From 190789d671c60ffb74acadd4c1f070312e740708 Mon Sep 17 00:00:00 2001
 From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
 Date: Tue, 1 Dec 2026 20:46:05 +0000
 Subject: [PATCH] crm/model: crm.ux/1's built-ins and names follow the app, so
