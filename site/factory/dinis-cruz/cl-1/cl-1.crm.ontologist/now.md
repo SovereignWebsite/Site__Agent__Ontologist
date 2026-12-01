@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 16:23Z UTC.
+Updated 2026-12-01 17:20Z UTC.
 
 ## Done
+
+- **Patch AI sent** (17:20 UTC), one mbox of 8 commits on dev `bb6e923`, [AI](ontology/patches/AI-2026-12-01-batch-member-priority-views-after-AH.mbox): a decision-path test; the member person type (`memberFile`, `personLabel`); one rule for board items; view summaries and actions; no JSON in Markdown cells; the "Open:" link on a tag's notification; Dinis's priority on a decision (his own words only, ranked first); and sherpa's walk 08 (actions on all seven static agent views, and a note for page records with no `ux_level`: you-invitee, welcome, guide). On a fresh worktree with the site built: 200 of 200 tests, no drift, check 0.
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
 - [Current ontology](ontology/2026-12-01-current-ontology.md), [24 inconsistencies](ontology/2026-12-01-inconsistencies.md), [glossary and renames](ontology/glossary.md), [schemas and change process](ontology/schemas/), [drift check](ontology/drift/): no drift on `ee982ff`.
 - **org-task0015**: the reader checks landed, written by cl-1.crm.vault-app (`6727ce8`, `556bfc4`). Conductor chose `task` as an additive field on `crm.decision/1`, and option A with the B fallback. [Patch B2](ontology/patches/B2-2026-12-01-tasks-and-decisions-on-ee982ff.patch) is rebased on `ee982ff`: 64 of 65 tests pass (the one failure was already there), the vault app builds, the m330f3fd dry run is clean, and the drift check finds nothing.

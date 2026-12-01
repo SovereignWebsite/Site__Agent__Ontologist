@@ -28,12 +28,15 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T16:29Z",
+  "updated": "2026-12-01T17:20Z",
   "waiting_on": [
     {
-      "what": "Landing AH and design's nine page records (AD-AE, AF, AG landed: 6b71566, d8a1150, 5258367, ae6738e; dev 3ed7ef3)",
-      "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T16:14Z"
+      "what": "Landing patch AI (8 commits on bb6e923)",
+      "who": "cl-1.conductor.crm"
+    },
+    {
+      "what": "ux_level on you-invitee.json and welcome.json (onboarding), guide.json (librarian)",
+      "who": "their owners"
     },
     {
       "what": "Dinis's yes on moving the board items (filed by cl-1.crm.pm with the dry run); then the token holder applies the migration",
