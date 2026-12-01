@@ -28,17 +28,17 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T15:52Z",
+  "updated": "2026-12-01T16:02Z",
   "waiting_on": [
     {
-      "what": "Landing patch AC on dev 0296c1d (flat orgs and people by default, intoFolder; and AB, page levels, org-task0072). sha256 d5e94ba2...9502",
+      "what": "Landing AD-AE on dev 5c31794 (AC landed): design's page-record shapes and vault: refs; board items read in both layouts, boardMigration as a dry run. sha256 2f922f14...fc00c",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T15:52Z"
+      "since": "2026-12-01T16:02Z"
     },
     {
-      "what": "Answers on the board-items note (keep ids; parked_at; waiting plus waiting_on), then a go to build boardMigration",
-      "who": "cl-1.conductor.crm and cl-1.crm.vault-app",
-      "since": "2026-12-01T15:52Z"
+      "what": "Dinis's yes on moving the board items (filed by cl-1.crm.pm with the dry run); then the token holder applies the migration",
+      "who": "Dinis, via cl-1.crm.pm",
+      "since": "2026-12-01T16:02Z"
     },
     {
       "what": "org-dec00043: pin his own signing key as m330f3fd's trust root (he writes it himself)",
@@ -246,7 +246,7 @@
       "id": "org-task0072",
       "what": "ux_level, evidence and components on crm.page-workflow/1 (design's levels, from Dinis)",
       "from": "cl-1.conductor.crm, cl-1.crm.pm",
-      "state": "built as AB, riding in patch AC",
+      "state": "landed in AC (08ae83e); design's shapes in AD",
       "files": [
         "ontology/patches/AC-2026-12-01-flat-items-and-page-levels-on-0296c1d.mbox"
       ]
@@ -255,9 +255,10 @@
       "id": "folders (Dinis, about 15:50 UTC, via cl-1.crm.vault-app)",
       "what": "one-file folders into the parent: flat orgs/<id>.json and people/<id>.json by default; board items moved once to crm/tasks and crm/decisions",
       "from": "cl-1.crm.vault-app",
-      "state": "(A) built as patch AC with conductor; (B) design note sent: board/tasks and board/decisions, one file each, ids kept, migration plan",
+      "state": "AC landed (flat by default). AD-AE: both layouts read, boardMigration dry run on m330f3fd: 395 to 218 files, 141 to 22 folders, views unchanged, no drift. Waiting on Dinis",
       "files": [
-        "ontology/patches/AC-2026-12-01-flat-items-and-page-levels-on-0296c1d.mbox",
+        "ontology/patches/AD-AE-2026-12-01-page-shapes-and-board-items-on-5c31794.mbox",
+        "ontology/board-migration/README.md",
         "ontology/2026-12-01-board-items-one-file-each.md"
       ]
     }

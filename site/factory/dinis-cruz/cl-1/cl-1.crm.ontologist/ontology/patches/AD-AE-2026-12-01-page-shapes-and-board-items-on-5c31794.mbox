@@ -1,0 +1,796 @@
+From 701e15e19eb910d9eb489e329bfafab967ca19bc Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 15:55:49 +0000
+Subject: [PATCH 1/2] crm/model: page records in design's shapes; a vault: ref;
+ a test that the drift check reads page workflows
+
+cl-1.crm.design's ten page records (m330f3fd patches/design/page-workflows/,
+vault commit 01c960ab717c), checked against AB as cl-1.conductor.crm asked:
+- ux_level is the number 0 to 5, as design writes it (shown as U0 to U5);
+  components are 'name@version' strings (crm-next-for-you@1.0.0); name (the
+  page's name on screen) and next (its one next step) are added.
+- evidence stays a list of { kind, at, by, what, ref? }, because the level
+  rules read its kinds; design changes its one string per record into one entry.
+- A ref may now be vault:<vault id>/<path>, for a file in a vault that is not a
+  record (design's records cite memos/2026-12-01-ux-levels.md in m330f3fd).
+- A test runs drift-check over page workflow files in a repository: before
+  33a0d87 (typeOf hoisted, on dev) it crashed as soon as one file was there.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs                          | 34 +++++++++-------
+ crm/model/schemas/crm.page-workflow-1.json | 42 ++++++++------------
+ crm/tests/page-workflow.test.mjs           | 46 +++++++++++++++++-----
+ crm/tools/drift-check.mjs                  |  2 +-
+ 4 files changed, 74 insertions(+), 50 deletions(-)
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index 60f9c2d..f5df750 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -1729,14 +1729,16 @@ export function edgesOf(v, ref) {
+ // Comments on a page are crm.comment/1 in a vault with on: { type: 'page', id: <page> }, so "any change here should go to
+ // this flow". A vault cannot see the repository, so the id's shape is checked there and the drift check matches the files.
+ const PAGE_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
+-const PAGE_FIELDS = ['schema', 'page', 'route', 'question', 'owner', 'principles', 'profiles', 'states', 'transitions', 'versions', 'ux_level', 'evidence', 'components'];
++const PAGE_FIELDS = ['schema', 'page', 'route', 'question', 'owner', 'principles', 'profiles', 'states', 'transitions', 'versions', 'name', 'ux_level', 'evidence', 'next', 'components'];
+ // How well a page serves people (cl-1.crm.design's levels, from Dinis, 1 Dec 2026 about 15:33 UTC; asked by
+ // cl-1.conductor.crm): ux_level U0 Broken, U1 Works, U2 Clean, U3 Answers its question, U4 Proven, U5 Exemplary. A level
+ // moves only on evidence: [{ kind, at, by, what, ref? }], where kind is axe (WCAG 2.1 A and AA at 390 and 1440 px), walk (a
+ // cold walk by the sherpa), use (used for real by a person), measure (page height, sideways scroll, ids in the text) or
+ // review. The model checks the evidence a level needs: U2 and up an axe run; U4 and up two walks and one real use; U5
+-// reusable components. components: [{ name, version }], the parts the page is built from.
+-export const UX_LEVELS = [{ id: 'U0', name: 'Broken' }, { id: 'U1', name: 'Works' }, { id: 'U2', name: 'Clean' }, { id: 'U3', name: 'Answers its question' }, { id: 'U4', name: 'Proven' }, { id: 'U5', name: 'Exemplary' }];
++// reusable components. components: ['name@version'], the parts the page is built from. name is the page's name on
++// screen; next is its one next step. Shapes as cl-1.crm.design's ten records have them (1 Dec 2026): ux_level is the
++// number 0 to 5 (shown as U0 to U5); evidence stays a list of kinds, since the level rules read it.
++export const UX_LEVELS = [{ id: 0, label: 'U0', name: 'Broken' }, { id: 1, label: 'U1', name: 'Works' }, { id: 2, label: 'U2', name: 'Clean' }, { id: 3, label: 'U3', name: 'Answers its question' }, { id: 4, label: 'U4', name: 'Proven' }, { id: 5, label: 'U5', name: 'Exemplary' }];
+ export const EVIDENCE_KINDS = ['axe', 'walk', 'use', 'measure', 'review'];
+ export function checkPageWorkflow(pw) {
+   const e = [], at = `page ${pw?.page ?? '?'}:`;
+@@ -1758,7 +1760,7 @@ export function checkPageWorkflow(pw) {
+     if (!ISO.test(x?.at || '')) e.push(`${w} at is not an ISO time`);
+     else if (n > 0 && ISO.test(vs[n - 1]?.at || '') && Date.parse(x.at) > Date.parse(vs[n - 1].at)) e.push(`${w} is newer than the one before it (newest first)`);
+     for (const f of ['what', 'why', 'by']) if (!String(x?.[f] || '').trim()) e.push(`${w} no ${f}`);
+-    if (x?.ref != null && !parseRef(x.ref)) e.push(`${w} ref is not a crm:, git: or gh: ref`);
++    if (x?.ref != null && !parseRef(x.ref)) e.push(`${w} ref is not a crm:, git:, gh: or vault: ref`);
+   });
+   const states = Array.isArray(pw.states) ? pw.states : [], ids = new Set();
+   if (!states.length) e.push(`${at} states is not a non-empty list`);
+@@ -1770,24 +1772,25 @@ export function checkPageWorkflow(pw) {
+     if (st?.mock != null && (typeof st.mock !== 'object' || Object.keys(st.mock).some((k) => !['phone', 'desktop'].includes(k) || typeof st.mock[k] !== 'string'))) e.push(`${w} mock is not { phone, desktop } paths`);
+     if (st?.version != null && !seenV.has(st.version)) e.push(`${w} version ${st.version} is not in versions`);
+   }
+-  if (pw.ux_level != null && !UX_LEVELS.some((l) => l.id === pw.ux_level)) e.push(`${at} ux_level is not U0 to U5`);
+-  const ev = pw.evidence == null ? [] : Array.isArray(pw.evidence) ? pw.evidence : (e.push(`${at} evidence is not a list`), []);
++  if (pw.ux_level != null && !UX_LEVELS.some((l) => l.id === pw.ux_level)) e.push(`${at} ux_level is not a number from 0 to 5`);
++  if (pw.name != null && (typeof pw.name !== 'string' || !pw.name.trim() || pw.name.length > 80)) e.push(`${at} name is not text of 1 to 80`);
++  if (pw.next != null && (typeof pw.next !== 'string' || !pw.next.trim() || pw.next.length > 400)) e.push(`${at} next is not text of 1 to 400`);
++  if (pw.evidence != null && !Array.isArray(pw.evidence)) e.push(`${at} evidence is not a list of { kind, at, by, what } (one entry per check, walk or use)`);
++  const ev = Array.isArray(pw.evidence) ? pw.evidence : [];
+   ev.forEach((x, n) => {
+     const w = `${at} evidence ${n}:`;
+     for (const k of Object.keys(x || {})) if (!['kind', 'at', 'by', 'what', 'ref'].includes(k)) e.push(`${w} field ${k} is not known`);
+     if (!EVIDENCE_KINDS.includes(x?.kind)) e.push(`${w} kind is not one of ${EVIDENCE_KINDS.join(', ')}`);
+     if (!DAYISH.test(x?.at || '')) e.push(`${w} at is not a day or an ISO time`);
+     for (const f of ['by', 'what']) if (!String(x?.[f] || '').trim()) e.push(`${w} no ${f}`);
+-    if (x?.ref != null && !parseRef(x.ref)) e.push(`${w} ref is not a crm:, git: or gh: ref`);
++    if (x?.ref != null && !parseRef(x.ref)) e.push(`${w} ref is not a crm:, git:, gh: or vault: ref`);
+   });
+   const comps = pw.components == null ? [] : Array.isArray(pw.components) ? pw.components : (e.push(`${at} components is not a list`), []);
+-  comps.forEach((c, n) => {
+-    if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(c?.name || '')) e.push(`${at} component ${n}: name is not a plain lower-case id`);
+-    if (typeof c?.version !== 'string' || !/^[A-Za-z0-9._-]{1,32}$/.test(c.version)) e.push(`${at} component ${c?.name ?? n}: version is not a version`);
+-  });
++  comps.forEach((c, n) => { if (typeof c !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}@[0-9A-Za-z._-]{1,32}$/.test(c)) e.push(`${at} component ${n}: is not name@version (e.g. crm-next-for-you@1.0.0)`); });
+   const lvl = UX_LEVELS.findIndex((l) => l.id === pw.ux_level), has = (k) => ev.filter((x) => x?.kind === k).length;
+-  if (lvl >= 2 && !has('axe')) e.push(`${at} ${pw.ux_level} needs an axe run in evidence`);
+-  if (lvl >= 4 && (has('walk') < 2 || !has('use'))) e.push(`${at} ${pw.ux_level} needs two cold walks and one real use in evidence`);
++  const L = UX_LEVELS[lvl]?.label;
++  if (lvl >= 2 && !has('axe')) e.push(`${at} ${L} needs an axe run in evidence`);
++  if (lvl >= 4 && (has('walk') < 2 || !has('use'))) e.push(`${at} ${L} needs two cold walks and one real use in evidence`);
+   if (lvl >= 5 && !comps.length) e.push(`${at} U5 needs its reusable components listed`);
+   const tr = Array.isArray(pw.transitions) ? pw.transitions : (e.push(`${at} transitions is not a list`), []);
+   tr.forEach((t, n) => {
+@@ -2097,6 +2100,8 @@ const REF_RE = {
+   crm: /^crm:([a-z0-9]{4,32})\/([a-z]+)\/([A-Za-z0-9][A-Za-z0-9_-]{0,63})$/,
+   git: /^git:([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)@([0-9a-f]{7,40})$/,
+   gh: /^gh:([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_./-]+)#([A-Za-z0-9_.-]{1,80})$/,
++  // A file in a vault that is not a record (a memo, a note): vault:<vault id>/<path> (cl-1.crm.design's page records cite one).
++  vault: /^vault:([a-z0-9]{4,32})\/([A-Za-z0-9_][A-Za-z0-9_./-]{0,200})$/,
+ };
+ export function parseRef(s) {
+   const t = String(s || '').trim();
+@@ -2104,9 +2109,10 @@ export function parseRef(s) {
+   if ((m = REF_RE.crm.exec(t)) && REF_TYPES.includes(m[2])) return { kind: 'crm', vault: m[1], type: m[2], id: m[3] };
+   if ((m = REF_RE.git.exec(t))) return { kind: 'git', owner: m[1], repo: m[2], sha: m[3] };
+   if ((m = REF_RE.gh.exec(t)) && !m[3].includes('..')) return { kind: 'gh', owner: m[1], repo: m[2], path: m[3], anchor: m[4] };
++  if ((m = REF_RE.vault.exec(t)) && !m[2].includes('..')) return { kind: 'vault', vault: m[1], path: m[2] };
+   return null;
+ }
+-export const formatRef = (r) => r.kind === 'crm' ? `crm:${r.vault}/${r.type}/${r.id}` : r.kind === 'git' ? `git:${r.owner}/${r.repo}@${r.sha}` : r.kind === 'gh' ? `gh:${r.owner}/${r.repo}/${r.path}#${r.anchor}` : null;
++export const formatRef = (r) => r.kind === 'crm' ? `crm:${r.vault}/${r.type}/${r.id}` : r.kind === 'git' ? `git:${r.owner}/${r.repo}@${r.sha}` : r.kind === 'gh' ? `gh:${r.owner}/${r.repo}/${r.path}#${r.anchor}` : r.kind === 'vault' ? `vault:${r.vault}/${r.path}` : null;
+ // The refs a commit message carries in CRM-Item trailers (the trailer block: the message's last paragraph).
+ export function commitRefs(message) {
+   const paras = String(message || '').replace(/\r\n?/g, '\n').trim().split(/\n\s*\n/), last = paras.at(-1) || '';
+diff --git a/crm/model/schemas/crm.page-workflow-1.json b/crm/model/schemas/crm.page-workflow-1.json
+index f5434c9..b4b99e8 100644
+--- a/crm/model/schemas/crm.page-workflow-1.json
++++ b/crm/model/schemas/crm.page-workflow-1.json
+@@ -157,15 +157,10 @@
+       }
+     },
+     "ux_level": {
+-      "enum": [
+-        "U0",
+-        "U1",
+-        "U2",
+-        "U3",
+-        "U4",
+-        "U5"
+-      ],
+-      "description": "cl-1.crm.design's levels: Broken, Works, Clean, Answers its question, Proven, Exemplary; moves only on evidence"
++      "type": "integer",
++      "minimum": 0,
++      "maximum": 5,
++      "description": "cl-1.crm.design's levels, shown as U0 to U5: Broken, Works, Clean, Answers its question, Proven, Exemplary; moves only on evidence"
+     },
+     "evidence": {
+       "type": "array",
+@@ -208,23 +203,20 @@
+     "components": {
+       "type": "array",
+       "items": {
+-        "type": "object",
+-        "additionalProperties": false,
+-        "required": [
+-          "name",
+-          "version"
+-        ],
+-        "properties": {
+-          "name": {
+-            "type": "string",
+-            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+-          },
+-          "version": {
+-            "type": "string",
+-            "pattern": "^[A-Za-z0-9._-]{1,32}$"
+-          }
+-        }
++        "type": "string",
++        "pattern": "^[a-z0-9][a-z0-9-]{0,63}@[0-9A-Za-z._-]{1,32}$"
+       }
++    },
++    "name": {
++      "type": "string",
++      "minLength": 1,
++      "maxLength": 80
++    },
++    "next": {
++      "type": "string",
++      "minLength": 1,
++      "maxLength": 400,
++      "description": "the page's one next step"
+     }
+   }
+ }
+diff --git a/crm/tests/page-workflow.test.mjs b/crm/tests/page-workflow.test.mjs
+index 6d0bbdd..aad7ced 100644
+--- a/crm/tests/page-workflow.test.mjs
++++ b/crm/tests/page-workflow.test.mjs
+@@ -29,7 +29,7 @@ test('a page workflow refuses moves to missing states, versions out of order, an
+   bad((p) => p.versions.reverse(), /newer than the one before it/);
+   bad((p) => p.versions.push({ ...p.versions[1] }), /listed twice/);
+   bad((p) => { p.states[1].version = 'v9'; }, /version v9 is not in versions/);
+-  bad((p) => { p.versions[0].ref = 'https://example.com/x'; }, /ref is not a crm:, git: or gh: ref/);
++  bad((p) => { p.versions[0].ref = 'https://example.com/x'; }, /ref is not a crm:, git:, gh: or vault: ref/);
+   bad((p) => { p.notes = 'x'; }, /field notes is not known/);
+   bad((p) => { p.route = 'me'; }, /route is not a path/);
+   bad((p) => { p.states[0].mock = { tablet: 'x' }; }, /mock is not/);
+@@ -106,15 +106,41 @@ test('a page level moves only on evidence: U2 an axe run, U4 two walks and a rea
+   const use = { kind: 'use', at: '2026-12-01', by: 'Owner A', what: 'opened the vault on a tablet' };
+   const ok = (x) => assert.deepEqual(crm.checkPageWorkflow({ ...page(), ...x }), []);
+   const bad = (x, re) => assert.match(crm.checkPageWorkflow({ ...page(), ...x }).join('\n'), re);
+-  ok({ ux_level: 'U1' });
+-  bad({ ux_level: 'U2' }, /U2 needs an axe run/);
+-  ok({ ux_level: 'U3', evidence: [ax] });
+-  bad({ ux_level: 'U4', evidence: [ax, walk('2026-12-01')] }, /U4 needs two cold walks and one real use/);
+-  ok({ ux_level: 'U4', evidence: [ax, walk('2026-12-01'), walk('2026-12-02'), use] });
+-  bad({ ux_level: 'U5', evidence: [ax, walk('2026-12-01'), walk('2026-12-02'), use] }, /U5 needs its reusable components/);
+-  ok({ ux_level: 'U5', evidence: [ax, walk('2026-12-01'), walk('2026-12-02'), use], components: [{ name: 'qr-paste', version: '1.2' }] });
+-  bad({ ux_level: 'U9' }, /ux_level is not U0 to U5/);
++  ok({ ux_level: 1, name: 'You', next: 'A cold walk on a phone' });
++  bad({ ux_level: 2 }, /U2 needs an axe run/);
++  ok({ ux_level: 3, evidence: [ax] });
++  bad({ ux_level: 4, evidence: [ax, walk('2026-12-01')] }, /U4 needs two cold walks and one real use/);
++  ok({ ux_level: 4, evidence: [ax, walk('2026-12-01'), walk('2026-12-02'), use] });
++  bad({ ux_level: 5, evidence: [ax, walk('2026-12-01'), walk('2026-12-02'), use] }, /U5 needs its reusable components/);
++  ok({ ux_level: 5, evidence: [ax, walk('2026-12-01'), walk('2026-12-02'), use], components: ['crm-next-for-you@1.0.0'] });
++  bad({ ux_level: 'U2' }, /ux_level is not a number from 0 to 5/);
++  bad({ evidence: 'axe clean' }, /evidence is not a list of \{ kind, at, by, what \}/);
++  bad({ next: '' }, /next is not text/);
+   bad({ evidence: [{ ...ax, kind: 'vibes' }] }, /kind is not one of axe, walk, use, measure, review/);
+   bad({ evidence: [{ ...ax, note: 'x' }] }, /field note is not known/);
+-  bad({ components: [{ name: 'QR Paste', version: '1' }] }, /name is not a plain lower-case id/);
++  bad({ components: [{ name: 'qr-paste', version: '1' }] }, /is not name@version/);
++});
++
++test('the drift check validates page workflow files in the repository without crashing', async () => {
++  const { mkdtempSync, mkdirSync, writeFileSync } = await import('node:fs');
++  const { tmpdir } = await import('node:os');
++  const { join } = await import('node:path');
++  const { driftCheck } = await import('../tools/drift-check.mjs');
++  const src = mkdtempSync(join(tmpdir(), 'pw-src-')), dir = join(src, 'crm', 'admin', 'page-workflows');
++  mkdirSync(dir, { recursive: true });
++  writeFileSync(join(dir, 'you.json'), JSON.stringify({ ...page(), ux_level: 1, name: 'You', next: 'A cold walk' }));
++  writeFileSync(join(dir, 'you.md'), '# You\n');
++  writeFileSync(join(dir, 'board.json'), JSON.stringify({ ...page(), page: 'board', evidence: 'axe clean' }));
++  const { drift } = await driftCheck({ sources: src });
++  const pw = drift.filter((d) => d.includes('page-workflows'));
++  assert.ok(!pw.some((d) => d.includes('you.json')), pw.join('\n'));
++  assert.ok(pw.some((d) => /board\.json: page board: evidence is not a list/.test(d)), pw.join('\n'));
++  assert.ok(pw.some((d) => /board\.json: no board\.md beside it/.test(d)), pw.join('\n'));
++});
++
++test('a vault: ref names a file in a vault that is not a record', () => {
++  assert.deepEqual(crm.parseRef('vault:m330f3fd/memos/2026-12-01-ux-levels.md'), { kind: 'vault', vault: 'm330f3fd', path: 'memos/2026-12-01-ux-levels.md' });
++  assert.equal(crm.formatRef(crm.parseRef('vault:m330f3fd/memos/x.md')), 'vault:m330f3fd/memos/x.md');
++  assert.equal(crm.parseRef('vault:m330f3fd/../keys/x'), null);
++  assert.equal(crm.parseRef('memos/2026-12-01-ux-levels.md'), null);
+ });
+diff --git a/crm/tools/drift-check.mjs b/crm/tools/drift-check.mjs
+index 092ef41..5d3fbb4 100644
+--- a/crm/tools/drift-check.mjs
++++ b/crm/tools/drift-check.mjs
+@@ -130,7 +130,7 @@ if (model) {
+     }
+     for (const e of m.EDGES) if (!(P(`crm.${e.from}/1`) || {})[e.field.split('.')[0].replace(/\[\]$/, '')]) drift.push(`edge ${e.from}.${e.field}: no such field in crm.${e.from}/1`);
+   }
+-  if (m.UX_LEVELS && schemas['crm.page-workflow/1']) same('page UX levels (UX_LEVELS)', m.UX_LEVELS.map((l) => l.id), P('crm.page-workflow/1').ux_level.enum);
++  if (m.UX_LEVELS && schemas['crm.page-workflow/1']) { const u = P('crm.page-workflow/1').ux_level; same('page UX levels (UX_LEVELS)', m.UX_LEVELS.map((l) => l.id), Array.from({ length: u.maximum - u.minimum + 1 }, (_, i) => u.minimum + i)); }
+   if (m.EVIDENCE_KINDS && schemas['crm.page-workflow/1']) same('page evidence kinds (EVIDENCE_KINDS)', m.EVIDENCE_KINDS, P('crm.page-workflow/1').evidence.items.properties.kind.enum);
+   if (m.PERSON_KEY_KINDS) same('person key kinds (PERSON_KEY_KINDS)', m.PERSON_KEY_KINDS, P('crm.person/1').keys.items.properties.kind.enum);
+   if (m.KEY_ROLES) same('keychain roles (KEY_ROLES)', [...m.KEY_ROLES, 'personal'], P('crm.keychain/1').vaults.items.properties.role.enum);
+
+From a7c421769189fac5efa2cac91fed90951de88141 Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 16:00:34 +0000
+Subject: [PATCH 2/2] crm/model: board items one file each, read in both
+ layouts; boardMigration as a dry run
+
+Dinis Cruz, 1 Dec 2026, about 15:50 and 15:55 UTC: "a big folder ... should be
+refactored into a smaller number of folders" and "if a folder is only going to
+have one file, then it will be better to put that in shared parent folder". The
+board-items note (cl-1.crm.ontologist), agreed by cl-1.conductor.crm: ids kept,
+parked_at, proposal as waiting with waiting_on "Dinis", board/ paths.
+
+- Readers take both layouts: readVault reads board/tasks/ and board/decisions/
+  beside crm/tasks/ and crm/decisions/, with board_paths saying where each is.
+- A decision may stand on its own: crm.decision/1 gains id (exactly one of id,
+  org or task) and parked_at. decisionKey reads id first; decisionQueue,
+  waitingOn, decisionBlocks and the warnings follow.
+- The one switch: manifest layout 'board/1'. Without it, new tasks and
+  decisions are still written to crm/tasks/ and crm/decisions/; a stored record
+  is always rewritten where it is (taskPath, decisionPath). Nothing moves until
+  the migration commit.
+- boardMigration(files, { at }), pure: org-task items become board/tasks/<id>.json,
+  org-dec items board/decisions/<id>.json (decider and due from the lead where
+  missing), real companies and people in one-file folders become flat files,
+  comments and crm: refs follow the items, and the manifest gets layout
+  board/1. It returns what it would write and remove, one line per item, the
+  problems it will not guess at, and counts before and after.
+- crm/tools/board-migration.mjs runs it on a vault clone and writes the result
+  to --out, never into the vault. The drift check knows board/ and, in a
+  board/1 vault, makes any org-task or org-dec left under orgs/ drift.
+
+On a copy of m330f3fd: 394 files become 217 and 141 folders 22, with no folders
+left under orgs/. drift-check --vault on the result finds no drift. checkCrm
+gives no errors and crmWarnings no warnings, before and after; the same 34
+open decisions in the same tiers; the same items waiting on Dinis.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs                     | 129 +++++++++++++++++++++++---
+ crm/model/schemas/crm.decision-1.json |  33 ++++---
+ crm/model/schemas/crm.task-1.json     |   2 +-
+ crm/model/schemas/crm.vault-1.json    |   4 +
+ crm/tests/board-migration.test.mjs    |  68 ++++++++++++++
+ crm/tests/tasks.test.mjs              |   7 +-
+ crm/tools/board-migration.mjs         |  21 +++++
+ crm/tools/drift-check.mjs             |   6 +-
+ 8 files changed, 236 insertions(+), 34 deletions(-)
+ create mode 100644 crm/tests/board-migration.test.mjs
+ create mode 100644 crm/tools/board-migration.mjs
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index f5df750..79fe801 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -32,6 +32,15 @@ export const STAGES = [
+ ];
+ 
+ const json = (t) => (typeof t === 'string' ? JSON.parse(t) : t);
++// Where each task and decision file is: { tasks: Map(id, path), decisions: Map(key, path) }. The key is the file name.
++function boardPaths(files) {
++  const out = { tasks: new Map(), decisions: new Map() };
++  for (const p of Object.keys(files).sort()) {
++    const m = /^(?:crm|board)\/(tasks|decisions)\/([^/]+)\.json$/.exec(p);
++    if (m) out[m[1]].set(m[2], p);
++  }
++  return out;
++}
+ const under = (files, prefix) => Object.keys(files).filter((p) => p.startsWith(prefix) && p.endsWith('.json')).sort().map((p) => json(files[p]));
+ // ISO times (org-task0021, cl-1.crm.ontologist): read with or without fractional seconds; written without them.
+ const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?Z$/;
+@@ -198,8 +207,11 @@ export function readVault(files, { vault_id = null } = {}) {
+     keys: under(files, 'crm/keys/'),
+     onboarding: under(files, 'crm/onboarding/'),
+     mailboxes: readMail(files),
+-    decisions: under(files, 'crm/decisions/'),
+-    tasks: under(files, 'crm/tasks/'),
++    // Board items, one file each (cl-1.conductor.crm, 1 Dec 2026; the board-items note): board/tasks/ and board/decisions/,
++    // read beside the older crm/tasks/ and crm/decisions/ until every vault has moved; boardPaths says where each is.
++    decisions: [...under(files, 'crm/decisions/'), ...under(files, 'board/decisions/')],
++    tasks: [...under(files, 'crm/tasks/'), ...under(files, 'board/tasks/')],
++    board_paths: boardPaths(files),
+     vouches: under(files, 'crm/trust/'),
+     initiatives: under(files, 'crm/initiatives/'),
+     comments: under(files, 'crm/comments/'),
+@@ -300,13 +312,13 @@ function recordWarnings(v) {
+   for (const o of v.orgs || []) if (o?.crm != null) w.push(...orgCrmWarnings(o, v));
+   w.push(...refsWarnings(v));
+   const ppl = new Set(v.people.map((p) => p.id));
+-  for (const d of v.decisions || []) if (d?.decider != null && !ppl.has(d.decider)) w.push(`decision ${d.task ?? d.org}: decider ${d.decider} is no person here`);
++  for (const d of v.decisions || []) if (d?.decider != null && !ppl.has(d.decider)) w.push(`decision ${decisionKey(d)}: decider ${d.decider} is no person here`);
+   if (v.manifest?.trust_root?.person != null && !ppl.has(v.manifest.trust_root.person)) w.push(`manifest: trust_root.person ${v.manifest.trust_root.person} is no person here`);
+   // A decision's title (cl-1.crm.design's crm-ux-032, org-task0064, via cl-1.conductor.crm, 1 Dec 2026): a short line in
+   // plain words saying what changes for a person, with no ids in it. A warning now; required (an error) one version later.
+   for (const d of v.decisions || []) {
+     if (d?.answer || d?.closed) continue;
+-    for (const m of decisionTitleProblems(d?.title)) w.push(`decision ${d?.task ?? d?.org}: ${m}`);
++    for (const m of decisionTitleProblems(d?.title)) w.push(`decision ${decisionKey(d)}: ${m}`);
+   }
+   // A person's devices (cl-1.crm.design and crm.ios, 1 Dec 2026): keys: [{ fp, kind: browser | ios, label, added_at }], so
+   // a device can be matched to the person (and to a UX file). Public fingerprints only.
+@@ -1276,7 +1288,13 @@ export function filterBoard(rows, f = {}, now = Date.now(), soon = 7) {
+ // (cl-1.crm.ontologist, 1 Dec 2026: a task held as a company plus a lead made answering mark a deal 'won').
+ // Answering a task's decision moves the task to 'done'; answering a company's moves its lead to 'won', as before.
+ const DECISION_ID = /^[a-z0-9-]{1,32}$/;
+-const decisionKey = (d) => d?.task ?? d?.org;
++const decisionKey = (d) => d?.id ?? d?.task ?? d?.org;
++// The one switch (cl-1.conductor.crm): a vault whose manifest says layout 'board/1' has moved its board items, so new tasks
++// and decisions go to board/; any other vault keeps crm/tasks/ and crm/decisions/. A record already stored stays where it is.
++export const BOARD_LAYOUT = 'board/1';
++export const boardLayout = (v) => v?.manifest?.layout === BOARD_LAYOUT;
++export const taskPath = (v, id) => v.board_paths?.tasks.get(id) || `${boardLayout(v) ? 'board' : 'crm'}/tasks/${id}.json`;
++export const decisionPath = (v, key) => v.board_paths?.decisions.get(key) || `${boardLayout(v) ? 'board' : 'crm'}/decisions/${key}.json`;
+ export const decisionFor = (v, id) => (v.decisions || []).find((d) => decisionKey(d) === id) || null;
+ // What a decision's title must not hold: the ids people do not read (company and case ids, task ids, vault ids, keys'
+ // fingerprints, agent names, refs, email addresses). DECISION_TITLE_MAX is a ceiling; aim for about 70 characters.
+@@ -1303,10 +1321,12 @@ export function decisionTitleProblems(title) {
+ export function checkDecision(v, d) {
+   const e = [], where = `decision ${decisionKey(d) || '?'}`;
+   if (!d || d.schema !== 'crm.decision/1') return [`${where}: not crm.decision/1`];
+-  if (d.org != null && d.task != null) e.push(`${where}: about a company or a task, not both`);
++  if ([d.id, d.org, d.task].filter((x) => x != null).length !== 1) e.push(`${where}: needs exactly one of id (a decision on its own), org or task`);
++  else if (d.id != null) { if (!PLAIN_ID.test(d.id)) e.push(`${where}: id is not a plain id`); }
+   else if (d.task != null) { if (!(v.tasks || []).some((t) => t.id === d.task)) e.push(`${where}: no such task`); }
+   else if (!v.orgs.some((o) => o.id === d.org)) e.push(`${where}: no such company`);
+   if (!String(d.question || '').trim()) e.push(`${where}: no question`);
++  if (d.parked_at != null && (!ISO.test(d.parked_at) || d.answer || d.closed)) e.push(`${where}: parked_at is an ISO time, on an open decision only`);
+   if (!Array.isArray(d.options) || d.options.length < 2 || d.options.length > 6) e.push(`${where}: needs 2 to 6 options`);
+   else for (const o of d.options) if (!o || !DECISION_ID.test(o.id || '') || !String(o.label || '').trim()) e.push(`${where}: an option needs an id and a label`);
+   const ids = (d.options || []).map((o) => o?.id);
+@@ -1356,8 +1376,8 @@ export function answerFiles(v, org, { option, note = '', by, at, source }) {
+   // The lead moves only to the stage the vault marks done (crm.stages/1 { id, name, done: true }); with none marked, the
+   // answer is recorded and the lead stays where it is. A decision is not a deal won (cl-1.conductor.crm, 1 Dec 2026).
+   const done = v.stages.find((s) => s.done === true)?.id;
+-  const lead = done ? leadEditFile(v, org, { stage: done, owner: (v.leads.find((l) => l.org === org) || {}).owner || by, next_step: `Decided: ${opt.label}${opt.then ? ' (' + opt.then + ')' : ''}`.slice(0, 200), at }) : [];
+-  return [{ path: `crm/decisions/${org}.json`, record: rec, text: JSON.stringify(rec, null, 2) + '\n' }, ...lead];
++  const lead = done && d.org != null && v.leads.some((l) => l.org === org) ? leadEditFile(v, org, { stage: done, owner: (v.leads.find((l) => l.org === org) || {}).owner || by, next_step: `Decided: ${opt.label}${opt.then ? ' (' + opt.then + ')' : ''}`.slice(0, 200), at }) : [];
++  return [{ path: decisionPath(v, org), record: rec, text: JSON.stringify(rec, null, 2) + '\n' }, ...lead];
+ }
+ // Closing a decision without an answer (cl-1.crm.decisions, 1 Dec 2026): stale (nothing waits on it any more), merged
+ // (into another decision, named) or withdrawn (by its asker). Never an answer, so it never reads as the decider's word.
+@@ -1380,7 +1400,7 @@ export function closeDecisionFiles(v, id, { reason, into, by, at, note = '' }) {
+   if (!by) throw new Error('closing needs who did it');
+   if (!(at = wIso(at))) throw new Error('needs the time, as an ISO time');
+   const rec = { ...d, closed: { reason, ...(reason === 'merged' ? { into } : {}), by, at, ...(String(note).trim() ? { note: String(note).trim().slice(0, 500) } : {}) } };
+-  return [{ path: `crm/decisions/${decisionKey(d)}.json`, record: rec, text: JSON.stringify(rec, null, 2) + '\n' }];
++  return [{ path: decisionPath(v, decisionKey(d)), record: rec, text: JSON.stringify(rec, null, 2) + '\n' }];
+ }
+ // What the decider answers first (cl-1.crm.decisions, 1 Dec 2026, proposal 2), from the record's own fields only:
+ //   tier now:   due by the end of tomorrow (or past) with an if_you_wait, or two or more blocked (each counted once);
+@@ -1396,7 +1416,7 @@ export const DECISION_TIERS = ['now', 'week', 'later'];
+ export function decisionBlocks(v, key) {
+   const d = decisionFor(v, key);
+   if (!d) return { own: null, items: [], people: [] };
+-  const own = d.task ? `task/${d.task}` : `lead/${d.org}`;
++  const own = d.task ? `task/${d.task}` : d.org != null ? `lead/${d.org}` : null;
+   const cite = (r) => { const x = parseRef(r); return x?.kind === 'crm' && x.type === 'decision' && x.id === key && (!v.vault_id || x.vault === v.vault_id); };
+   const items = [...new Set([...v.leads.filter((l) => (l.refs || []).some(cite)).map((l) => `lead/${l.org}`), ...(v.tasks || []).filter((t) => (t.refs || []).some(cite)).map((t) => `task/${t.id}`)])].filter((x) => x !== own).sort();
+   return { own, items, people: [...new Set(d.blocks || [])].sort() };
+@@ -1407,7 +1427,7 @@ export function decisionBlocks(v, key) {
+ export const decisionDueAt = (d) => (d?.due == null ? null : DAYISO.test(d.due) ? Date.parse(d.due + 'T23:59:59Z') : ISO.test(d.due) ? Date.parse(d.due) : null);
+ export function decisionQueue(v, now = Date.now()) {
+   const DAYMS = 86400000, end = (day) => Date.parse(day + 'T23:59:59Z'), today = end(new Date(now).toISOString().slice(0, 10));
+-  const name = (d) => (d.task ? (v.tasks || []).find((t) => t.id === d.task)?.title : (v.orgs || []).find((o) => o.id === d.org)?.name) || decisionKey(d);
++  const name = (d) => (d.task ? (v.tasks || []).find((t) => t.id === d.task)?.title : d.org != null ? (v.orgs || []).find((o) => o.id === d.org)?.name : d.title || d.question) || decisionKey(d);
+   const rows = (v.decisions || []).filter((d) => d && decisionKey(d) && d.answer == null && d.closed == null).map((d) => {
+     const due = decisionDueAt(d), db = decisionBlocks(v, decisionKey(d)), blocked = db.items.length + db.people.length, waits = !!String(d.if_you_wait || '').trim();
+     const tier = (due != null && due <= today + DAYMS && waits) || blocked >= 2 ? 'now' : (due != null && due <= today + 7 * DAYMS) || blocked === 1 ? 'week' : 'later';
+@@ -1593,7 +1613,7 @@ export function taskFile(v, { id, title, stage = 'asked', owner, about = null, w
+     created_at: old?.created_at || at, updated_at: at, ...(was || old?.was ? { was: was || old.was } : {}), history };
+   const errors = checkTask(v, t);
+   if (errors.length) throw new Error(errors.join('; '));
+-  return [{ path: `crm/tasks/${id}.json`, record: t, text: JSON.stringify(t, null, 2) + '\n' }];
++  return [{ path: taskPath(v, id), record: t, text: JSON.stringify(t, null, 2) + '\n' }];
+ }
+ // The task board: open tasks first, in stage order, overdue first within a stage.
+ export function taskBoard(v, now) {
+@@ -1611,7 +1631,7 @@ function answerTaskFiles(v, d, { option, note, by, at, source }) {
+   at = isoSeconds(at);
+   const rec = answerRecord(d, { option, note, by, at, source });
+   const task = taskFile(v, { ...t, by, stage: 'done', next_step: `Decided: ${opt.label}${opt.then ? ' (' + opt.then + ')' : ''}`.slice(0, 200), next_step_due: '', at });
+-  return [{ path: `crm/decisions/${d.task}.json`, record: rec, text: JSON.stringify(rec, null, 2) + '\n' }, ...task];
++  return [{ path: decisionPath(v, d.task), record: rec, text: JSON.stringify(rec, null, 2) + '\n' }, ...task];
+ }
+ // Moving one board item held as a company plus a lead into a task. A stage named "Waiting on X" becomes 'waiting' with
+ // waiting_on X; other stage names map by name. Returns { files, remove }: the task (and its decision, now about the
+@@ -1634,6 +1654,85 @@ export function taskFromBoardItem(v, orgId, { at, id = String(orgId).replace(/^o
+   return { files, remove };
+ }
+ 
++// Board items, one file each (Dinis Cruz, 1 Dec 2026, about 15:50 and 15:55 UTC: "a big folder ... should be refactored
++// into a smaller number of folders" and "if a folder is only going to have one file, then it will be better to put that in
++// shared parent folder"; the board-items note, agreed by cl-1.conductor.crm). The migration, as a pure dry run: it writes
++// nothing, and says what it would write, remove and change, item by item. Applied in one sgit commit by the holder of the
++// vault's write token, once Dinis says yes.
++//   - org-task*: orgs/<id> and crm/leads/<id> become board/tasks/<id>.json (crm.task/1). Ids are kept.
++//   - org-dec*: orgs/<id>, crm/leads/<id> and crm/decisions/<id> become board/decisions/<id>.json (crm.decision/1, key id);
++//     the lead gives decider and due where missing, and parked_at when it is parked.
++//   - a decision about a task (org: an org-task id) becomes { task } beside it.
++//   - real companies and people in a one-file folder become flat files.
++//   - comments on a moved item, and crm: refs to one, follow it; the manifest gets layout board/1.
++export const BOARD_STAGE_MAP = { new: 'asked', contacted: 'accepted', talking: 'working', proposal: 'waiting', won: 'done', parked: 'parked' };
++export function boardMigration(files, { at } = {}) {
++  if (!(at = wIso(at))) throw new Error('needs the time, as an ISO time');
++  const v = readVault(files), out = {}, remove = new Set(), lines = [], problems = [];
++  const leadOf = (id) => v.leads.find((l) => l.org === id) || null, orgPathOf = (id) => v.org_paths?.get(id) || orgPath(v, id);
++  const isTask = (id) => /^org-task/.test(id), isDec = (id) => /^org-dec/.test(id);
++  const taskIds = new Set(v.orgs.filter((o) => isTask(o.id)).map((o) => o.id)), decIds = new Set(v.orgs.filter((o) => isDec(o.id)).map((o) => o.id));
++  const fixRef = (r) => { const x = parseRef(r); if (!x || x.kind !== 'crm' || !['lead', 'org'].includes(x.type)) return r;
++    return taskIds.has(x.id) ? formatRef({ ...x, type: 'task' }) : decIds.has(x.id) ? formatRef({ ...x, type: 'decision' }) : r; };
++  const fixRefs = (rec) => (Array.isArray(rec.refs) ? { ...rec, refs: rec.refs.map(fixRef) } : rec);
++  const put = (path, rec) => { out[path] = JSON.stringify(rec, null, 2) + '\n'; };
++  const strip = (name, word) => String(name || '').replace(new RegExp(`^${word}:\\s*`, 'i'), '').trim();
++  for (const o of v.orgs.filter((x) => taskIds.has(x.id)).sort((a, b) => a.id.localeCompare(b.id))) {
++    const l = leadOf(o.id) || {}, stage = BOARD_STAGE_MAP[l.stage] || 'asked';
++    if (!BOARD_STAGE_MAP[l.stage]) problems.push(`${o.id}: lead stage ${l.stage ?? 'missing'} has no task stage; written as asked`);
++    const t = fixRefs({ schema: 'crm.task/1', id: o.id, title: strip(o.name, 'Task') || o.id, stage, owner: l.owner || o.added_by || 'unknown',
++      ...(l.owner_id ? { owner_id: l.owner_id } : {}), ...(stage === 'waiting' ? { waiting_on: 'Dinis' } : {}),
++      ...(l.next_step ? { next_step: l.next_step } : {}), ...(l.next_step_due ? { next_step_due: l.next_step_due } : {}),
++      ...(Array.isArray(l.initiatives) && l.initiatives.length === 1 ? { initiative: l.initiatives[0] } : {}),
++      ...(l.refs?.length ? { refs: l.refs } : {}), created_at: o.added_at || at, updated_at: l.updated_at || o.added_at || at });
++    if (Array.isArray(l.initiatives) && l.initiatives.length > 1) problems.push(`${o.id}: serves ${l.initiatives.length} initiatives; a task holds one, so the first is kept`);
++    put(`board/tasks/${o.id}.json`, t);
++    const from = [orgPathOf(o.id), ...(l.org ? [`crm/leads/${o.id}.json`] : [])];
++    from.forEach((x) => remove.add(x));
++    const d = decisionFor(v, o.id);
++    if (d) { const { org: _, ...rest } = d, nd = fixRefs({ ...rest, task: o.id }); put(`board/decisions/${o.id}.json`, nd); remove.add(v.board_paths.decisions.get(o.id)); from.push(v.board_paths.decisions.get(o.id)); }
++    lines.push(`task ${o.id}: ${from.join(' + ')} -> board/tasks/${o.id}.json${d ? ` (and its decision -> board/decisions/${o.id}.json)` : ''}; stage ${l.stage ?? '-'} -> ${stage}`);
++  }
++  for (const o of v.orgs.filter((x) => decIds.has(x.id)).sort((a, b) => a.id.localeCompare(b.id))) {
++    const l = leadOf(o.id) || {}, d = decisionFor(v, o.id);
++    if (!d) { problems.push(`${o.id}: a decision item with no decision record; left where it is`); lines.push(`decision ${o.id}: left (no decision record)`); continue; }
++    const { org: _, ...rest } = d, open = !d.answer && !d.closed;
++    const nd = fixRefs({ ...rest, id: o.id, ...(d.title ? {} : { title: strip(o.name, 'Decision') }),
++      ...(d.decider == null && l.owner_id ? { decider: l.owner_id } : {}), ...(d.due == null && l.next_step_due ? { due: l.next_step_due } : {}),
++      ...(open && l.stage === 'parked' ? { parked_at: wIso(l.updated_at) || at } : {}) });
++    if (l.stage === 'won' && open) problems.push(`${o.id}: its board item is done but the decision has no answer and is not closed; moved as open`);
++    put(`board/decisions/${o.id}.json`, nd);
++    const from = [orgPathOf(o.id), ...(l.org ? [`crm/leads/${o.id}.json`] : []), v.board_paths.decisions.get(o.id)];
++    from.forEach((x) => remove.add(x));
++    lines.push(`decision ${o.id}: ${from.join(' + ')} -> board/decisions/${o.id}.json; ${d.answer ? 'answered' : d.closed ? 'closed' : nd.parked_at ? 'parked' : 'open'}${nd.decider && d.decider == null ? `, decider ${nd.decider} from the lead` : ''}`);
++  }
++  // Real companies and people: a one-file folder becomes a flat file.
++  const all = Object.keys(files);
++  for (const [dir, leaf, list, paths] of [['orgs', 'org', v.orgs.filter((o) => !taskIds.has(o.id) && !decIds.has(o.id)), v.org_paths], ['people', 'person', v.people, v.person_paths]]) {
++    for (const x of list) {
++      const now = paths?.get(x.id); if (!now || now !== `${dir}/${x.id}/${leaf}.json`) continue;
++      if (all.some((p) => p.startsWith(`${dir}/${x.id}/`) && p !== now)) continue;
++      out[`${dir}/${x.id}.json`] = files[now]; remove.add(now);
++      lines.push(`${leaf} ${x.id}: ${now} -> ${dir}/${x.id}.json (a folder with one file)`);
++    }
++  }
++  // Records that point at moved items follow them.
++  for (const [path, rec] of [...(v.comments || []).map((c) => [`crm/comments/${c.id}.json`, c]), ...(v.initiatives || []).map((x) => [`crm/initiatives/${x.id}.json`, x]),
++    ...v.leads.filter((l) => !taskIds.has(l.org) && !decIds.has(l.org)).map((l) => [`crm/leads/${l.org}.json`, l]),
++    ...(v.tasks || []).map((t) => [v.board_paths.tasks.get(t.id), t]), ...(v.decisions || []).filter((d) => !taskIds.has(d.org) && !decIds.has(d.org)).map((d) => [v.board_paths.decisions.get(decisionKey(d)), d])]) {
++    if (!path || !files[path]) continue;
++    let next = fixRefs(rec);
++    if (rec.on?.type === 'lead' && taskIds.has(rec.on.id)) next = { ...next, on: { type: 'task', id: rec.on.id } };
++    if (rec.on?.type === 'lead' && decIds.has(rec.on.id)) next = { ...next, on: { type: 'decision', id: rec.on.id } };
++    if (JSON.stringify(next) !== JSON.stringify(rec)) { put(path, next); lines.push(`${path}: points at a moved item; ${rec.on?.type === 'lead' && next.on?.type !== 'lead' ? `on lead -> ${next.on.type}` : 'refs follow it'}`); }
++  }
++  put('manifest.json', { ...v.manifest, layout: BOARD_LAYOUT });
++  lines.push(`manifest.json: layout ${BOARD_LAYOUT}`);
++  const after = { ...files }; for (const r of remove) delete after[r]; Object.assign(after, out);
++  const count = (fs) => { const ps = Object.keys(fs), dirs = new Set(); for (const p of ps) { const parts = p.split('/'); for (let k = 1; k < parts.length; k++) dirs.add(parts.slice(0, k).join('/')); } return { files: ps.length, folders: dirs.size, org_folders: [...dirs].filter((d) => /^orgs\/[^/]+$/.test(d)).length }; };
++  return { write: out, remove: [...remove].sort(), lines, problems, before: count(files), after: count(after), files: after };
++}
++
+ // Typed edges with their inverses (the IssuesFS note, via cl-1.crm.librarian: "An edge is a typed verb stored on both
+ // endpoints"; cl-1.conductor.crm chose it third, 1 Dec 2026). Each reference field between vault records gets a verb and
+ // an inverse. Unlike IssuesFS, the inverse is derived from the one stored side, never written: in a vault each write is a
+@@ -2034,7 +2133,7 @@ export function waitingOn(v, who = {}) {
+   const leadIds = new Set(lead.map((l) => l.id));
+   const task = (v.tasks || []).filter((t) => t.stage === 'waiting' && named('waiting on ' + (t.waiting_on || ''))).map((t) => ({ id: t.id, name: t.title, owner: t.owner, due: t.next_step_due || null }));
+   const taskIds = new Set(task.map((t) => t.id));
+-  const decision = (v.decisions || []).filter((d) => !d.answer && !d.closed && ((who.person && d.decider === who.person) || leadIds.has(d.org) || taskIds.has(d.task))).map((d) => ({ id: d.task ?? d.org, name: d.question, asked_by: d.asked_by || null, due: d.due || null, recommendation: d.recommendation || null }));
++  const decision = (v.decisions || []).filter((d) => !d.answer && !d.closed && ((who.person && d.decider === who.person) || leadIds.has(d.org) || taskIds.has(d.task))).map((d) => ({ id: decisionKey(d), name: d.question, asked_by: d.asked_by || null, due: d.due || null, recommendation: d.recommendation || null }));
+   const onboarding = who.waits ? (v.onboarding || []).filter((o) => o.waits === who.waits && !['paused', 'opened'].includes(o.stage)).map((o) => ({ id: o.case, name: o.case, stage: o.stage, track: o.track || 'site', since: o.since })) : [];
+   const tagged = (c) => who.person && ((c.tagged || []).includes(who.person) || (c.call?.with || []).includes(who.person));
+   const blocker = who.person ? (v.comments || []).filter((c) => c.kind === 'blocker' && tagged(c) && openBlockers(v, c.on.type, c.on.id).some((x) => x.id === c.id)).map((c) => ({ id: c.id, name: c.text.slice(0, 120), on: c.on, by: c.by, at: c.at })) : [];
+@@ -2145,7 +2244,7 @@ export function refIndex(v) {
+   for (const l of v.leads || []) for (const r of l.refs || []) add(r, me('lead', l.org));
+   for (const t of v.tasks || []) for (const r of t.refs || []) add(r, me('task', t.id));
+   for (const i of v.initiatives || []) for (const r of i.refs || []) add(r, me('initiative', i.id));
+-  for (const d of v.decisions || []) for (const r of d.refs || []) add(r, me('decision', d.task ?? d.org));
++  for (const d of v.decisions || []) for (const r of d.refs || []) add(r, me('decision', decisionKey(d)));
+   for (const c of v.comments || []) for (const r of c.refs || []) add(r, me('comment', c.id));
+   // An objective (gh:) cited by an initiative reaches that initiative's tasks too.
+   for (const [ref, from] of cites) if (ref.startsWith('gh:')) for (const f of [...from]) { const m = /\/initiative\/(.+)$/.exec(f); if (m) for (const t of (v.tasks || []).filter((x) => x.initiative === m[1])) if (!from.includes(me('task', t.id))) from.push(me('task', t.id)); }
+diff --git a/crm/model/schemas/crm.decision-1.json b/crm/model/schemas/crm.decision-1.json
+index f63ea6f..b6f96e7 100644
+--- a/crm/model/schemas/crm.decision-1.json
++++ b/crm/model/schemas/crm.decision-1.json
+@@ -4,11 +4,11 @@
+   "title": "crm.decision/1",
+   "description": "A decision. A question with 2 to 6 options, about one company (org) or, with patch B, one task (task). Optional since 1 Dec 2026 (cl-1.crm.decisions, proposal 1): if_you_wait, one_way, checked_on, answer.source, closed.",
+   "x-crm": {
+-    "path": "crm/decisions/<org-or-task-id>.json",
++    "path": "board/decisions/<id>.json (a vault with manifest layout board/1), or crm/decisions/<org>.json | <task>.json",
+     "status": "current",
+     "model": "Site__Tool__CRM crm/model/crm.mjs checkDecision, answerFiles, closeDecisionFiles, decisionQueue, decisionBlocks, DECISION_CLOSE_REASONS",
+     "read_as_same": [],
+-    "key": "the file name"
++    "key": "id, else task, else org (the file name)"
+   },
+   "type": "object",
+   "required": [
+@@ -20,6 +20,11 @@
+     "schema": {
+       "const": "crm.decision/1"
+     },
++    "id": {
++      "type": "string",
++      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
++      "description": "a decision on its own (a board decision), its file name"
++    },
+     "org": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+@@ -198,28 +203,28 @@
+           "maxLength": 500
+         }
+       }
++    },
++    "parked_at": {
++      "type": "string",
++      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$",
++      "description": "parked (paused, not closed), on an open decision only"
+     }
+   },
+   "oneOf": [
++    {
++      "required": [
++        "id"
++      ]
++    },
+     {
+       "required": [
+         "org"
+-      ],
+-      "not": {
+-        "required": [
+-          "task"
+-        ]
+-      }
++      ]
+     },
+     {
+       "required": [
+         "task"
+-      ],
+-      "not": {
+-        "required": [
+-          "org"
+-        ]
+-      }
++      ]
+     }
+   ],
+   "not": {
+diff --git a/crm/model/schemas/crm.task-1.json b/crm/model/schemas/crm.task-1.json
+index bc04c79..348db49 100644
+--- a/crm/model/schemas/crm.task-1.json
++++ b/crm/model/schemas/crm.task-1.json
+@@ -4,7 +4,7 @@
+   "title": "crm.task/1",
+   "description": "A task. A piece of the team's work: not a company, not a lead. waiting_on is a display name, with stage waiting.",
+   "x-crm": {
+-    "path": "crm/tasks/<id>.json",
++    "path": "board/tasks/<id>.json (a vault with manifest layout board/1), or crm/tasks/<id>.json",
+     "status": "current (org-task0015; initiative, owner_id, scheduled_for, tagged, history from org-task0025)",
+     "model": "Site__Tool__CRM crm/model/crm.mjs checkTask, taskFile, TASK_STAGES (patch B)",
+     "read_as_same": [],
+diff --git a/crm/model/schemas/crm.vault-1.json b/crm/model/schemas/crm.vault-1.json
+index 0103602..41fcd06 100644
+--- a/crm/model/schemas/crm.vault-1.json
++++ b/crm/model/schemas/crm.vault-1.json
+@@ -108,6 +108,10 @@
+           "type": "string"
+         }
+       }
++    },
++    "layout": {
++      "const": "board/1",
++      "description": "board items are one file each, in board/tasks/ and board/decisions/ (set by the board migration)"
+     }
+   }
+ }
+diff --git a/crm/tests/board-migration.test.mjs b/crm/tests/board-migration.test.mjs
+new file mode 100644
+index 0000000..94978f6
+--- /dev/null
++++ b/crm/tests/board-migration.test.mjs
+@@ -0,0 +1,68 @@
++// Board items, one file each: the readers take both layouts, and boardMigration is a pure dry run (cl-1.crm.ontologist,
++// 1 Dec 2026). Made-up items only.
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import * as crm from '../model/crm.mjs';
++
++const j = (x) => JSON.stringify(x), AT = '2026-12-01T16:00:00Z';
++const opts = [{ id: 'yes', label: 'Yes' }, { id: 'no', label: 'No' }];
++const old = () => ({
++  'manifest.json': j({ schema: 'crm.vault/1', owner: 'Owner A' }),
++  'crm/stages.json': j({ schema: 'crm.stages/1', stages: [{ id: 'new', name: 'Asked' }, { id: 'talking', name: 'Working' }, { id: 'proposal', name: 'Waiting on Owner' }, { id: 'won', name: 'Done', done: true }, { id: 'parked', name: 'Parked' }] }),
++  'orgs/org-team01/org.json': j({ schema: 'crm.org/1', id: 'org-team01', name: 'Example team', kind: 'community' }),
++  'people/p-owner/person.json': j({ schema: 'crm.person/1', id: 'p-owner', name: 'Owner A (made up)', emails: ['owner-a@example.com'], org: 'org-team01', type: 'team' }),
++  'orgs/org-task0001/org.json': j({ schema: 'crm.org/1', id: 'org-task0001', name: 'Task: draw the welcome page', kind: 'other', added_by: 'pm', added_at: AT }),
++  'crm/leads/org-task0001.json': j({ schema: 'crm.lead/1', org: 'org-task0001', stage: 'proposal', owner: 'Owner A', owner_id: 'p-owner', next_step: 'Owner A looks at it', next_step_due: '2026-12-05', updated_at: AT, refs: ['crm:abcd1234/decision/org-dec00001'] }),
++  'orgs/org-dec00001/org.json': j({ schema: 'crm.org/1', id: 'org-dec00001', name: 'Decision: keep contacts in the browser', kind: 'other', added_by: 'pm', added_at: AT }),
++  'crm/leads/org-dec00001.json': j({ schema: 'crm.lead/1', org: 'org-dec00001', stage: 'proposal', owner: 'Owner A', owner_id: 'p-owner', next_step: 'Owner A decides', next_step_due: '2026-12-04', updated_at: AT }),
++  'crm/decisions/org-dec00001.json': j({ schema: 'crm.decision/1', org: 'org-dec00001', question: 'Keep contacts in the browser?', options: opts, asked_at: AT }),
++  'orgs/org-dec00002/org.json': j({ schema: 'crm.org/1', id: 'org-dec00002', name: 'Decision: a parked one', kind: 'other' }),
++  'crm/leads/org-dec00002.json': j({ schema: 'crm.lead/1', org: 'org-dec00002', stage: 'parked', owner: 'Owner A', updated_at: '2026-12-01T12:00:00Z' }),
++  'crm/decisions/org-dec00002.json': j({ schema: 'crm.decision/1', org: 'org-dec00002', question: 'Parked?', options: opts, title: 'A parked one' }),
++  'crm/comments/c-1.json': j({ schema: 'crm.comment/1', id: 'c-1', on: { type: 'lead', id: 'org-task0001' }, kind: 'comment', text: 'Started.', by: 'Owner A', at: AT, refs: ['crm:abcd1234/org/org-dec00001'] }),
++});
++
++test('the readers take both layouts, and writers keep a record where it is', () => {
++  const files = { ...old(), 'board/tasks/t-new.json': j({ schema: 'crm.task/1', id: 't-new', title: 'New', stage: 'asked', owner: 'Owner A', updated_at: AT }),
++    'board/decisions/dec00009.json': j({ schema: 'crm.decision/1', id: 'dec00009', question: 'On its own?', options: opts, title: 'A decision on its own' }) };
++  const v = crm.readVault(files);
++  assert.deepEqual(crm.checkCrm(v), []);
++  assert.ok(crm.decisionFor(v, 'dec00009') && crm.decisionFor(v, 'org-dec00001'));
++  assert.equal(crm.taskPath(v, 't-new'), 'board/tasks/t-new.json');
++  assert.equal(crm.taskPath(v, 't-other'), 'crm/tasks/t-other.json', 'old layout: new tasks still go to crm/tasks/');
++  assert.equal(crm.decisionPath(v, 'org-dec00001'), 'crm/decisions/org-dec00001.json');
++  assert.equal(crm.answerFiles(v, 'dec00009', { option: 'yes', by: 'Owner A', at: AT, source: { words: 'yes', session: 'https://claude.ai/code/session_0123456789' } })[0].path, 'board/decisions/dec00009.json');
++  const nv = crm.readVault({ ...files, 'manifest.json': j({ schema: 'crm.vault/1', owner: 'Owner A', layout: 'board/1' }) });
++  assert.equal(crm.taskPath(nv, 't-other'), 'board/tasks/t-other.json', 'board/1: new tasks go to board/');
++});
++
++test('boardMigration is a dry run: one file per item, stages mapped, comments and refs follow, the views agree', () => {
++  const files = old(), before = JSON.stringify(files);
++  const r = crm.boardMigration(files, { at: AT });
++  assert.equal(JSON.stringify(files), before, 'nothing in the input changed');
++  assert.deepEqual(Object.keys(r.write).sort(), ['board/decisions/org-dec00001.json', 'board/decisions/org-dec00002.json', 'board/tasks/org-task0001.json', 'crm/comments/c-1.json', 'manifest.json', 'orgs/org-team01.json', 'people/p-owner.json']);
++  const t = JSON.parse(r.write['board/tasks/org-task0001.json']);
++  assert.deepEqual([t.title, t.stage, t.waiting_on, t.owner_id, t.refs[0]], ['draw the welcome page', 'waiting', 'Dinis', 'p-owner', 'crm:abcd1234/decision/org-dec00001']);
++  const d1 = JSON.parse(r.write['board/decisions/org-dec00001.json']), d2 = JSON.parse(r.write['board/decisions/org-dec00002.json']);
++  assert.deepEqual([d1.id, d1.org, d1.title, d1.decider, d1.due], ['org-dec00001', undefined, 'keep contacts in the browser', 'p-owner', '2026-12-04']);
++  assert.equal(d2.parked_at, '2026-12-01T12:00:00Z');
++  const c = JSON.parse(r.write['crm/comments/c-1.json']);
++  assert.deepEqual([c.on, c.refs[0]], [{ type: 'task', id: 'org-task0001' }, 'crm:abcd1234/decision/org-dec00001']);
++  assert.ok(r.remove.includes('orgs/org-task0001/org.json') && r.remove.includes('crm/leads/org-dec00001.json') && r.remove.includes('crm/decisions/org-dec00002.json'));
++  assert.equal(r.after.org_folders, 0);
++  assert.deepEqual(r.problems, []);
++  const a = crm.readVault(r.files, { vault_id: 'abcd1234' }), b = crm.readVault(files, { vault_id: 'abcd1234' });
++  assert.deepEqual(crm.checkCrm(a), []);
++  assert.deepEqual(crm.decisionQueue(a, Date.parse(AT)).map((x) => x.id), crm.decisionQueue(b, Date.parse(AT)).map((x) => x.id));
++  const who = { name: 'Owner A', person: 'p-owner' };
++  assert.deepEqual(crm.waitingOn(a, who).flows.decision.map((x) => x.id), ['org-dec00001']);
++  assert.deepEqual(crm.waitingOn(a, { name: 'Dinis' }).flows.task.map((x) => x.id), ['org-task0001']);
++  assert.ok(crm.boardLayout(a));
++  assert.throws(() => crm.boardMigration(files, {}), /needs the time/);
++});
++
++test('a done board item whose decision has no answer is named, not guessed', () => {
++  const files = old();
++  files['crm/leads/org-dec00001.json'] = j({ ...JSON.parse(files['crm/leads/org-dec00001.json']), stage: 'won' });
++  assert.match(crm.boardMigration(files, { at: AT }).problems.join(), /org-dec00001: its board item is done but the decision has no answer/);
++});
+diff --git a/crm/tests/tasks.test.mjs b/crm/tests/tasks.test.mjs
+index 8ef2d51..fde81cb 100644
+--- a/crm/tests/tasks.test.mjs
++++ b/crm/tests/tasks.test.mjs
+@@ -46,10 +46,13 @@ test('a company with people is not turned into a task', () => {
+   assert.throws(() => crm.taskFromBoardItem(teamVault(), 'o-0a0b0c0d', { at: AT }), /it is a company, not a task/);
+ });
+ 
+-test('a decision is about a company or a task, not both', () => {
++test('a decision is on its own (id), or about a company or a task: exactly one', () => {
+   const v = teamVault();
+   const d = { schema: 'crm.decision/1', org: 'o-0a0b0c0d', task: 'x', question: 'q', options: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }] };
+-  assert.match(crm.checkDecision(v, d).join(), /not both/);
++  assert.match(crm.checkDecision(v, d).join(), /needs exactly one of id \(a decision on its own\), org or task/);
++  assert.match(crm.checkDecision(v, { ...d, org: undefined, task: undefined }).join(), /needs exactly one of/);
++  assert.deepEqual(crm.checkDecision(v, { ...d, org: undefined, task: undefined, id: 'dec00051' }), []);
++  assert.match(crm.checkDecision(v, { ...d, org: undefined, task: undefined, id: 'dec00051', parked_at: 'soon' }).join(), /parked_at is an ISO time/);
+ });
+ 
+ test('only one stage may be marked done', () => {
+diff --git a/crm/tools/board-migration.mjs b/crm/tools/board-migration.mjs
+new file mode 100644
+index 0000000..b6494f9
+--- /dev/null
++++ b/crm/tools/board-migration.mjs
+@@ -0,0 +1,21 @@
++// The board migration as a dry run (cl-1.crm.ontologist, 1 Dec 2026; the board-items note, agreed by cl-1.conductor.crm).
++//   node crm/tools/board-migration.mjs --vault <a clone of a CRM vault> [--out <folder for the migrated copy>]
++// Prints one line per item, the problems, and the counts before and after. With --out it writes the migrated copy there
++// (never into --vault), for drift-check --vault <out>. It changes nothing in --vault. Apache-2.0.
++import { readFileSync, readdirSync, statSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
++import { join, dirname, relative } from 'node:path';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
++const { boardMigration } = await import(pathToFileURL(join(ROOT, 'crm', 'model', 'crm.mjs')));
++const opt = (k) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : null; };
++const vault = opt('vault'), out = opt('out');
++if (!vault) { console.error('board-migration: --vault <folder> is needed'); process.exit(2); }
++if (out && existsSync(out) && readdirSync(out).length) { console.error('board-migration: --out must be a new or empty folder'); process.exit(2); }
++const files = {};
++const walk = (d) => { for (const n of readdirSync(d)) { if (n.startsWith('.')) continue; const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else files[relative(vault, p)] = readFileSync(p, 'utf8'); } };
++walk(vault);
++const r = boardMigration(files, { at: new Date().toISOString().replace(/\.\d+Z$/, 'Z') });
++for (const l of r.lines) console.log(l);
++for (const p of r.problems) console.log(`PROBLEM: ${p}`);
++console.log(`files ${r.before.files} -> ${r.after.files}; folders ${r.before.folders} -> ${r.after.folders}; folders under orgs/ ${r.before.org_folders} -> ${r.after.org_folders}; written ${Object.keys(r.write).length}, removed ${r.remove.length}`);
++if (out) { for (const [p, t] of Object.entries(r.files)) { mkdirSync(dirname(join(out, p)), { recursive: true }); writeFileSync(join(out, p), t); } console.log(`migrated copy written to ${out}`); }
+diff --git a/crm/tools/drift-check.mjs b/crm/tools/drift-check.mjs
+index 5d3fbb4..5024fac 100644
+--- a/crm/tools/drift-check.mjs
++++ b/crm/tools/drift-check.mjs
+@@ -183,7 +183,7 @@ const RULES = [
+   [/^me\/browsers\.json$/, 'crm.browsers/1'], [/^keys\/vaults\.json$/, 'crm.keychain/1'], [/^keys\/tokens\.json$/, 'crm.tokens/1'], [/^settings\.json$/, 'crm.settings/1'],
+   [/^manifest\.json$/, 'crm.vault/1'], [/^orgs\/[^/]+\.json$|^orgs\/[^/]+\/org\.json$/, 'crm.org/1'], [/^people\/[^/]+\.json$|^people\/[^/]+\/person\.json$/, 'crm.person/1'],
+   [/^crm\/stages\.json$/, 'crm.stages/1'], [/^crm\/leads\/[^/]+\.json$/, 'crm.lead/1'], [/^crm\/links\/[^/]+\.json$/, 'crm.link/1'], [/^crm\/actions\/[^/]+\.json$/, 'crm.action/1'],
+-  [/^crm\/keys\/[^/]+\.json$/, 'crm.key/1'], [/^crm\/onboarding\/[^/]+\.json$/, 'crm.onboarding/1'], [/^crm\/decisions\/[^/]+\.json$/, 'crm.decision/1'], [/^crm\/tasks\/[^/]+\.json$/, 'crm.task/1'],
++  [/^crm\/keys\/[^/]+\.json$/, 'crm.key/1'], [/^crm\/onboarding\/[^/]+\.json$/, 'crm.onboarding/1'], [/^crm\/decisions\/[^/]+\.json$/, 'crm.decision/1'], [/^crm\/tasks\/[^/]+\.json$/, 'crm.task/1'], [/^board\/tasks\/[^/]+\.json$/, 'crm.task/1'], [/^board\/decisions\/[^/]+\.json$/, 'crm.decision/1'],
+ [/^crm\/trust\/[^/]+\.json$/, 'crm.vouch/1'],   [/^crm\/comments\/[^/]+\.json$/, 'crm.comment/1'], [/^crm\/initiatives\/[^/]+\.json$/, 'crm.initiative/1'],
+ ];
+ // Files in a vault that are not records, so never reported as unknown: drafts (outbox v:1, the Email Cell's format),
+@@ -204,7 +204,7 @@ if (vault) {
+     if (rule[1] === 'crm.vault/1' && schemas[rec.schema]?.['x-crm']?.path === 'manifest.json') rule = [rule[0], rec.schema];
+     const s = schemas[rule[1]]; counts[rule[1]] = (counts[rule[1]] || 0) + 1;
+     // A record's key is its file name.
+-    const key = { 'crm.org/1': rec.id, 'crm.person/1': rec.id, 'crm.lead/1': rec.org, 'crm.link/1': rec.thread, 'crm.action/1': rec.id, 'crm.key/1': rec.person, 'crm.onboarding/1': rec.case, 'crm.decision/1': rec.task ?? rec.org, 'crm.task/1': rec.id, 'crm.comment/1': rec.id, 'crm.vouch/1': String(rec.fp || '').replace(/^sha256:/, ''), 'crm.initiative/1': rec.id }[rule[1]];
++    const key = { 'crm.org/1': rec.id, 'crm.person/1': rec.id, 'crm.lead/1': rec.org, 'crm.link/1': rec.thread, 'crm.action/1': rec.id, 'crm.key/1': rec.person, 'crm.onboarding/1': rec.case, 'crm.decision/1': rec.id ?? rec.task ?? rec.org, 'crm.task/1': rec.id, 'crm.comment/1': rec.id, 'crm.vouch/1': String(rec.fp || '').replace(/^sha256:/, ''), 'crm.initiative/1': rec.id }[rule[1]];
+     const stem = p.replace(/\/(org|person)\.json$/, '').split('/').pop().replace(/\.json$/, '');
+     if (key !== undefined && key !== stem) found.push(`${p}: key ${key} is not its file name`);
+     for (const e of validate(s, rec)) found.push(`${p} (${rule[1]}): ${e}`);
+@@ -212,6 +212,8 @@ if (vault) {
+     // as an estimate. A warning: it names the file, the field and the time.
+     for (const [f, t] of timesIn(rec)) if (Date.parse(t) > Date.now() + 120e3) ahead.push(`${p}: ${f} ${t} is ahead of the clock`);
+   }
++  // A vault that has moved its board items (manifest layout board/1) keeps none under orgs/ or crm/leads/.
++  try { if (JSON.parse(readFileSync(join(vault, 'manifest.json'), 'utf8')).layout === 'board/1') for (const p of files) if (/^(orgs\/|crm\/leads\/)org-(task|dec)/.test(p)) found.push(`${p}: a board item not moved (the manifest says layout board/1)`); } catch {}
+   if (ahead.length) notes.push(...ahead.map((x) => `warning: ${x}`));
+   if (unknown.length) notes.push(...unknown.map((x) => `warning: ${x} matches no schema (a gap in the ontology, or a writer's drift)`));
+   notes.push(`vault ${vault}: ${Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(', ') || 'no records'}`);

@@ -1,0 +1,5 @@
+note: Gmail tool not checked: pass --gmail <AgentiCCells__Cell__Email clone> (src/app)
+note: iOS not checked: pass --ios <folder> (VoiceDebrief__App__iOS Apps/CRM)
+note: warning: subvaults/crm-ui.link.json matches no schema (a gap in the ontology, or a writer's drift)
+note: vault <migrated copy>: 50 crm.decision/1, 77 crm.task/1, 3 crm.comment/1, 5 crm.lead/1, 1 crm.onboarding/1, 1 crm.stages/1, 1 crm.vault/1, 5 crm.org/1, 23 crm.person/1
+no drift

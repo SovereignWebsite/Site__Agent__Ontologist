@@ -1,0 +1,5 @@
+before  errors 0 | warnings 0 | waiting on Dinis {"lead":38,"decision":34,"task":0,"onboarding":0,"blocker":0,"call":0} total 72 | open decisions 34 tiers {"now":9,"week":25,"later":0} | tasks 0 | orgs 132 | edges 354
+after   errors 0 | warnings 0 | waiting on Dinis {"lead":0,"decision":34,"task":4,"onboarding":0,"blocker":0,"call":0} total 38 | open decisions 34 tiers {"now":9,"week":25,"later":0} | tasks 77 | orgs 5 | edges 177
+
+open decisions only before: none | only after: none
+waiting on Dinis only before: none | only after: none

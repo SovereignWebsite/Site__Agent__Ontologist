@@ -1,0 +1,135 @@
+task org-task0001: orgs/org-task0001/org.json + crm/leads/org-task0001.json -> board/tasks/org-task0001.json; stage won -> done
+task org-task0002: orgs/org-task0002/org.json + crm/leads/org-task0002.json -> board/tasks/org-task0002.json; stage won -> done
+task org-task0003: orgs/org-task0003/org.json + crm/leads/org-task0003.json -> board/tasks/org-task0003.json; stage new -> asked
+task org-task0004: orgs/org-task0004/org.json + crm/leads/org-task0004.json -> board/tasks/org-task0004.json; stage parked -> parked
+task org-task0005: orgs/org-task0005/org.json + crm/leads/org-task0005.json -> board/tasks/org-task0005.json; stage won -> done
+task org-task0006: orgs/org-task0006/org.json + crm/leads/org-task0006.json -> board/tasks/org-task0006.json; stage proposal -> waiting
+task org-task0007: orgs/org-task0007/org.json + crm/leads/org-task0007.json -> board/tasks/org-task0007.json; stage talking -> working
+task org-task0008: orgs/org-task0008/org.json + crm/leads/org-task0008.json -> board/tasks/org-task0008.json; stage won -> done
+task org-task0009: orgs/org-task0009/org.json + crm/leads/org-task0009.json -> board/tasks/org-task0009.json; stage won -> done
+task org-task0010: orgs/org-task0010/org.json + crm/leads/org-task0010.json -> board/tasks/org-task0010.json; stage won -> done
+task org-task0011: orgs/org-task0011/org.json + crm/leads/org-task0011.json -> board/tasks/org-task0011.json; stage talking -> working
+task org-task0012: orgs/org-task0012/org.json + crm/leads/org-task0012.json -> board/tasks/org-task0012.json; stage talking -> working
+task org-task0013: orgs/org-task0013/org.json + crm/leads/org-task0013.json -> board/tasks/org-task0013.json; stage won -> done
+task org-task0014: orgs/org-task0014/org.json + crm/leads/org-task0014.json -> board/tasks/org-task0014.json; stage won -> done
+task org-task0015: orgs/org-task0015/org.json + crm/leads/org-task0015.json -> board/tasks/org-task0015.json; stage won -> done
+task org-task0016: orgs/org-task0016/org.json + crm/leads/org-task0016.json -> board/tasks/org-task0016.json; stage talking -> working
+task org-task0017: orgs/org-task0017/org.json + crm/leads/org-task0017.json -> board/tasks/org-task0017.json; stage won -> done
+task org-task0018: orgs/org-task0018/org.json + crm/leads/org-task0018.json -> board/tasks/org-task0018.json; stage won -> done
+task org-task0019: orgs/org-task0019/org.json + crm/leads/org-task0019.json -> board/tasks/org-task0019.json; stage talking -> working
+task org-task0020: orgs/org-task0020/org.json + crm/leads/org-task0020.json -> board/tasks/org-task0020.json; stage won -> done
+task org-task0021: orgs/org-task0021/org.json + crm/leads/org-task0021.json -> board/tasks/org-task0021.json; stage won -> done
+task org-task0022: orgs/org-task0022/org.json + crm/leads/org-task0022.json -> board/tasks/org-task0022.json; stage won -> done
+task org-task0023: orgs/org-task0023/org.json + crm/leads/org-task0023.json -> board/tasks/org-task0023.json; stage talking -> working
+task org-task0024: orgs/org-task0024/org.json + crm/leads/org-task0024.json -> board/tasks/org-task0024.json; stage won -> done
+task org-task0025: orgs/org-task0025/org.json + crm/leads/org-task0025.json -> board/tasks/org-task0025.json; stage talking -> working
+task org-task0026: orgs/org-task0026/org.json + crm/leads/org-task0026.json -> board/tasks/org-task0026.json; stage won -> done
+task org-task0027: orgs/org-task0027/org.json + crm/leads/org-task0027.json -> board/tasks/org-task0027.json; stage won -> done
+task org-task0028: orgs/org-task0028/org.json + crm/leads/org-task0028.json -> board/tasks/org-task0028.json; stage won -> done
+task org-task0029: orgs/org-task0029/org.json + crm/leads/org-task0029.json -> board/tasks/org-task0029.json; stage talking -> working
+task org-task0030: orgs/org-task0030/org.json + crm/leads/org-task0030.json -> board/tasks/org-task0030.json; stage contacted -> accepted
+task org-task0031: orgs/org-task0031/org.json + crm/leads/org-task0031.json -> board/tasks/org-task0031.json; stage talking -> working
+task org-task0032: orgs/org-task0032/org.json + crm/leads/org-task0032.json -> board/tasks/org-task0032.json; stage won -> done
+task org-task0033: orgs/org-task0033/org.json + crm/leads/org-task0033.json -> board/tasks/org-task0033.json; stage won -> done
+task org-task0034: orgs/org-task0034/org.json + crm/leads/org-task0034.json -> board/tasks/org-task0034.json; stage talking -> working
+task org-task0035: orgs/org-task0035/org.json + crm/leads/org-task0035.json -> board/tasks/org-task0035.json; stage won -> done
+task org-task0036: orgs/org-task0036/org.json + crm/leads/org-task0036.json -> board/tasks/org-task0036.json; stage won -> done
+task org-task0037: orgs/org-task0037/org.json + crm/leads/org-task0037.json -> board/tasks/org-task0037.json; stage talking -> working
+task org-task0038: orgs/org-task0038/org.json + crm/leads/org-task0038.json -> board/tasks/org-task0038.json; stage won -> done
+task org-task0039: orgs/org-task0039/org.json + crm/leads/org-task0039.json -> board/tasks/org-task0039.json; stage won -> done
+task org-task0040: orgs/org-task0040/org.json + crm/leads/org-task0040.json -> board/tasks/org-task0040.json; stage talking -> working
+task org-task0041: orgs/org-task0041/org.json + crm/leads/org-task0041.json -> board/tasks/org-task0041.json; stage talking -> working
+task org-task0042: orgs/org-task0042/org.json + crm/leads/org-task0042.json -> board/tasks/org-task0042.json; stage won -> done
+task org-task0043: orgs/org-task0043/org.json + crm/leads/org-task0043.json -> board/tasks/org-task0043.json; stage talking -> working
+task org-task0044: orgs/org-task0044/org.json + crm/leads/org-task0044.json -> board/tasks/org-task0044.json; stage talking -> working
+task org-task0045: orgs/org-task0045/org.json + crm/leads/org-task0045.json -> board/tasks/org-task0045.json; stage proposal -> waiting
+task org-task0046: orgs/org-task0046/org.json + crm/leads/org-task0046.json -> board/tasks/org-task0046.json; stage talking -> working
+task org-task0047: orgs/org-task0047/org.json + crm/leads/org-task0047.json -> board/tasks/org-task0047.json; stage talking -> working
+task org-task0048: orgs/org-task0048/org.json + crm/leads/org-task0048.json -> board/tasks/org-task0048.json; stage new -> asked
+task org-task0049: orgs/org-task0049/org.json + crm/leads/org-task0049.json -> board/tasks/org-task0049.json; stage talking -> working
+task org-task0050: orgs/org-task0050/org.json + crm/leads/org-task0050.json -> board/tasks/org-task0050.json; stage new -> asked
+task org-task0051: orgs/org-task0051/org.json + crm/leads/org-task0051.json -> board/tasks/org-task0051.json; stage won -> done
+task org-task0052: orgs/org-task0052/org.json + crm/leads/org-task0052.json -> board/tasks/org-task0052.json; stage won -> done
+task org-task0053: orgs/org-task0053/org.json + crm/leads/org-task0053.json -> board/tasks/org-task0053.json; stage talking -> working
+task org-task0054: orgs/org-task0054/org.json + crm/leads/org-task0054.json -> board/tasks/org-task0054.json; stage won -> done
+task org-task0055: orgs/org-task0055/org.json + crm/leads/org-task0055.json -> board/tasks/org-task0055.json; stage talking -> working
+task org-task0056: orgs/org-task0056/org.json + crm/leads/org-task0056.json -> board/tasks/org-task0056.json; stage talking -> working
+task org-task0057: orgs/org-task0057/org.json + crm/leads/org-task0057.json -> board/tasks/org-task0057.json; stage talking -> working
+task org-task0058: orgs/org-task0058/org.json + crm/leads/org-task0058.json -> board/tasks/org-task0058.json; stage won -> done
+task org-task0059: orgs/org-task0059/org.json + crm/leads/org-task0059.json -> board/tasks/org-task0059.json; stage talking -> working
+task org-task0060: orgs/org-task0060/org.json + crm/leads/org-task0060.json -> board/tasks/org-task0060.json; stage proposal -> waiting
+task org-task0061: orgs/org-task0061/org.json + crm/leads/org-task0061.json -> board/tasks/org-task0061.json; stage talking -> working
+task org-task0062: orgs/org-task0062/org.json + crm/leads/org-task0062.json -> board/tasks/org-task0062.json; stage proposal -> waiting
+task org-task0063: orgs/org-task0063/org.json + crm/leads/org-task0063.json -> board/tasks/org-task0063.json; stage new -> asked
+task org-task0064: orgs/org-task0064/org.json + crm/leads/org-task0064.json -> board/tasks/org-task0064.json; stage won -> done
+task org-task0065: orgs/org-task0065/org.json + crm/leads/org-task0065.json -> board/tasks/org-task0065.json; stage won -> done
+task org-task0066: orgs/org-task0066/org.json + crm/leads/org-task0066.json -> board/tasks/org-task0066.json; stage new -> asked
+task org-task0067: orgs/org-task0067/org.json + crm/leads/org-task0067.json -> board/tasks/org-task0067.json; stage talking -> working
+task org-task0068: orgs/org-task0068/org.json + crm/leads/org-task0068.json -> board/tasks/org-task0068.json; stage new -> asked
+task org-task0069: orgs/org-task0069/org.json + crm/leads/org-task0069.json -> board/tasks/org-task0069.json; stage new -> asked
+task org-task0070: orgs/org-task0070/org.json + crm/leads/org-task0070.json -> board/tasks/org-task0070.json; stage talking -> working
+task org-task0071: orgs/org-task0071/org.json + crm/leads/org-task0071.json -> board/tasks/org-task0071.json; stage new -> asked
+task org-task0072: orgs/org-task0072/org.json + crm/leads/org-task0072.json -> board/tasks/org-task0072.json; stage talking -> working
+task org-task0073: orgs/org-task0073/org.json + crm/leads/org-task0073.json -> board/tasks/org-task0073.json; stage talking -> working
+task org-task0074: orgs/org-task0074.json + crm/leads/org-task0074.json -> board/tasks/org-task0074.json; stage new -> asked
+task org-task0075: orgs/org-task0075.json + crm/leads/org-task0075.json -> board/tasks/org-task0075.json; stage new -> asked
+task org-task0076: orgs/org-task0076.json + crm/leads/org-task0076.json -> board/tasks/org-task0076.json; stage contacted -> accepted
+task org-task0077: orgs/org-task0077.json + crm/leads/org-task0077.json -> board/tasks/org-task0077.json; stage new -> asked
+decision org-dec00001: orgs/org-dec00001.json + crm/leads/org-dec00001.json + crm/decisions/org-dec00001.json -> board/decisions/org-dec00001.json; answered, decider person-dinis001 from the lead
+decision org-dec00002: orgs/org-dec00002.json + crm/leads/org-dec00002.json + crm/decisions/org-dec00002.json -> board/decisions/org-dec00002.json; open, decider person-dinis001 from the lead
+decision org-dec00003: orgs/org-dec00003.json + crm/leads/org-dec00003.json + crm/decisions/org-dec00003.json -> board/decisions/org-dec00003.json; open, decider person-dinis001 from the lead
+decision org-dec00004: orgs/org-dec00004.json + crm/leads/org-dec00004.json + crm/decisions/org-dec00004.json -> board/decisions/org-dec00004.json; open, decider person-dinis001 from the lead
+decision org-dec00005: orgs/org-dec00005.json + crm/leads/org-dec00005.json + crm/decisions/org-dec00005.json -> board/decisions/org-dec00005.json; open, decider person-dinis001 from the lead
+decision org-dec00006: orgs/org-dec00006/org.json + crm/leads/org-dec00006.json + crm/decisions/org-dec00006.json -> board/decisions/org-dec00006.json; open, decider person-dinis001 from the lead
+decision org-dec00007: orgs/org-dec00007/org.json + crm/leads/org-dec00007.json + crm/decisions/org-dec00007.json -> board/decisions/org-dec00007.json; open, decider person-dinis001 from the lead
+decision org-dec00008: orgs/org-dec00008/org.json + crm/leads/org-dec00008.json + crm/decisions/org-dec00008.json -> board/decisions/org-dec00008.json; open, decider person-dinis001 from the lead
+decision org-dec00009: orgs/org-dec00009/org.json + crm/leads/org-dec00009.json + crm/decisions/org-dec00009.json -> board/decisions/org-dec00009.json; open, decider person-dinis001 from the lead
+decision org-dec00010: orgs/org-dec00010/org.json + crm/leads/org-dec00010.json + crm/decisions/org-dec00010.json -> board/decisions/org-dec00010.json; open, decider person-dinis001 from the lead
+decision org-dec00011: orgs/org-dec00011/org.json + crm/leads/org-dec00011.json + crm/decisions/org-dec00011.json -> board/decisions/org-dec00011.json; open, decider person-dinis001 from the lead
+decision org-dec00012: orgs/org-dec00012/org.json + crm/leads/org-dec00012.json + crm/decisions/org-dec00012.json -> board/decisions/org-dec00012.json; answered, decider person-dinis001 from the lead
+decision org-dec00013: orgs/org-dec00013/org.json + crm/leads/org-dec00013.json + crm/decisions/org-dec00013.json -> board/decisions/org-dec00013.json; answered, decider person-dinis001 from the lead
+decision org-dec00014: orgs/org-dec00014/org.json + crm/leads/org-dec00014.json + crm/decisions/org-dec00014.json -> board/decisions/org-dec00014.json; answered, decider person-dinis001 from the lead
+decision org-dec00015: orgs/org-dec00015/org.json + crm/leads/org-dec00015.json + crm/decisions/org-dec00015.json -> board/decisions/org-dec00015.json; open, decider person-dinis001 from the lead
+decision org-dec00016: orgs/org-dec00016/org.json + crm/leads/org-dec00016.json + crm/decisions/org-dec00016.json -> board/decisions/org-dec00016.json; open, decider person-dinis001 from the lead
+decision org-dec00017: orgs/org-dec00017/org.json + crm/leads/org-dec00017.json + crm/decisions/org-dec00017.json -> board/decisions/org-dec00017.json; open, decider person-dinis001 from the lead
+decision org-dec00018: orgs/org-dec00018/org.json + crm/leads/org-dec00018.json + crm/decisions/org-dec00018.json -> board/decisions/org-dec00018.json; closed, decider person-dinis001 from the lead
+decision org-dec00019: orgs/org-dec00019/org.json + crm/leads/org-dec00019.json + crm/decisions/org-dec00019.json -> board/decisions/org-dec00019.json; closed, decider person-dinis001 from the lead
+decision org-dec00020: orgs/org-dec00020/org.json + crm/leads/org-dec00020.json + crm/decisions/org-dec00020.json -> board/decisions/org-dec00020.json; closed, decider person-dinis001 from the lead
+decision org-dec00021: orgs/org-dec00021/org.json + crm/leads/org-dec00021.json + crm/decisions/org-dec00021.json -> board/decisions/org-dec00021.json; closed, decider person-dinis001 from the lead
+decision org-dec00022: orgs/org-dec00022/org.json + crm/leads/org-dec00022.json + crm/decisions/org-dec00022.json -> board/decisions/org-dec00022.json; closed, decider person-dinis001 from the lead
+decision org-dec00023: orgs/org-dec00023/org.json + crm/leads/org-dec00023.json + crm/decisions/org-dec00023.json -> board/decisions/org-dec00023.json; open, decider person-dinis001 from the lead
+decision org-dec00024: orgs/org-dec00024/org.json + crm/leads/org-dec00024.json + crm/decisions/org-dec00024.json -> board/decisions/org-dec00024.json; open, decider person-dinis001 from the lead
+decision org-dec00025: orgs/org-dec00025/org.json + crm/leads/org-dec00025.json + crm/decisions/org-dec00025.json -> board/decisions/org-dec00025.json; open, decider person-dinis001 from the lead
+decision org-dec00026: orgs/org-dec00026/org.json + crm/leads/org-dec00026.json + crm/decisions/org-dec00026.json -> board/decisions/org-dec00026.json; open, decider person-dinis001 from the lead
+decision org-dec00027: orgs/org-dec00027/org.json + crm/leads/org-dec00027.json + crm/decisions/org-dec00027.json -> board/decisions/org-dec00027.json; open, decider person-dinis001 from the lead
+decision org-dec00028: orgs/org-dec00028/org.json + crm/leads/org-dec00028.json + crm/decisions/org-dec00028.json -> board/decisions/org-dec00028.json; open, decider person-dinis001 from the lead
+decision org-dec00029: orgs/org-dec00029/org.json + crm/leads/org-dec00029.json + crm/decisions/org-dec00029.json -> board/decisions/org-dec00029.json; closed, decider person-dinis001 from the lead
+decision org-dec00030: orgs/org-dec00030/org.json + crm/leads/org-dec00030.json + crm/decisions/org-dec00030.json -> board/decisions/org-dec00030.json; open, decider person-dinis001 from the lead
+decision org-dec00031: orgs/org-dec00031/org.json + crm/leads/org-dec00031.json + crm/decisions/org-dec00031.json -> board/decisions/org-dec00031.json; closed, decider person-dinis001 from the lead
+decision org-dec00032: orgs/org-dec00032/org.json + crm/leads/org-dec00032.json + crm/decisions/org-dec00032.json -> board/decisions/org-dec00032.json; closed, decider person-dinis001 from the lead
+decision org-dec00033: orgs/org-dec00033/org.json + crm/leads/org-dec00033.json + crm/decisions/org-dec00033.json -> board/decisions/org-dec00033.json; closed, decider person-dinis001 from the lead
+decision org-dec00034: orgs/org-dec00034/org.json + crm/leads/org-dec00034.json + crm/decisions/org-dec00034.json -> board/decisions/org-dec00034.json; open, decider person-dinis001 from the lead
+decision org-dec00035: orgs/org-dec00035/org.json + crm/leads/org-dec00035.json + crm/decisions/org-dec00035.json -> board/decisions/org-dec00035.json; closed, decider person-dinis001 from the lead
+decision org-dec00036: orgs/org-dec00036/org.json + crm/leads/org-dec00036.json + crm/decisions/org-dec00036.json -> board/decisions/org-dec00036.json; closed, decider person-dinis001 from the lead
+decision org-dec00037: orgs/org-dec00037/org.json + crm/leads/org-dec00037.json + crm/decisions/org-dec00037.json -> board/decisions/org-dec00037.json; open, decider person-dinis001 from the lead
+decision org-dec00038: orgs/org-dec00038/org.json + crm/leads/org-dec00038.json + crm/decisions/org-dec00038.json -> board/decisions/org-dec00038.json; open, decider person-dinis001 from the lead
+decision org-dec00039: orgs/org-dec00039/org.json + crm/leads/org-dec00039.json + crm/decisions/org-dec00039.json -> board/decisions/org-dec00039.json; open, decider person-dinis001 from the lead
+decision org-dec00040: orgs/org-dec00040/org.json + crm/leads/org-dec00040.json + crm/decisions/org-dec00040.json -> board/decisions/org-dec00040.json; open, decider person-dinis001 from the lead
+decision org-dec00041: orgs/org-dec00041/org.json + crm/leads/org-dec00041.json + crm/decisions/org-dec00041.json -> board/decisions/org-dec00041.json; open, decider person-dinis001 from the lead
+decision org-dec00042: orgs/org-dec00042/org.json + crm/leads/org-dec00042.json + crm/decisions/org-dec00042.json -> board/decisions/org-dec00042.json; open, decider person-dinis001 from the lead
+decision org-dec00043: orgs/org-dec00043/org.json + crm/leads/org-dec00043.json + crm/decisions/org-dec00043.json -> board/decisions/org-dec00043.json; open, decider person-dinis001 from the lead
+decision org-dec00044: orgs/org-dec00044/org.json + crm/leads/org-dec00044.json + crm/decisions/org-dec00044.json -> board/decisions/org-dec00044.json; open, decider person-dinis001 from the lead
+decision org-dec00045: orgs/org-dec00045/org.json + crm/leads/org-dec00045.json + crm/decisions/org-dec00045.json -> board/decisions/org-dec00045.json; open, decider person-dinis001 from the lead
+decision org-dec00046: orgs/org-dec00046/org.json + crm/leads/org-dec00046.json + crm/decisions/org-dec00046.json -> board/decisions/org-dec00046.json; open, decider person-dinis001 from the lead
+decision org-dec00047: orgs/org-dec00047/org.json + crm/leads/org-dec00047.json + crm/decisions/org-dec00047.json -> board/decisions/org-dec00047.json; open, decider person-dinis001 from the lead
+decision org-dec00048: orgs/org-dec00048/org.json + crm/leads/org-dec00048.json + crm/decisions/org-dec00048.json -> board/decisions/org-dec00048.json; open, decider person-dinis001 from the lead
+decision org-dec00049: orgs/org-dec00049/org.json + crm/leads/org-dec00049.json + crm/decisions/org-dec00049.json -> board/decisions/org-dec00049.json; open, decider person-dinis001 from the lead
+decision org-dec00050: orgs/org-dec00050/org.json + crm/leads/org-dec00050.json + crm/decisions/org-dec00050.json -> board/decisions/org-dec00050.json; closed, decider person-dinis001 from the lead
+org org-sherpa0001: orgs/org-sherpa0001/org.json -> orgs/org-sherpa0001.json (a folder with one file)
+person person-cl1crmllm: people/person-cl1crmllm/person.json -> people/person-cl1crmllm.json (a folder with one file)
+person person-cl1crmvaultapp: people/person-cl1crmvaultapp/person.json -> people/person-cl1crmvaultapp.json (a folder with one file)
+crm/comments/c-task0062-historian-1.json: points at a moved item; on lead -> task
+crm/comments/c-task0062-historian-2.json: points at a moved item; on lead -> task
+manifest.json: layout board/1
+files 395 -> 218; folders 141 -> 22; folders under orgs/ 119 -> 0; written 133, removed 307
+migrated copy written to <migrated copy>
