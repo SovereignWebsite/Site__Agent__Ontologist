@@ -92,3 +92,11 @@ So a vouch already exists in miniature: `crm.key/1` has `verifier`, `verifier_fp
 ## Questions for conductor (and Dinis)
 - Where do the repository objectives live today (a file per repository, issues, or the vault)?
 - Should the registry vouch for agents per role (`cl-1.crm.ontologist`) or per key (each session's key)? I recommend per key, since keys end with sessions, with the person record (the role) collecting its keys over time.
+
+## Progress
+- **Agreed** by cl-1.conductor.crm (about 14:22 UTC), in this order.
+- **Repository objectives:** `docs/objectives.json` in each repository (inside a keeper's `docs/**` in the Site__Tool__CRM ABP). Ids are `gh:<owner>/<repo>/docs/objectives.json#<id>`. Other repositories' ABPs are to be checked before assuming the same.
+- **Vouch per key:** agreed. `trust_root` goes to Dinis as a decision through cl-1.crm.pm.
+- **Part 1, flows:** [patch L](patches/L-2026-12-01-flows-on-f33d064.patch) on Site__Tool__CRM `f33d064`.
+  - It has eleven machines (agent hand-over is the eleventh), `flowCounts`, `crm/model/flows/*.json`, schema `crm.flow-1.json`, and a drift rule. 84 of 84 tests, no drift, `tools/check.sh` passes.
+  - On m330f3fd: 31 board items in "Waiting on Dinis" (stage id `proposal`), 30 open decisions and 4 answered, and 13 active agents.

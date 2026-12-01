@@ -1,0 +1,917 @@
+From f57710f450ad705e1f2ed61c8ba15b68da89592e Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 14:24:40 +0000
+Subject: [PATCH] crm/model: state machines as data, crm.flow/1 (org-task0045,
+ part 1)
+
+Dinis Cruz, 1 Dec 2026: "the state flows here are exactly what's super
+critical ... connect the dots". FLOWS in crm.mjs: eleven machines (lead, task,
+decision, onboarding, invite, initiative, blocker, call, draft, browser, agent),
+their states taken from the model's own lists and every move naming the
+writer that makes it; free: true where any move is allowed today. flowCounts(v)
+gives the number of records in each state. crm/scripts/build-flows.mjs writes
+crm/model/flows/<id>.json; the drift check fails when they differ from FLOWS.
+Schema crm.flow-1.json; tests.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs                 |  55 ++++++++++++++
+ crm/model/flows/agent.json        |  40 +++++++++++
+ crm/model/flows/blocker.json      |  32 +++++++++
+ crm/model/flows/browser.json      |  45 ++++++++++++
+ crm/model/flows/call.json         |  43 +++++++++++
+ crm/model/flows/decision.json     |  32 +++++++++
+ crm/model/flows/draft.json        |  42 +++++++++++
+ crm/model/flows/initiative.json   |  37 ++++++++++
+ crm/model/flows/invite.json       |  47 ++++++++++++
+ crm/model/flows/lead.json         |  57 +++++++++++++++
+ crm/model/flows/onboarding.json   |  66 +++++++++++++++++
+ crm/model/flows/task.json         |  68 ++++++++++++++++++
+ crm/model/schemas/crm.flow-1.json | 115 ++++++++++++++++++++++++++++++
+ crm/scripts/build-flows.mjs       |  16 +++++
+ crm/tests/flows.test.mjs          |  56 +++++++++++++++
+ crm/tools/drift-check.mjs         |  13 ++++
+ 16 files changed, 764 insertions(+)
+ create mode 100644 crm/model/flows/agent.json
+ create mode 100644 crm/model/flows/blocker.json
+ create mode 100644 crm/model/flows/browser.json
+ create mode 100644 crm/model/flows/call.json
+ create mode 100644 crm/model/flows/decision.json
+ create mode 100644 crm/model/flows/draft.json
+ create mode 100644 crm/model/flows/initiative.json
+ create mode 100644 crm/model/flows/invite.json
+ create mode 100644 crm/model/flows/lead.json
+ create mode 100644 crm/model/flows/onboarding.json
+ create mode 100644 crm/model/flows/task.json
+ create mode 100644 crm/model/schemas/crm.flow-1.json
+ create mode 100644 crm/scripts/build-flows.mjs
+ create mode 100644 crm/tests/flows.test.mjs
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index b05036c..b917abe 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -1461,3 +1461,58 @@ export function notifyFiles(v, record, { from, at, subject = '' }) {
+   }
+   return files;
+ }
++
++// State machines as data (org-task0045, Dinis Cruz, 1 Dec 2026: "the state flows here are exactly what's super critical
++// ... connect the dots"; cl-1.crm.ontologist). crm.flow/1: one machine per record kind, its states taken from the lists
++// above (so they cannot drift), and its moves as the model makes them: `via` names the writer function, `by` who may.
++// free: true where the model allows any move between states today; nothing here is a rule the model does not keep.
++// crm/scripts/build-flows.mjs writes crm/model/flows/<id>.json from this; the drift check compares the two.
++const st = (list, terminal = []) => list.map((s) => ({ id: s.id, name: s.name, ...(s.waits ? { waits: s.waits } : {}), ...(terminal.includes(s.id) ? { terminal: true } : {}) }));
++export const FLOWS = [
++  { schema: 'crm.flow/1', id: 'lead', record: 'crm.lead/1', field: 'stage', states_from: 'crm/stages.json (these are the defaults)', states: st(STAGES, [...CLOSED]), free: true,
++    transitions: [{ from: null, to: 'new', via: 'companyFiles', by: 'anyone who can write the vault' }, { from: '*', to: '*', via: 'leadEditFile', by: 'the owner' },
++      { from: '*', to: 'stage marked done', via: 'answerFiles', by: 'whoever answers the decision', note: 'only when crm/stages.json marks a stage done' }] },
++  { schema: 'crm.flow/1', id: 'task', record: 'crm.task/1', field: 'stage', states: st(TASK_STAGES, [...TASK_DONE]), free: true,
++    transitions: [{ from: null, to: 'asked', via: 'taskFile', by: 'anyone' }, { from: 'asked', to: 'accepted', via: 'claimTaskFile', by: 'the claimant' },
++      { from: '*', to: '*', via: 'taskFile', by: 'the owner' }, { from: '*', to: 'done', via: 'answerFiles', by: "whoever answers the task's decision" },
++      { from: null, to: '*', via: 'taskFromBoardItem', by: 'a migration, shown first', note: 'a board item held as a company becomes a task' }] },
++  { schema: 'crm.flow/1', id: 'decision', record: 'crm.decision/1', field: 'answer', states: [{ id: 'open', name: 'Waiting' }, { id: 'answered', name: 'Answered', terminal: true }], free: false,
++    transitions: [{ from: null, to: 'open', via: 'a decision file', by: 'whoever asks' }, { from: 'open', to: 'answered', via: 'answerFiles', by: 'the person it waits on' }] },
++  { schema: 'crm.flow/1', id: 'onboarding', record: 'crm.onboarding/1', field: 'stage', when: 'no track', states: st(ONBOARDING_STAGES, ['paused']), free: true, ordered: true,
++    transitions: [{ from: '*', to: '*', via: 'onboardingFile', by: 'the keeper', note: 'a new stage starts a new since and a history line; waits defaults to the stage\'s' }] },
++  { schema: 'crm.flow/1', id: 'invite', record: 'crm.onboarding/1', field: 'stage', when: 'track member', states: st(MEMBER_STAGES, [...DONE]), free: true, ordered: true,
++    transitions: [{ from: '*', to: '*', via: 'onboardingFile', by: 'the keeper', note: 'a case keeps its track' }] },
++  { schema: 'crm.flow/1', id: 'initiative', record: 'crm.initiative/1', field: 'stage', states: st(INITIATIVE_STAGES, ['done', 'parked']), free: true,
++    transitions: [{ from: null, to: 'open', via: 'initiativeFile', by: 'anyone' }, { from: '*', to: '*', via: 'initiativeFile', by: 'the owner' }] },
++  { schema: 'crm.flow/1', id: 'blocker', record: 'crm.comment/1', field: 'kind blocker, and its replies', states: [{ id: 'open', name: 'Blocked' }, { id: 'resolved', name: 'Resolved', terminal: true }], free: false,
++    transitions: [{ from: null, to: 'open', via: 'commentFile (kind blocker)', by: 'anyone' }, { from: 'open', to: 'resolved', via: 'commentFile (kind resolved, reply_to)', by: 'anyone' }] },
++  { schema: 'crm.flow/1', id: 'call', record: 'crm.comment/1', field: 'kind call, and its replies', states: [{ id: 'asked', name: 'Call asked' }, { id: 'booked', name: 'Booked', terminal: true }, { id: 'resolved', name: 'Resolved', terminal: true }], free: false,
++    transitions: [{ from: null, to: 'asked', via: 'commentFile (kind call)', by: 'anyone' }, { from: 'asked', to: 'booked', via: 'commentFile (a reply with call.booked)', by: 'anyone' }, { from: 'asked', to: 'resolved', via: 'commentFile (kind resolved)', by: 'anyone' }] },
++  { schema: 'crm.flow/1', id: 'draft', record: 'drafts/<id>.json (v: 1)', field: 'derived: approval and send', states: [{ id: 'draft', name: 'Draft' }, { id: 'approved', name: 'Approved' }, { id: 'sent', name: 'Sent', terminal: true }], free: false,
++    transitions: [{ from: null, to: 'draft', via: 'outboxDraftFile', by: 'the writer' }, { from: 'draft', to: 'approved', via: 'approvalFile', by: 'a person who signs it off (passkey every time)' }, { from: 'approved', to: 'sent', via: 'the Email Cell (sent/)', by: 'the cell' }] },
++  { schema: 'crm.flow/1', id: 'browser', record: 'crm.browsers/1', field: 'derived: revoked_at', vault: 'personal', states: [{ id: 'listed', name: 'On your list' }, { id: 'revoked', name: 'Removed', terminal: true }], free: false,
++    transitions: [{ from: null, to: 'listed', via: 'personalVaultFiles', by: 'the first browser' }, { from: null, to: 'listed', via: 'browserFile (add)', by: 'a listed browser' },
++      { from: null, to: 'listed', via: 'browserFile (add, recovery)', by: 'the browser that opened the vault with the recovery key' }, { from: 'listed', to: 'revoked', via: 'browserFile (revoke)', by: 'a listed browser; never the last one' }] },
++  { schema: 'crm.flow/1', id: 'agent', record: 'crm.person/1', field: 'agent.status', when: 'type agent', states: [{ id: 'active', name: 'Active' }, { id: 'ended', name: 'Ended', terminal: true }], free: false,
++    transitions: [{ from: null, to: 'active', via: "the historian's sync from the agent's agent.json", by: 'cl-1.crm.historian' }, { from: 'active', to: 'active', via: 'the same sync', by: 'cl-1.crm.historian', note: 'a hand-over: agent.session is replaced, the identity (agent.name) stays' },
++      { from: 'active', to: 'ended', via: 'the same sync', by: 'cl-1.crm.historian' }] },
++];
++// How many records sit in each state of each flow, for this vault: the "connect the dots" numbers. Derived, never stored.
++export function flowCounts(v) {
++  const count = (ids, list) => Object.fromEntries(ids.map((s) => [s, list.filter((x) => x === s).length]));
++  const stages = (v.stages || STAGES).map((s) => s.id), lead = new Map(v.leads.map((l) => [l.org, l.stage]));
++  const cs = v.comments || [], open = (c) => !cs.some((r) => r.reply_to === c.id && (r.kind === 'resolved' || r.call?.booked));
++  const ob = v.outbox ? outbox(v) : [];
++  return {
++    lead: count(stages, v.orgs.map((o) => lead.get(o.id) || 'new')),
++    task: count(TASK_STAGES.map((s) => s.id), (v.tasks || []).map((t) => t.stage)),
++    decision: count(['open', 'answered'], (v.decisions || []).map((d) => (d.answer ? 'answered' : 'open'))),
++    onboarding: count(ONBOARDING_STAGES.map((s) => s.id), (v.onboarding || []).filter((o) => !o.track).map((o) => o.stage)),
++    invite: count(MEMBER_STAGES.map((s) => s.id), (v.onboarding || []).filter((o) => o.track === 'member').map((o) => o.stage)),
++    initiative: count(INITIATIVE_STAGES.map((s) => s.id), (v.initiatives || []).map((i) => i.stage)),
++    blocker: count(['open', 'resolved'], cs.filter((c) => c.kind === 'blocker').map((c) => (open(c) ? 'open' : 'resolved'))),
++    call: count(['asked', 'booked', 'resolved'], cs.filter((c) => c.kind === 'call').map((c) => (open(c) ? 'asked' : cs.some((r) => r.reply_to === c.id && r.call?.booked) ? 'booked' : 'resolved'))),
++    draft: count(['draft', 'approved', 'sent'], ob.map((x) => x.state)),
++    agent: count(['active', 'ended'], v.people.filter((p) => p.type === 'agent' && p.agent).map((p) => p.agent.status || 'active')),
++  };
++}
+diff --git a/crm/model/flows/agent.json b/crm/model/flows/agent.json
+new file mode 100644
+index 0000000..43769c5
+--- /dev/null
++++ b/crm/model/flows/agent.json
+@@ -0,0 +1,40 @@
++{
++  "schema": "crm.flow/1",
++  "id": "agent",
++  "record": "crm.person/1",
++  "field": "agent.status",
++  "when": "type agent",
++  "states": [
++    {
++      "id": "active",
++      "name": "Active"
++    },
++    {
++      "id": "ended",
++      "name": "Ended",
++      "terminal": true
++    }
++  ],
++  "free": false,
++  "transitions": [
++    {
++      "from": null,
++      "to": "active",
++      "via": "the historian's sync from the agent's agent.json",
++      "by": "cl-1.crm.historian"
++    },
++    {
++      "from": "active",
++      "to": "active",
++      "via": "the same sync",
++      "by": "cl-1.crm.historian",
++      "note": "a hand-over: agent.session is replaced, the identity (agent.name) stays"
++    },
++    {
++      "from": "active",
++      "to": "ended",
++      "via": "the same sync",
++      "by": "cl-1.crm.historian"
++    }
++  ]
++}
+diff --git a/crm/model/flows/blocker.json b/crm/model/flows/blocker.json
+new file mode 100644
+index 0000000..57221b1
+--- /dev/null
++++ b/crm/model/flows/blocker.json
+@@ -0,0 +1,32 @@
++{
++  "schema": "crm.flow/1",
++  "id": "blocker",
++  "record": "crm.comment/1",
++  "field": "kind blocker, and its replies",
++  "states": [
++    {
++      "id": "open",
++      "name": "Blocked"
++    },
++    {
++      "id": "resolved",
++      "name": "Resolved",
++      "terminal": true
++    }
++  ],
++  "free": false,
++  "transitions": [
++    {
++      "from": null,
++      "to": "open",
++      "via": "commentFile (kind blocker)",
++      "by": "anyone"
++    },
++    {
++      "from": "open",
++      "to": "resolved",
++      "via": "commentFile (kind resolved, reply_to)",
++      "by": "anyone"
++    }
++  ]
++}
+diff --git a/crm/model/flows/browser.json b/crm/model/flows/browser.json
+new file mode 100644
+index 0000000..bd28c27
+--- /dev/null
++++ b/crm/model/flows/browser.json
+@@ -0,0 +1,45 @@
++{
++  "schema": "crm.flow/1",
++  "id": "browser",
++  "record": "crm.browsers/1",
++  "field": "derived: revoked_at",
++  "vault": "personal",
++  "states": [
++    {
++      "id": "listed",
++      "name": "On your list"
++    },
++    {
++      "id": "revoked",
++      "name": "Removed",
++      "terminal": true
++    }
++  ],
++  "free": false,
++  "transitions": [
++    {
++      "from": null,
++      "to": "listed",
++      "via": "personalVaultFiles",
++      "by": "the first browser"
++    },
++    {
++      "from": null,
++      "to": "listed",
++      "via": "browserFile (add)",
++      "by": "a listed browser"
++    },
++    {
++      "from": null,
++      "to": "listed",
++      "via": "browserFile (add, recovery)",
++      "by": "the browser that opened the vault with the recovery key"
++    },
++    {
++      "from": "listed",
++      "to": "revoked",
++      "via": "browserFile (revoke)",
++      "by": "a listed browser; never the last one"
++    }
++  ]
++}
+diff --git a/crm/model/flows/call.json b/crm/model/flows/call.json
+new file mode 100644
+index 0000000..19f50e8
+--- /dev/null
++++ b/crm/model/flows/call.json
+@@ -0,0 +1,43 @@
++{
++  "schema": "crm.flow/1",
++  "id": "call",
++  "record": "crm.comment/1",
++  "field": "kind call, and its replies",
++  "states": [
++    {
++      "id": "asked",
++      "name": "Call asked"
++    },
++    {
++      "id": "booked",
++      "name": "Booked",
++      "terminal": true
++    },
++    {
++      "id": "resolved",
++      "name": "Resolved",
++      "terminal": true
++    }
++  ],
++  "free": false,
++  "transitions": [
++    {
++      "from": null,
++      "to": "asked",
++      "via": "commentFile (kind call)",
++      "by": "anyone"
++    },
++    {
++      "from": "asked",
++      "to": "booked",
++      "via": "commentFile (a reply with call.booked)",
++      "by": "anyone"
++    },
++    {
++      "from": "asked",
++      "to": "resolved",
++      "via": "commentFile (kind resolved)",
++      "by": "anyone"
++    }
++  ]
++}
+diff --git a/crm/model/flows/decision.json b/crm/model/flows/decision.json
+new file mode 100644
+index 0000000..9970eea
+--- /dev/null
++++ b/crm/model/flows/decision.json
+@@ -0,0 +1,32 @@
++{
++  "schema": "crm.flow/1",
++  "id": "decision",
++  "record": "crm.decision/1",
++  "field": "answer",
++  "states": [
++    {
++      "id": "open",
++      "name": "Waiting"
++    },
++    {
++      "id": "answered",
++      "name": "Answered",
++      "terminal": true
++    }
++  ],
++  "free": false,
++  "transitions": [
++    {
++      "from": null,
++      "to": "open",
++      "via": "a decision file",
++      "by": "whoever asks"
++    },
++    {
++      "from": "open",
++      "to": "answered",
++      "via": "answerFiles",
++      "by": "the person it waits on"
++    }
++  ]
++}
+diff --git a/crm/model/flows/draft.json b/crm/model/flows/draft.json
+new file mode 100644
+index 0000000..6bce450
+--- /dev/null
++++ b/crm/model/flows/draft.json
+@@ -0,0 +1,42 @@
++{
++  "schema": "crm.flow/1",
++  "id": "draft",
++  "record": "drafts/<id>.json (v: 1)",
++  "field": "derived: approval and send",
++  "states": [
++    {
++      "id": "draft",
++      "name": "Draft"
++    },
++    {
++      "id": "approved",
++      "name": "Approved"
++    },
++    {
++      "id": "sent",
++      "name": "Sent",
++      "terminal": true
++    }
++  ],
++  "free": false,
++  "transitions": [
++    {
++      "from": null,
++      "to": "draft",
++      "via": "outboxDraftFile",
++      "by": "the writer"
++    },
++    {
++      "from": "draft",
++      "to": "approved",
++      "via": "approvalFile",
++      "by": "a person who signs it off (passkey every time)"
++    },
++    {
++      "from": "approved",
++      "to": "sent",
++      "via": "the Email Cell (sent/)",
++      "by": "the cell"
++    }
++  ]
++}
+diff --git a/crm/model/flows/initiative.json b/crm/model/flows/initiative.json
+new file mode 100644
+index 0000000..fee6347
+--- /dev/null
++++ b/crm/model/flows/initiative.json
+@@ -0,0 +1,37 @@
++{
++  "schema": "crm.flow/1",
++  "id": "initiative",
++  "record": "crm.initiative/1",
++  "field": "stage",
++  "states": [
++    {
++      "id": "open",
++      "name": "Open"
++    },
++    {
++      "id": "done",
++      "name": "Done",
++      "terminal": true
++    },
++    {
++      "id": "parked",
++      "name": "Parked",
++      "terminal": true
++    }
++  ],
++  "free": true,
++  "transitions": [
++    {
++      "from": null,
++      "to": "open",
++      "via": "initiativeFile",
++      "by": "anyone"
++    },
++    {
++      "from": "*",
++      "to": "*",
++      "via": "initiativeFile",
++      "by": "the owner"
++    }
++  ]
++}
+diff --git a/crm/model/flows/invite.json b/crm/model/flows/invite.json
+new file mode 100644
+index 0000000..7416d72
+--- /dev/null
++++ b/crm/model/flows/invite.json
+@@ -0,0 +1,47 @@
++{
++  "schema": "crm.flow/1",
++  "id": "invite",
++  "record": "crm.onboarding/1",
++  "field": "stage",
++  "when": "track member",
++  "states": [
++    {
++      "id": "invited",
++      "name": "Invited",
++      "waits": "owner"
++    },
++    {
++      "id": "key-in",
++      "name": "Key received",
++      "waits": "keeper"
++    },
++    {
++      "id": "sealed",
++      "name": "Vault sealed",
++      "waits": "owner"
++    },
++    {
++      "id": "opened",
++      "name": "Vault opened",
++      "waits": "keeper",
++      "terminal": true
++    },
++    {
++      "id": "paused",
++      "name": "Paused",
++      "waits": "dinis",
++      "terminal": true
++    }
++  ],
++  "free": true,
++  "ordered": true,
++  "transitions": [
++    {
++      "from": "*",
++      "to": "*",
++      "via": "onboardingFile",
++      "by": "the keeper",
++      "note": "a case keeps its track"
++    }
++  ]
++}
+diff --git a/crm/model/flows/lead.json b/crm/model/flows/lead.json
+new file mode 100644
+index 0000000..43611be
+--- /dev/null
++++ b/crm/model/flows/lead.json
+@@ -0,0 +1,57 @@
++{
++  "schema": "crm.flow/1",
++  "id": "lead",
++  "record": "crm.lead/1",
++  "field": "stage",
++  "states_from": "crm/stages.json (these are the defaults)",
++  "states": [
++    {
++      "id": "new",
++      "name": "New"
++    },
++    {
++      "id": "contacted",
++      "name": "Contacted"
++    },
++    {
++      "id": "talking",
++      "name": "Talking"
++    },
++    {
++      "id": "proposal",
++      "name": "Proposal"
++    },
++    {
++      "id": "won",
++      "name": "Won",
++      "terminal": true
++    },
++    {
++      "id": "parked",
++      "name": "Parked",
++      "terminal": true
++    }
++  ],
++  "free": true,
++  "transitions": [
++    {
++      "from": null,
++      "to": "new",
++      "via": "companyFiles",
++      "by": "anyone who can write the vault"
++    },
++    {
++      "from": "*",
++      "to": "*",
++      "via": "leadEditFile",
++      "by": "the owner"
++    },
++    {
++      "from": "*",
++      "to": "stage marked done",
++      "via": "answerFiles",
++      "by": "whoever answers the decision",
++      "note": "only when crm/stages.json marks a stage done"
++    }
++  ]
++}
+diff --git a/crm/model/flows/onboarding.json b/crm/model/flows/onboarding.json
+new file mode 100644
+index 0000000..e9dbee8
+--- /dev/null
++++ b/crm/model/flows/onboarding.json
+@@ -0,0 +1,66 @@
++{
++  "schema": "crm.flow/1",
++  "id": "onboarding",
++  "record": "crm.onboarding/1",
++  "field": "stage",
++  "when": "no track",
++  "states": [
++    {
++      "id": "invited",
++      "name": "Invited",
++      "waits": "owner"
++    },
++    {
++      "id": "qr-sent",
++      "name": "QR sent",
++      "waits": "owner"
++    },
++    {
++      "id": "uploads-in",
++      "name": "Uploads in",
++      "waits": "keeper"
++    },
++    {
++      "id": "consent-recorded",
++      "name": "Consent recorded",
++      "waits": "keeper"
++    },
++    {
++      "id": "designs-ready",
++      "name": "Designs ready",
++      "waits": "owner"
++    },
++    {
++      "id": "design-picked",
++      "name": "Design picked",
++      "waits": "keeper"
++    },
++    {
++      "id": "live",
++      "name": "Live",
++      "waits": "dinis"
++    },
++    {
++      "id": "editing",
++      "name": "Editing",
++      "waits": "owner"
++    },
++    {
++      "id": "paused",
++      "name": "Paused",
++      "waits": "dinis",
++      "terminal": true
++    }
++  ],
++  "free": true,
++  "ordered": true,
++  "transitions": [
++    {
++      "from": "*",
++      "to": "*",
++      "via": "onboardingFile",
++      "by": "the keeper",
++      "note": "a new stage starts a new since and a history line; waits defaults to the stage's"
++    }
++  ]
++}
+diff --git a/crm/model/flows/task.json b/crm/model/flows/task.json
+new file mode 100644
+index 0000000..eadb8bd
+--- /dev/null
++++ b/crm/model/flows/task.json
+@@ -0,0 +1,68 @@
++{
++  "schema": "crm.flow/1",
++  "id": "task",
++  "record": "crm.task/1",
++  "field": "stage",
++  "states": [
++    {
++      "id": "asked",
++      "name": "Asked"
++    },
++    {
++      "id": "accepted",
++      "name": "Accepted"
++    },
++    {
++      "id": "working",
++      "name": "Working"
++    },
++    {
++      "id": "waiting",
++      "name": "Waiting"
++    },
++    {
++      "id": "done",
++      "name": "Done",
++      "terminal": true
++    },
++    {
++      "id": "parked",
++      "name": "Parked",
++      "terminal": true
++    }
++  ],
++  "free": true,
++  "transitions": [
++    {
++      "from": null,
++      "to": "asked",
++      "via": "taskFile",
++      "by": "anyone"
++    },
++    {
++      "from": "asked",
++      "to": "accepted",
++      "via": "claimTaskFile",
++      "by": "the claimant"
++    },
++    {
++      "from": "*",
++      "to": "*",
++      "via": "taskFile",
++      "by": "the owner"
++    },
++    {
++      "from": "*",
++      "to": "done",
++      "via": "answerFiles",
++      "by": "whoever answers the task's decision"
++    },
++    {
++      "from": null,
++      "to": "*",
++      "via": "taskFromBoardItem",
++      "by": "a migration, shown first",
++      "note": "a board item held as a company becomes a task"
++    }
++  ]
++}
+diff --git a/crm/model/schemas/crm.flow-1.json b/crm/model/schemas/crm.flow-1.json
+new file mode 100644
+index 0000000..1e7025f
+--- /dev/null
++++ b/crm/model/schemas/crm.flow-1.json
+@@ -0,0 +1,115 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/model/schemas/crm.flow-1.json",
++  "title": "crm.flow/1",
++  "description": "A record kind's state machine as data: its states and the moves the model makes between them. Generated from crm.mjs FLOWS into crm/model/flows/; never edited by hand.",
++  "x-crm": {
++    "path": "crm/model/flows/<id>.json (in the repository, not a vault)",
++    "status": "current (org-task0045)",
++    "model": "Site__Tool__CRM crm/model/crm.mjs FLOWS, flowCounts; crm/scripts/build-flows.mjs",
++    "read_as_same": [],
++    "key": "the file name"
++  },
++  "type": "object",
++  "required": [
++    "schema",
++    "id",
++    "record",
++    "field",
++    "states",
++    "transitions",
++    "free"
++  ],
++  "properties": {
++    "schema": {
++      "const": "crm.flow/1"
++    },
++    "id": {
++      "type": "string",
++      "pattern": "^[a-z][a-z-]*$"
++    },
++    "record": {
++      "type": "string"
++    },
++    "field": {
++      "type": "string"
++    },
++    "when": {
++      "type": "string"
++    },
++    "vault": {
++      "type": "string"
++    },
++    "states_from": {
++      "type": "string"
++    },
++    "states": {
++      "type": "array",
++      "minItems": 2,
++      "items": {
++        "type": "object",
++        "required": [
++          "id",
++          "name"
++        ],
++        "properties": {
++          "id": {
++            "type": "string"
++          },
++          "name": {
++            "type": "string"
++          },
++          "waits": {
++            "type": "string"
++          },
++          "terminal": {
++            "type": "boolean"
++          }
++        }
++      }
++    },
++    "transitions": {
++      "type": "array",
++      "minItems": 1,
++      "items": {
++        "type": "object",
++        "required": [
++          "from",
++          "to",
++          "via",
++          "by"
++        ],
++        "properties": {
++          "from": {
++            "type": [
++              "string",
++              "null"
++            ],
++            "description": "null: the record is created; *: any state"
++          },
++          "to": {
++            "type": "string"
++          },
++          "via": {
++            "type": "string",
++            "description": "the writer that makes the move"
++          },
++          "by": {
++            "type": "string"
++          },
++          "note": {
++            "type": "string"
++          }
++        }
++      }
++    },
++    "free": {
++      "type": "boolean",
++      "description": "true where the model allows any move between states today"
++    },
++    "ordered": {
++      "type": "boolean",
++      "description": "the states have an order (a step number is shown)"
++    }
++  }
++}
+diff --git a/crm/scripts/build-flows.mjs b/crm/scripts/build-flows.mjs
+new file mode 100644
+index 0000000..a28fd7d
+--- /dev/null
++++ b/crm/scripts/build-flows.mjs
+@@ -0,0 +1,16 @@
++// Write crm/model/flows/<id>.json from crm.mjs's FLOWS (org-task0045), one file per state machine, for the app to draw
++// and agents to read. Use: node crm/scripts/build-flows.mjs. The drift check fails when these files and FLOWS differ.
++// By cl-1.crm.ontologist@SovereignWebsite.dinis, 1 Dec 2026. Apache-2.0.
++import { writeFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
++import { join, dirname } from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { FLOWS } from '../model/crm.mjs';
++
++const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'model', 'flows');
++export const flowText = (f) => JSON.stringify(f, null, 2) + '\n';
++if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
++  mkdirSync(OUT, { recursive: true });
++  for (const n of readdirSync(OUT)) if (n.endsWith('.json') && !FLOWS.some((f) => f.id + '.json' === n)) rmSync(join(OUT, n));
++  for (const f of FLOWS) writeFileSync(join(OUT, f.id + '.json'), flowText(f));
++  console.log(`${FLOWS.length} flows written to crm/model/flows/`);
++}
+diff --git a/crm/tests/flows.test.mjs b/crm/tests/flows.test.mjs
+new file mode 100644
+index 0000000..322822a
+--- /dev/null
++++ b/crm/tests/flows.test.mjs
+@@ -0,0 +1,56 @@
++// State machines as data (org-task0045): every flow's states are the model's own, every move names a writer that
++// exists, the files match FLOWS, and flowCounts counts a vault. Made-up records only. By cl-1.crm.ontologist, 1 Dec 2026.
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, existsSync, mkdtempSync, cpSync, writeFileSync } from 'node:fs';
++import { join, dirname } from 'node:path';
++import { tmpdir } from 'node:os';
++import { fileURLToPath } from 'node:url';
++import * as crm from '../model/crm.mjs';
++import { driftCheck } from '../tools/drift-check.mjs';
++
++const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
++
++test('each flow draws its states from the model, and its moves name writers that exist', () => {
++  const ids = (l) => l.map((s) => s.id);
++  const f = Object.fromEntries(crm.FLOWS.map((x) => [x.id, x]));
++  assert.deepEqual(ids(f.lead.states), ids(crm.STAGES));
++  assert.deepEqual(ids(f.task.states), ids(crm.TASK_STAGES));
++  assert.deepEqual(ids(f.onboarding.states), ids(crm.ONBOARDING_STAGES));
++  assert.deepEqual(ids(f.invite.states), ids(crm.MEMBER_STAGES));
++  assert.deepEqual(ids(f.initiative.states), ids(crm.INITIATIVE_STAGES));
++  assert.equal(new Set(crm.FLOWS.map((x) => x.id)).size, crm.FLOWS.length, 'flow ids are unique');
++  for (const x of crm.FLOWS) for (const t of x.transitions) {
++    const name = /^([A-Za-z]+)\b/.exec(t.via)?.[1];
++    if (name && /File$|Files$/.test(name)) assert.equal(typeof crm[name], 'function', `flow ${x.id}: ${t.via} is not a model function`);
++    for (const s of [t.from, t.to]) if (s != null && s !== '*' && !/ /.test(s)) assert.ok(x.states.some((y) => y.id === s), `flow ${x.id}: ${s}`);
++  }
++  for (const x of crm.FLOWS) assert.ok(existsSync(join(ROOT, 'crm', 'model', 'flows', x.id + '.json')), `${x.id}.json is built`);
++});
++
++test('a flow file out of step with FLOWS is drift', async () => {
++  const dir = mkdtempSync(join(tmpdir(), 'flows-'));
++  cpSync(join(ROOT, 'crm'), join(dir, 'crm'), { recursive: true, filter: (p) => !p.includes('_build') && !p.includes('node_modules') });
++  const p = join(dir, 'crm', 'model', 'flows', 'task.json');
++  writeFileSync(p, readFileSync(p, 'utf8').replace('"Asked"', '"Requested"'));
++  const { driftCheck: check } = await import(join(dir, 'crm', 'tools', 'drift-check.mjs'));
++  const { drift } = await check({ sources: null });
++  assert.ok(drift.some((d) => /flow task: .*differs from FLOWS/.test(d)), drift.join('\n'));
++});
++
++test('flowCounts counts each machine in a vault', () => {
++  const AT = '2026-12-01T15:00:00Z', j = (x) => JSON.stringify(x);
++  const v = crm.readVault({
++    'manifest.json': j({ schema: 'crm.vault/1', owner: 'Owner A' }),
++    'orgs/o-1/org.json': j({ schema: 'crm.org/1', id: 'o-1', name: 'Example Ltd', kind: 'prospect' }),
++    'orgs/o-2/org.json': j({ schema: 'crm.org/1', id: 'o-2', name: 'Example Two', kind: 'prospect' }),
++    'crm/leads/o-1.json': j({ schema: 'crm.lead/1', org: 'o-1', stage: 'talking', owner: 'Owner A', updated_at: AT }),
++    'crm/tasks/t-1.json': j({ schema: 'crm.task/1', id: 't-1', title: 'Made up', stage: 'working', owner: 'Owner A', updated_at: AT }),
++    'crm/decisions/o-2.json': j({ schema: 'crm.decision/1', org: 'o-2', question: 'Go?', options: [{ id: 'y', label: 'Yes' }, { id: 'n', label: 'No' }] }),
++    'crm/comments/c-1.json': j({ schema: 'crm.comment/1', id: 'c-1', on: { type: 'lead', id: 'o-1' }, kind: 'blocker', text: 'Stuck', by: 'Owner A', at: AT }),
++  });
++  const c = crm.flowCounts(v);
++  assert.equal(c.lead.new, 1); assert.equal(c.lead.talking, 1);
++  assert.equal(c.task.working, 1); assert.equal(c.decision.open, 1); assert.equal(c.blocker.open, 1);
++  assert.deepEqual(Object.keys(c).sort(), crm.FLOWS.map((x) => x.id).filter((id) => id !== 'browser').sort());
++});
+diff --git a/crm/tools/drift-check.mjs b/crm/tools/drift-check.mjs
+index cfb1a34..8bc7c1f 100644
+--- a/crm/tools/drift-check.mjs
++++ b/crm/tools/drift-check.mjs
+@@ -43,6 +43,19 @@ if (model) {
+     same('comment targets (COMMENT_TARGETS)', m.COMMENT_TARGETS, P('crm.comment/1').on.properties.type.enum);
+     same('initiative stages (INITIATIVE_STAGES)', m.INITIATIVE_STAGES.map((s) => s.id), P('crm.initiative/1').stage.enum);
+   }
++  // Flows (org-task0045): crm/model/flows/<id>.json must be FLOWS as built (node crm/scripts/build-flows.mjs), and every
++  // state a flow names must be one of the model's own lists where it draws from one.
++  if (m.FLOWS) {
++    const dir = join(ROOT, 'crm', 'model', 'flows'), files = existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith('.json')) : [];
++    for (const f of m.FLOWS) {
++      const p = join(dir, f.id + '.json');
++      if (!existsSync(p)) drift.push(`flow ${f.id}: crm/model/flows/${f.id}.json is missing (run node crm/scripts/build-flows.mjs)`);
++      else if (readFileSync(p, 'utf8') !== JSON.stringify(f, null, 2) + '\n') drift.push(`flow ${f.id}: crm/model/flows/${f.id}.json differs from FLOWS (run node crm/scripts/build-flows.mjs)`);
++      const ids = new Set(f.states.map((s) => s.id));
++      for (const t of f.transitions) for (const x of [t.from, t.to]) if (x != null && x !== '*' && !ids.has(x) && !/ /.test(x)) drift.push(`flow ${f.id}: a move names state ${x}, which the flow does not have`);
++    }
++    for (const n of files) if (!m.FLOWS.some((f) => f.id + '.json' === n)) drift.push(`flow file crm/model/flows/${n} has no flow in FLOWS`);
++  }
+   if (m.KEY_ROLES) same('keychain roles (KEY_ROLES)', [...m.KEY_ROLES, 'personal'], P('crm.keychain/1').vaults.items.properties.role.enum);
+   if (m.VAULT_SCHEMAS) for (const k of Object.keys(m.VAULT_SCHEMAS)) if (!schemas[k] && !['crm.demo/1', 'demo.twin/1'].includes(k)) drift.push(`manifest schema ${k} is in VAULT_SCHEMAS but has no schema file`);
+   if (m.TASK_STAGES) same('task stages (TASK_STAGES)', m.TASK_STAGES.map((s) => s.id), P('crm.task/1').stage.enum);

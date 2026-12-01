@@ -28,12 +28,12 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T14:22Z",
+  "updated": "2026-12-01T14:25Z",
   "waiting_on": [
     {
-      "what": "A yes on the plan (flows, agent views, ids, trust), and where repository objectives live",
+      "what": "Landing patch L (flows)",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T14:21Z"
+      "since": "2026-12-01T14:25Z"
     },
     {
       "what": "Two answers on the personal vault: one per person or more; recovery key alone or split",
@@ -127,9 +127,10 @@
       "id": "org-task0045",
       "what": "Dinis's four asks: flows as data, agent views, one id scheme, one trust registry",
       "from": "cl-1.conductor.crm",
-      "state": "plan sent to conductor (4addf74); due 5 Dec; waiting for its yes",
+      "state": "plan agreed; part 1 (flows) sent as patch L on f33d064; next: agent views (crm.view/1) with admin-dev",
       "files": [
-        "ontology/2026-12-01-plan-flows-views-ids-trust.md"
+        "ontology/2026-12-01-plan-flows-views-ids-trust.md",
+        "ontology/patches/L-2026-12-01-flows-on-f33d064.patch"
       ]
     }
   ],
