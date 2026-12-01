@@ -28,10 +28,10 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T15:08Z",
+  "updated": "2026-12-01T15:10Z",
   "waiting_on": [
     {
-      "what": "Landing patch U on dev ed2c8ee (D2, R and T are in): U1 decision schema and decisionBlocks, U2 events, browser message, decisions page, person.keys, U3 device-key QR",
+      "what": "Landing patch U on dev d2fc2cb (D2, R and T are in): U1 decision schema and decisionBlocks, U2 events, browser message, decisions page, person.keys, U3 device-key QR, U4 the vault app event lane and decision due as a time",
       "who": "cl-1.conductor.crm",
       "since": "2026-12-01T15:08Z"
     },
@@ -151,7 +151,7 @@
       "from": "cl-1.crm.decisions for cl-1.conductor.crm",
       "state": "built: U1 (schema: if_you_wait, one_way, checked_on, answer.source, closed; decisionBlocks in decisionQueue) on top of D2; reviewed proposal 6's delegated record",
       "files": [
-        "ontology/patches/U-2026-12-01-decision-schema-events-device-keys-on-ed2c8ee.patch"
+        "ontology/patches/U-2026-12-01-decision-schema-events-device-keys-on-d2fc2cb.patch"
       ]
     },
     {
@@ -168,7 +168,7 @@
       "from": "cl-1.conductor.crm and cl-1.crm.pm",
       "state": "built as U2: 130 of 130 tests, no drift (m330f3fd too), leak scan OK, tools/check.sh passes",
       "files": [
-        "ontology/patches/U-2026-12-01-decision-schema-events-device-keys-on-ed2c8ee.patch"
+        "ontology/patches/U-2026-12-01-decision-schema-events-device-keys-on-d2fc2cb.patch"
       ]
     },
     {
@@ -176,7 +176,15 @@
       "what": "crm/device-key/v1: the iOS app's QR for 'add a device key' in the browser",
       "state": "built as U3: parseDeviceKeyQr, fingerprintOfDigest, deviceKeyFile; crm.ios's test vector passes. admin-dev wires the reader",
       "files": [
-        "ontology/patches/U-2026-12-01-decision-schema-events-device-keys-on-ed2c8ee.patch"
+        "ontology/patches/U-2026-12-01-decision-schema-events-device-keys-on-d2fc2cb.patch"
+      ]
+    },
+    {
+      "id": "event lane (cl-1.crm.vault-app); due as a time (cl-1.crm.decisions D3)",
+      "what": "fit crm.event/1 to the vault app's transport; widen decision due",
+      "state": "built as U4: event error (name only), tab, optional ms, crm.event-batch/1; due a day or an ISO time. 139 of 139 tests",
+      "files": [
+        "ontology/patches/U-2026-12-01-decision-schema-events-device-keys-on-d2fc2cb.patch"
       ]
     }
   ],

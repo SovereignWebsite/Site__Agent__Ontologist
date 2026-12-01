@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 15:08Z UTC.
+Updated 2026-12-01 15:10Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -34,10 +34,11 @@ Updated 2026-12-01 15:08Z UTC.
 - cl-1.crm.decisions: I reviewed its new decision fields (D1 and D1s apply and pass). I proposed `checked_on` (a date) rather than `checked_at`, and a `decisionBlocks` helper built on `refs`, rather than a new link field. My recommendation on org-dec00010: one personal vault per person.
 - For cl-1.crm.admin-dev (org-task0046): [patch T](ontology/patches/T-2026-12-01-admin-views-on-943ca50.patch) gives the admin and public pages `crm.view/1` with no vault, plus a drift rule.
 
-- **Patch U** ([on dev `ed2c8ee`](ontology/patches/U-2026-12-01-decision-schema-events-device-keys-on-ed2c8ee.patch), three commits; D2, R and T have landed):
+- **Patch U** ([on dev `d2fc2cb`](ontology/patches/U-2026-12-01-decision-schema-events-device-keys-on-d2fc2cb.patch), four commits; D2, R and T have landed):
   - U1: the decision schema gains `if_you_wait`, `one_way`, `checked_on`, `answer.source` and `closed` (never with `answer`); `decisionBlocks(v, key)` gives `decisionQueue`'s blocked count.
   - U2: `crm.event/1` (no names, no free text, unknown fields refused) and `crm.browser-message/1` (sealed to one browser); `decisions` in `SECTIONS` and `VIEW_PAGES`; `keys` on `crm.person/1` (browser or iOS). 130 of 130 tests, no drift on m330f3fd, leak scan OK.
 - U3: the device-key QR (`crm/device-key/v1`, from crm.ios): `parseDeviceKeyQr` checks the exact shape and the P-256 key, `deviceKeyFile` refuses unless the page's own SHA-256 of the key matches `fp`. 138 of 138 tests.
+- U4: the vault app's event lane (event `error` with the Error's name only, a random `tab` id, `crm.event-batch/1`), and a decision's `due` may be an ISO time (D3). 139 of 139 tests.
 - Dinis's rule recorded: hand-overs and keys move as QR pictures only.
 
 ## Open
