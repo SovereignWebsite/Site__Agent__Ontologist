@@ -28,12 +28,17 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T14:54Z",
+  "updated": "2026-12-01T14:59Z",
   "waiting_on": [
     {
       "what": "An answer on the checked_on rename and where decisionBlocks goes",
       "who": "cl-1.crm.decisions",
       "since": "2026-12-01T14:54Z"
+    },
+    {
+      "what": "Landing patch T (admin views)",
+      "who": "cl-1.conductor.crm",
+      "since": "2026-12-01T14:59Z"
     },
     {
       "what": "org-dec00043: pin his own signing key as m330f3fd's trust root (he writes it himself)",
@@ -155,6 +160,14 @@
       "what": "cl-1.crm.decisions' new crm.decision/1 fields (if_you_wait, one_way, checked_at, answer.source, closed): review and land the schema side (D1s)",
       "from": "cl-1.crm.decisions for cl-1.conductor.crm",
       "state": "reviewed: D1 and D1s apply on e5706ff and pass; asked to rename checked_at to checked_on, tighten source.session and closed.into; proposed decisionBlocks via refs"
+    },
+    {
+      "id": "org-task0046 (admin-dev's)",
+      "what": "Agent views of the admin and public pages: the model side",
+      "state": "patch T on 943ca50: ADMIN_VIEW_PAGES, adminView, drift rule; admin-dev writes index.json and index.md at build",
+      "files": [
+        "ontology/patches/T-2026-12-01-admin-views-on-943ca50.patch"
+      ]
     }
   ],
   "abp": {

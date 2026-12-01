@@ -1,0 +1,108 @@
+From c194f6a440f492596f333dbb640818a2a2a23858 Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 14:59:53 +0000
+Subject: [PATCH] crm/model: agent views of the admin and public pages
+ (org-task0046)
+
+For cl-1.crm.admin-dev: the admin and public pages are built from public
+sources at build time, not from a vault. ADMIN_VIEW_PAGES (admin, admin/team,
+admin/map, admin/repos, admin/how, join, articles, and articles/<slug>),
+isAdminViewPage, and adminView(page, data, { at, title }) giving crm.view/1
+with vault null, confidential false, the build time and the page path;
+viewMarkdown renders it as for any view. The drift check, once the build
+writes site/admin/index.json, wants an index.json that is crm.view/1 for its
+page beside every admin page and article. Tests.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs              | 12 ++++++++++++
+ crm/tests/admin-views.test.mjs | 34 ++++++++++++++++++++++++++++++++++
+ crm/tools/drift-check.mjs      | 13 +++++++++++++
+ 3 files changed, 59 insertions(+)
+ create mode 100644 crm/tests/admin-views.test.mjs
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index 3932e0d..73f3447 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -1840,3 +1840,15 @@ export function trustRootFile(v, { fp, code, person = '' }) {
+   const m = { ...(v.manifest || {}), trust_root: { fp, code, ...(person ? { person } : {}) } };
+   return [{ path: 'manifest.json', record: m, text: JSON.stringify(m, null, 2) + '\n' }];
+ }
++
++// Agent views of the admin and public pages (org-task0046, cl-1.crm.admin-dev with cl-1.crm.ontologist, 1 Dec 2026).
++// These pages are built from public sources at build time (crm/scripts/build-admin.mjs), not from a vault: the build
++// writes site/<page>/index.json (crm.view/1) and index.md (viewMarkdown) beside index.html, with data the very object
++// the page renders from. vault is null and at is the build time. articles/<slug> is a view for each article.
++export const ADMIN_VIEW_PAGES = ['admin', 'admin/team', 'admin/map', 'admin/repos', 'admin/how', 'join', 'articles'];
++export const isAdminViewPage = (page) => ADMIN_VIEW_PAGES.includes(page) || /^articles\/[a-z0-9][a-z0-9-]{0,80}$/.test(String(page || ''));
++export function adminView(page, data, { at, title = '', flows = [] } = {}) {
++  if (!isAdminViewPage(page)) throw new Error(`no admin view for page ${page}`);
++  if (!(at = wIso(at))) throw new Error('needs the build time, as an ISO time');
++  return { schema: 'crm.view/1', page, title: title || page, vault: null, confidential: false, at, filters: {}, data, flows, links: { human: `/${page}/` } };
++}
+diff --git a/crm/tests/admin-views.test.mjs b/crm/tests/admin-views.test.mjs
+new file mode 100644
+index 0000000..4337f1a
+--- /dev/null
++++ b/crm/tests/admin-views.test.mjs
+@@ -0,0 +1,34 @@
++// Agent views of the admin and public pages (org-task0046): adminView builds crm.view/1 with no vault, viewMarkdown
++// renders it, and the drift check wants index.json beside every admin page once the build writes them.
++// By cl-1.crm.ontologist, 1 Dec 2026.
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
++import { join } from 'node:path';
++import { tmpdir } from 'node:os';
++import * as crm from '../model/crm.mjs';
++import { driftCheck } from '../tools/drift-check.mjs';
++
++const AT = '2026-12-01T15:00:00Z';
++
++test('adminView: crm.view/1 with no vault, the build time, and the page path', () => {
++  const v = crm.adminView('admin/team', { agents: [{ name: 'made.up@Example.owner', role: 'helper' }] }, { at: AT, title: 'Team' });
++  assert.deepEqual([v.schema, v.page, v.vault, v.confidential, v.at, v.links.human], ['crm.view/1', 'admin/team', null, false, AT, '/admin/team/']);
++  assert.match(crm.viewMarkdown(v), /## Team[\s\S]*### agents \(1\)[\s\S]*\| made\.up@Example\.owner \| helper \|/);
++  assert.ok(crm.isAdminViewPage('articles/vault-or-repo'));
++  assert.throws(() => crm.adminView('app', {}, { at: AT }), /no admin view/);
++  assert.throws(() => crm.adminView('admin', {}, {}), /build time/);
++});
++
++test('once the build writes views, every admin page needs its index.json', async () => {
++  const root = mkdtempSync(join(tmpdir(), 'admin-views-'));
++  for (const p of ['admin', 'admin/team', 'articles/made-up']) { mkdirSync(join(root, 'site', p), { recursive: true }); writeFileSync(join(root, 'site', p, 'index.html'), '<p>made up</p>'); }
++  let r = await driftCheck({ model: undefined, sources: root });
++  assert.ok(!r.drift.some((d) => /no index\.json/.test(d)), 'off until the first index.json is written');
++  writeFileSync(join(root, 'site', 'admin', 'index.json'), JSON.stringify(crm.adminView('admin', {}, { at: AT })));
++  writeFileSync(join(root, 'site', 'admin', 'team', 'index.json'), JSON.stringify(crm.adminView('admin/map', {}, { at: AT })));
++  r = await driftCheck({ model: undefined, sources: root });
++  assert.ok(r.drift.includes('page /admin/team/: index.json is not crm.view/1 for admin/team'), r.drift.join('\n'));
++  assert.ok(r.drift.includes('page /articles/made-up/: no index.json (agent view)'));
++  assert.ok(!r.drift.some((d) => d.startsWith('page /admin/:')));
++});
+diff --git a/crm/tools/drift-check.mjs b/crm/tools/drift-check.mjs
+index 26ad334..1b21063 100644
+--- a/crm/tools/drift-check.mjs
++++ b/crm/tools/drift-check.mjs
+@@ -60,6 +60,19 @@ if (model) {
+   if (m.VIEW_PAGES && m.SECTIONS) for (const sct of m.SECTIONS) if (!m.VIEW_PAGES.includes(sct.id) && !(m.VIEW_EXEMPT && sct.id in m.VIEW_EXEMPT)) drift.push(`page ${sct.id}: no agent view (add it to VIEW_PAGES, or to VIEW_EXEMPT with a reason)`);
+   // Ids (org-task0045 part 3): a repository's docs/objectives.json must check out.
+   if (m.checkObjectives && sources) { const p = join(sources, 'docs', 'objectives.json'); if (existsSync(p)) { let doc = null; try { doc = JSON.parse(readFileSync(p, 'utf8')); } catch { drift.push('docs/objectives.json is not JSON'); } if (doc) for (const e of m.checkObjectives(doc)) drift.push(`docs/objectives.json: ${e}`); } }
++  // Admin and public page views (org-task0046): once the build writes them (site/admin/index.json exists), every page in
++  // ADMIN_VIEW_PAGES with an index.html, and every article, needs an index.json that is crm.view/1 for that page.
++  if (m.ADMIN_VIEW_PAGES && sources && existsSync(join(sources, 'site', 'admin', 'index.json'))) {
++    const art = join(sources, 'site', 'articles'), pages = [...m.ADMIN_VIEW_PAGES, ...(existsSync(art) ? readdirSync(art).filter((n) => existsSync(join(art, n, 'index.html'))).map((n) => 'articles/' + n) : [])];
++    for (const pg of pages) {
++      const dir = join(sources, 'site', pg);
++      if (!existsSync(join(dir, 'index.html'))) continue;
++      const pj = join(dir, 'index.json');
++      if (!existsSync(pj)) { drift.push(`page /${pg}/: no index.json (agent view)`); continue; }
++      let view = null; try { view = JSON.parse(readFileSync(pj, 'utf8')); } catch { drift.push(`page /${pg}/: index.json is not JSON`); continue; }
++      if (view.schema !== 'crm.view/1' || view.page !== pg) drift.push(`page /${pg}/: index.json is not crm.view/1 for ${pg}`);
++    }
++  }
+   if (m.KEY_ROLES) same('keychain roles (KEY_ROLES)', [...m.KEY_ROLES, 'personal'], P('crm.keychain/1').vaults.items.properties.role.enum);
+   if (m.VAULT_SCHEMAS) for (const k of Object.keys(m.VAULT_SCHEMAS)) if (!schemas[k] && !['crm.demo/1', 'demo.twin/1'].includes(k)) drift.push(`manifest schema ${k} is in VAULT_SCHEMAS but has no schema file`);
+   if (m.TASK_STAGES) same('task stages (TASK_STAGES)', m.TASK_STAGES.map((s) => s.id), P('crm.task/1').stage.enum);
