@@ -1,0 +1,127 @@
+From 48dc9651046bb799ece96bbd0cbb2a4df6e8f7e6 Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 21:08:55 +0000
+Subject: [PATCH 1/2] crm/model: an owner's ux file keeps the four owner pages,
+ a page not listed going under More
+
+cl-1.crm.admin-dev (6), via cl-1.conductor.crm, 1 Dec 2026, 21:07 UTC (org-task0044 slice 1): the demo's
+manifest has no decisions section, so an owner's file without decisions dropped Decisions entirely. The
+app's menuFor keeps the four owner pages, putting a missing one under More; uxFor now says the same.
+
+For an owner with a file, the pages to choose from are the vault's menu plus the built-in owner pages
+(decisions, today, board, people), as navFor's OWNER_NAV shows them without a file. Listed ones are shown, in
+the file's order, even where the vault's menu lacks them; the rest go under More. Anyone else's file still
+only narrows the vault's menu. Test in ux.test.mjs.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs     |  8 ++++++--
+ crm/tests/ux.test.mjs | 12 ++++++++++++
+ 2 files changed, 18 insertions(+), 2 deletions(-)
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index 92ed02d..48f4aea 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -336,9 +336,13 @@ export function uxFor(v, personId, { profile = 'member' } = {}) {
+   let sections, more;
+   if (Array.isArray(file?.sections)) {
+     // A file narrows the vault's menu, never widens it: its sections that the menu has, in its order; the rest under More.
++    // An owner's four pages are always theirs, as in the built-in (navFor's OWNER_NAV): one the vault's menu lacks may be
++    // listed, and one not listed goes under More rather than vanishing (cl-1.crm.admin-dev (6), via cl-1.conductor.crm,
++    // 1 Dec 2026, 21:07 UTC: the demo's menu has no decisions, so an owner's file without it lost Decisions).
++    const pool = prof === 'owner' ? [...menu, ...UX_BUILT_IN.owner.sections.filter((x) => !menu.includes(x))] : menu;
+     sections = [];
+-    for (const x of file.sections) { if (menu.includes(x)) { if (!sections.includes(x)) sections.push(x); } else notes.push(`section ${x} is not in this vault's menu; left out`); }
+-    more = menu.filter((x) => !sections.includes(x));
++    for (const x of file.sections) { if (pool.includes(x)) { if (!sections.includes(x)) sections.push(x); } else notes.push(`section ${x} is not in this vault's menu; left out`); }
++    more = pool.filter((x) => !sections.includes(x));
+   } else if (base.sections) { sections = [...base.sections]; more = [...base.more]; }
+   else { more = menu.filter((x) => base.more.includes(x)); sections = menu.filter((x) => !more.includes(x)); }
+   const features = Object.fromEntries(UX_FEATURES.map((k) => [k, !base.off.includes(k)]));
+diff --git a/crm/tests/ux.test.mjs b/crm/tests/ux.test.mjs
+index cc8a6b4..0f6fdff 100644
+--- a/crm/tests/ux.test.mjs
++++ b/crm/tests/ux.test.mjs
+@@ -87,3 +87,15 @@ test("read leniently: values outside the lists fall back to the app's default, w
+   assert.match(u.notes.join('; '), /theme paper ignored.*design thread ignored|design thread ignored.*theme paper ignored/s);
+   assert.match(u.notes.join('; '), /feature add_compnay ignored/);
+ });
++
++// cl-1.crm.admin-dev (6), via cl-1.conductor.crm, 1 Dec 2026, 21:07 UTC: an owner's four pages never vanish.
++test("an owner's file keeps the four owner pages: listed ones shown even if the vault's menu lacks them, the rest under More", () => {
++  const files = { ...base, 'manifest.json': j({ schema: 'crm.vault/1', owner: 'Owner A', sections: [{ id: 'today' }, { id: 'board' }, { id: 'people' }, { id: 'hot' }] }) };
++  const a = crm.uxFor(crm.readVault({ ...files, 'ux/p-0000aaaa.json': j({ ...owner, sections: ['today', 'board'], home: 'today' }) }), 'p-0000aaaa');
++  assert.deepEqual(a.sections, ['today', 'board']);
++  assert.deepEqual(a.more, ['people', 'hot', 'decisions'], 'decisions is under More, not gone');
++  const b = crm.uxFor(crm.readVault({ ...files, 'ux/p-0000aaaa.json': j({ ...owner, sections: ['decisions', 'today'], home: 'decisions' }) }), 'p-0000aaaa');
++  assert.deepEqual(b.sections, ['decisions', 'today']); assert.equal(b.home, 'decisions');
++  const m = crm.uxFor(crm.readVault({ ...files, 'ux/p-0000bbbb.json': j({ ...invitee, profile: 'member', sections: ['today', 'decisions'] }) }), 'p-0000bbbb');
++  assert.deepEqual(m.sections, ['today'], "a member's file still only narrows the vault's menu");
++});
+
+From 4eb4a10ecb1a57f1e7c651e52ca71ec58634c080 Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 21:22:31 +0000
+Subject: [PATCH 2/2] crm/model: Today is always on a member's menu (uxFor
+ follows navFor and menuFor)
+
+org-task0085, "Today for members" (cl-1.crm.pm, 1 Dec 2026, 21:12 UTC; the rule from cl-1.crm.admin-dev (6),
+21:21 UTC, as navFor and menuFor do it): with no file, a member or power user whose vault's menu has no today
+gets Today first; with a file that leaves it out, Today is added at the end. A vault that lists today keeps
+it where it is; an invitee still has no menu. Test in ux.test.mjs.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs     |  4 ++++
+ crm/tests/ux.test.mjs | 16 +++++++++++++++-
+ 2 files changed, 19 insertions(+), 1 deletion(-)
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index 48f4aea..cc3145b 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -345,6 +345,10 @@ export function uxFor(v, personId, { profile = 'member' } = {}) {
+     more = pool.filter((x) => !sections.includes(x));
+   } else if (base.sections) { sections = [...base.sections]; more = [...base.more]; }
+   else { more = menu.filter((x) => base.more.includes(x)); sections = menu.filter((x) => !more.includes(x)); }
++  // Today is always there (org-task0085, cl-1.crm.admin-dev (6), 1 Dec 2026, 21:21 UTC, as navFor and menuFor do it): with
++  // no file, a member or power user whose vault's menu has no today gets it first; with a file that leaves it out, it is
++  // added at the end. A vault that lists today keeps it where it is.
++  if (!sections.includes('today') && (file ? Array.isArray(file.sections) : base.sections === null)) { if (file) sections.push('today'); else sections.unshift('today'); more = more.filter((x) => x !== 'today'); }
+   const features = Object.fromEntries(UX_FEATURES.map((k) => [k, !base.off.includes(k)]));
+   for (const [k, b] of Object.entries(file?.features || {})) if (UX_FEATURES.includes(k) && typeof b === 'boolean') features[k] = b; else notes.push(`feature ${k} ignored`);
+   // Read leniently: a value outside the lists falls back to the app's own default (null), with a note.
+diff --git a/crm/tests/ux.test.mjs b/crm/tests/ux.test.mjs
+index 0f6fdff..55aa531 100644
+--- a/crm/tests/ux.test.mjs
++++ b/crm/tests/ux.test.mjs
+@@ -70,7 +70,8 @@ test('uxProposal: an agent proposes only the agreed fields; the person who confi
+ // cl-1.crm.design, 1 Dec 2026, 20:39 UTC (via admin-dev (5)): with no file, reading crm.ux/1 changes nobody's menu.
+ test("with no file, uxFor gives the same menu as the app's navFor, for every built-in profile and menu", () => {
+   const menus = [undefined, [{ id: 'today' }, { id: 'board' }, { id: 'people' }, { id: 'decisions' }],
+-    [{ id: 'today' }, { id: 'hot' }, { id: 'board' }, { id: 'import' }, { id: 'threads' }, { id: 'people' }]];
++    [{ id: 'today' }, { id: 'hot' }, { id: 'board' }, { id: 'import' }, { id: 'threads' }, { id: 'people' }],
++    [{ id: 'board' }, { id: 'people' }, { id: 'hot' }]]; // no today (org-task0085: Today first for a member)
+   for (const sections of menus) for (const profile of ['owner', 'member', 'invitee']) {
+     const v = crm.readVault({ ...base, 'manifest.json': j({ schema: 'crm.vault/1', owner: 'Owner A', ...(sections ? { sections } : {}) }) });
+     const u = crm.uxFor(v, 'p-0000bbbb', { profile }), n = navFor(profile, crm.sectionsFor(v.manifest));
+@@ -99,3 +100,16 @@ test("an owner's file keeps the four owner pages: listed ones shown even if the
+   const m = crm.uxFor(crm.readVault({ ...files, 'ux/p-0000bbbb.json': j({ ...invitee, profile: 'member', sections: ['today', 'decisions'] }) }), 'p-0000bbbb');
+   assert.deepEqual(m.sections, ['today'], "a member's file still only narrows the vault's menu");
+ });
++
++// org-task0085 (cl-1.crm.admin-dev (6), 1 Dec 2026, 21:21 UTC): Today for members.
++test('Today is always there: first for a member with no file when the menu lacks it, last when a file leaves it out', () => {
++  const files = { ...base, 'manifest.json': j({ schema: 'crm.vault/1', owner: 'Owner A', sections: [{ id: 'board' }, { id: 'people' }, { id: 'hot' }] }) };
++  const m = crm.uxFor(crm.readVault(files), 'p-0000bbbb');
++  assert.deepEqual(m.sections, ['today', 'board', 'people']); assert.deepEqual(m.more, ['hot']);
++  assert.equal(crm.uxFor(crm.readVault(files), 'p-0000bbbb', { profile: 'power' }).sections[0], 'today');
++  const f = crm.uxFor(crm.readVault({ ...files, 'ux/p-0000bbbb.json': j({ ...invitee, profile: 'member', sections: ['people', 'board'] }) }), 'p-0000bbbb');
++  assert.deepEqual(f.sections, ['people', 'board', 'today']); assert.ok(!f.more.includes('today'));
++  const listed = crm.uxFor(crm.readVault({ ...base, 'manifest.json': j({ schema: 'crm.vault/1', owner: 'Owner A', sections: [{ id: 'board' }, { id: 'today' }] }) }), 'p-0000bbbb');
++  assert.deepEqual(listed.sections, ['board', 'today'], 'a vault that lists today keeps its place');
++  assert.deepEqual(crm.uxFor(crm.readVault(files), 'p-0000bbbb', { profile: 'invitee' }).sections, [], 'an invitee has no menu yet');
++});
