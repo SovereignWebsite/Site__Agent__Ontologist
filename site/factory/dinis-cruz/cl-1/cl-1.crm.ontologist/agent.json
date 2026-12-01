@@ -28,7 +28,7 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T14:09Z",
+  "updated": "2026-12-01T14:11Z",
   "waiting_on": [
     {
       "what": "Two answers on the personal vault: one per person or more; recovery key alone or split",
@@ -81,7 +81,7 @@
       "id": "org-task0036",
       "what": "A personal vault per user (Dinis's note crm-ux-017)",
       "from": "cl-1.conductor.crm",
-      "state": "model by vault-app (d0a5d16, recovery 9466baf); patch F applied as f88f556; patch H (recovered_at) sent; Dinis's two answers pending",
+      "state": "model and schemas landed on Site__Tool__CRM (1d36a48), recovered_at included; Dinis's two answers pending",
       "files": [
         "ontology/2026-12-01-org-task0036-personal-vault.md",
         "ontology/patches/F-2026-12-01-personal-vault-schemas-on-d0a5d16.patch",
@@ -99,9 +99,9 @@
     },
     {
       "id": "schemas after the move",
-      "state": "patch G: schema $id and x-crm.model point at Site__Tool__CRM (on e6dbccf; all checks pass)",
+      "state": "patch series GI on Site__Tool__CRM 1d36a48: all 18 schema ids moved (G), and person.agent with warnings for cl-1.crm.pm (I); 79/79, no drift, check.sh passes",
       "files": [
-        "ontology/patches/G-2026-12-01-schema-ids-site-tool-crm-on-e6dbccf.patch"
+        "ontology/patches/GI-2026-12-01-schema-ids-and-person-agent-on-1d36a48.patch"
       ]
     },
     {
