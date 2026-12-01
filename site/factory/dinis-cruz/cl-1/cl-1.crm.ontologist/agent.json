@@ -28,7 +28,7 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T16:14Z",
+  "updated": "2026-12-01T16:20Z",
   "waiting_on": [
     {
       "what": "Landing AH and design's nine page records (AD-AE, AF, AG landed: 6b71566, d8a1150, 5258367, ae6738e; dev 3ed7ef3)",
@@ -97,7 +97,7 @@
     {
       "id": "org-task0030",
       "what": "Graph and schema of Dinis's design and bug notes",
-      "state": "graph joins on ids only, nothing derived: 22 issues, 138 edges (ledger 118f919, guide b4312e3)",
+      "state": "graph rebuilt with the 10 page records and link verbs both ways: 181 links, 4 records joined to notes; gaps sent to librarian and design",
       "files": [
         "ontology/notes-graph/"
       ]

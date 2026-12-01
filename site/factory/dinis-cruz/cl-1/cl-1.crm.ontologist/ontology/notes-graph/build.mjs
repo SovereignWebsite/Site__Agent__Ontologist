@@ -1,25 +1,45 @@
 #!/usr/bin/env node
 // The graph of Dinis's CRM design and bug notes (org-task0030, cl-1.crm.ontologist, 1 Dec 2026). Read only; no dependencies.
 //   node build.mjs --ledger <Site__Agent__Design site/designs/crm-tool/issues/issues.json>
-//                  [--guide <Site__Agent__Librarian .../cl-1.crm.librarian/guide.json>] [--out graph.json]
+//                  [--guide <Site__Agent__Librarian .../cl-1.crm.librarian/guide.json>]
+//                  [--pages <Site__Tool__CRM crm/admin/page-workflows/>] [--out graph.json]
 // Nodes: issue, page, principle, article, fix, agent, guidance. Edges:
 //   issue -on-> page, issue -shows-> principle, principle -written_up_in-> article, issue -fixed_by-> fix,
-//   issue -sent_to-> agent, guidance -indexes-> issue, guidance -states-> principle.
+//   issue -sent_to-> agent, guidance -indexes-> issue, guidance -states-> principle; from the page records (crm.page-workflow/1):
+//   page -follows-> principle, page -built_from-> component, page -kept_by-> agent. Each link type has a verb and an
+//   inverse (GRAPH_EDGES), in the same shape as the CRM model's EDGES, so the graph reads both ways from one stored side.
 // Joins use ids only: the ledger's id, pages, principle_id, article and fix paths; the guide's id, issues and principle_ids.
 // Where a field is still free text (a page list, a principle sentence, a fix described in words) the build derives an id
 // and says so in `derived`, so the fields to add are visible. Quotes are not copied: each issue node links to the ledger.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const ledger = JSON.parse(readFileSync(arg('--ledger'), 'utf8'));
 const guide = arg('--guide') ? JSON.parse(readFileSync(arg('--guide'), 'utf8')) : null;
+const pagesDir = arg('--pages');
+const pageRecords = pagesDir ? readdirSync(pagesDir).filter((n) => n.endsWith('.json')).sort().map((n) => JSON.parse(readFileSync(join(pagesDir, n), 'utf8'))) : [];
+// Each link type, with its verb both ways (as the CRM model's EDGES): rel is what is stored; inverse is read, never written.
+export const GRAPH_EDGES = {
+  on: { from: 'issue', to: 'page', verb: 'is about the page', inverse: 'has issue' },
+  shows: { from: 'issue', to: 'principle', verb: 'shows', inverse: 'is shown by' },
+  written_up_in: { from: 'principle', to: 'article', verb: 'is written up in', inverse: 'writes up' },
+  fixed_by: { from: 'issue', to: 'fix', verb: 'is fixed by', inverse: 'fixes' },
+  sent_to: { from: 'issue', to: 'agent', verb: 'was sent to', inverse: 'was given' },
+  indexes: { from: 'guidance', to: 'issue', verb: 'indexes', inverse: 'is indexed by' },
+  states: { from: 'guidance', to: 'principle', verb: 'states', inverse: 'is stated by' },
+  follows: { from: 'page', to: 'principle', verb: 'follows', inverse: 'is followed by' },
+  built_from: { from: 'page', to: 'component', verb: 'is built from', inverse: 'builds' },
+  kept_by: { from: 'page', to: 'agent', verb: 'is kept by', inverse: 'keeps' },
+};
 const LEDGER_URL = 'https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json';
 const DESIGN_SITE = 'https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site';
 
 export const slug = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[^\x00-\x7f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 const nodes = new Map(), edges = [], derived = [];
 const node = (id, type, label, extra = {}) => { if (!nodes.has(id)) nodes.set(id, { id, type, label, ...extra }); return id; };
-const edge = (from, rel, to) => { if (!edges.some((e) => e.from === from && e.rel === rel && e.to === to)) edges.push({ from, rel, to }); };
+const edge = (from, rel, to) => {
+  if (!GRAPH_EDGES[rel]) throw new Error(`no link type ${rel} in GRAPH_EDGES`); if (!edges.some((e) => e.from === from && e.rel === rel && e.to === to)) edges.push({ from, rel, to }); };
 
 // A page is a site path. "home, You, vault app" and "whole site" are names, not paths: split and kept as names, flagged.
 const pagesOf = (i) => {
@@ -59,6 +79,17 @@ for (const i of ledger.issues || []) {
   for (const a of [].concat(i.sent_to || [])) edge(id, 'sent_to', node(`agent:${a}`, 'agent', a));
 }
 
+// The page records (crm.page-workflow/1, in the site repository): a page is its route, joined to the ledger's page paths.
+// An app route (#/today) is the site path /app/#/today, as the ledger writes it; a site route (/admin/) is itself.
+const ROUTE = (r) => String(r || '').replace(/^#\//, '/app/#/');
+for (const pw of pageRecords) {
+  const id = node(`page:${ROUTE(pw.route)}`, 'page', pw.name || pw.page);
+  Object.assign(nodes.get(id), { record: pw.page, question: pw.question, ux_level: pw.ux_level ?? null, href: `https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/admin/page-workflows/${pw.page}.json` });
+  for (const pr of pw.principles || []) edge(id, 'follows', node(`principle:${pr}`, 'principle', pr));
+  for (const c of pw.components || []) edge(id, 'built_from', node(`component:${c}`, 'component', c));
+  if (pw.owner) edge(id, 'kept_by', node(`agent:${String(pw.owner).split('@')[0]}`, 'agent', String(pw.owner).split('@')[0]));
+}
+
 // The librarian's guide: each entry indexes the issues it names. Today the crm-ux id is inside `source` text; a list
 // field (`issues`) and a principle id (`principle_id`) are asked for, so the join stops parsing text.
 const entries = guide ? (guide.themes || []).flatMap((t) => t.entries || []) : [];
@@ -76,7 +107,8 @@ for (const g of entries) {
 const graph = {
   schema: 'design.graph/1',
   about: 'The graph of Dinis Cruz\'s notes on the CRM, built from cl-1.crm.design\'s ledger and cl-1.crm.librarian\'s guide by cl-1.crm.ontologist. Derived: rebuild, never edit.',
-  sources: { ledger: LEDGER_URL, guide: guide ? 'https://github.com/SovereignWebsite/Site__Agent__Librarian/blob/dev/site/factory/dinis-cruz/cl-1/cl-1.crm.librarian/guide.json' : null },
+  link_types: GRAPH_EDGES,
+  sources: { pages: pagesDir ? 'https://github.com/SovereignWebsite/Site__Tool__CRM/tree/dev/crm/admin/page-workflows' : null, ledger: LEDGER_URL, guide: guide ? 'https://github.com/SovereignWebsite/Site__Agent__Librarian/blob/dev/site/factory/dinis-cruz/cl-1/cl-1.crm.librarian/guide.json' : null },
   counts: Object.fromEntries([...nodes.values()].reduce((m, n) => m.set(n.type, (m.get(n.type) || 0) + 1), new Map())),
   nodes: [...nodes.values()].sort((a, b) => a.id.localeCompare(b.id)),
   edges: edges.sort((a, b) => (a.from + a.rel + a.to).localeCompare(b.from + b.rel + b.to)),

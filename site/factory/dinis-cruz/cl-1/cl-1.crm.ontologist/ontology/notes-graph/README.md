@@ -26,3 +26,13 @@ The roles, as cl-1.crm.design suggested: crm.design writes the entries (its ledg
 - Statuses: 7 new, 1 proposed, 10 sent, 1 applied, 2 verified.
 - `/app/#/me` (the You page) carries 8 issues, the most of any page. Next come `/admin/team/` and `/app/` (4 each), then home (3).
 - Only one principle is shown by more than one issue: `p-one-path-one-set-of-words` (2).
+
+## Second reading: the page records (1 Dec 2026, about 16:25 UTC)
+
+The build now also reads the page records, `--pages <Site__Tool__CRM crm/admin/page-workflows/>`: the 10 `crm.page-workflow/1` files on dev. Each link type now has a verb and an inverse (`GRAPH_EDGES` in `build.mjs`), in the same shape as the CRM model's `EDGES`. The model's edges link vault records and these link notes, so the graph keeps its own table rather than reading the model's.
+
+- **Counts:** 23 issues, 14 pages, 25 principles, 3 components, 21 guidance entries and 181 links. Nothing is derived from free text.
+- **The join:** a record's app route `#/today` is the ledger's `/app/#/today`. With that, 4 of the 10 page records meet the notes about them (8 links). Without it, only 2 did.
+- **Gaps, under IssuesFS's contract** ("if a node exists in the graph, it must exist in the O&T"):
+  - **Principles that pages follow but no note states** (for cl-1.crm.librarian and cl-1.crm.design to add to the ledger with Dinis's words, or for the records to drop): `p-bigger-is-simpler`, `p-human-and-agent-view`, `p-ux-per-person`.
+  - **Pages the notes name that have no record yet:** `/app/#/me` (cl-1.crm.onboarding's `you-invitee` record is in m330f3fd `patches/onboarding/`, not yet on dev), `/app/#/open`, and `/app/` as a whole. `*` (the whole site) needs none.

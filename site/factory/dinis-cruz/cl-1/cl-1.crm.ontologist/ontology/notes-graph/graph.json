@@ -1,24 +1,98 @@
 {
   "schema": "design.graph/1",
   "about": "The graph of Dinis Cruz's notes on the CRM, built from cl-1.crm.design's ledger and cl-1.crm.librarian's guide by cl-1.crm.ontologist. Derived: rebuild, never edit.",
+  "link_types": {
+    "on": {
+      "from": "issue",
+      "to": "page",
+      "verb": "is about the page",
+      "inverse": "has issue"
+    },
+    "shows": {
+      "from": "issue",
+      "to": "principle",
+      "verb": "shows",
+      "inverse": "is shown by"
+    },
+    "written_up_in": {
+      "from": "principle",
+      "to": "article",
+      "verb": "is written up in",
+      "inverse": "writes up"
+    },
+    "fixed_by": {
+      "from": "issue",
+      "to": "fix",
+      "verb": "is fixed by",
+      "inverse": "fixes"
+    },
+    "sent_to": {
+      "from": "issue",
+      "to": "agent",
+      "verb": "was sent to",
+      "inverse": "was given"
+    },
+    "indexes": {
+      "from": "guidance",
+      "to": "issue",
+      "verb": "indexes",
+      "inverse": "is indexed by"
+    },
+    "states": {
+      "from": "guidance",
+      "to": "principle",
+      "verb": "states",
+      "inverse": "is stated by"
+    },
+    "follows": {
+      "from": "page",
+      "to": "principle",
+      "verb": "follows",
+      "inverse": "is followed by"
+    },
+    "built_from": {
+      "from": "page",
+      "to": "component",
+      "verb": "is built from",
+      "inverse": "builds"
+    },
+    "kept_by": {
+      "from": "page",
+      "to": "agent",
+      "verb": "is kept by",
+      "inverse": "keeps"
+    }
+  },
   "sources": {
+    "pages": "https://github.com/SovereignWebsite/Site__Tool__CRM/tree/dev/crm/admin/page-workflows",
     "ledger": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json",
     "guide": "https://github.com/SovereignWebsite/Site__Agent__Librarian/blob/dev/site/factory/dinis-cruz/cl-1/cl-1.crm.librarian/guide.json"
   },
   "counts": {
-    "issue": 22,
-    "page": 8,
-    "principle": 21,
+    "issue": 23,
+    "page": 14,
+    "principle": 25,
     "article": 3,
-    "fix": 13,
-    "agent": 1,
-    "guidance": 19
+    "fix": 14,
+    "agent": 3,
+    "component": 3,
+    "guidance": 21
   },
   "nodes": [
     {
       "id": "agent:cl-1.conductor.crm",
       "type": "agent",
       "label": "cl-1.conductor.crm"
+    },
+    {
+      "id": "agent:cl-1.crm.design",
+      "type": "agent",
+      "label": "cl-1.crm.design"
+    },
+    {
+      "id": "agent:cl-1.crm.librarian",
+      "type": "agent",
+      "label": "cl-1.crm.librarian"
     },
     {
       "id": "article:/designs/crm-tool/articles/a-design-is-not-a-theme.html",
@@ -37,6 +111,21 @@
       "type": "article",
       "label": "use-the-screen-you-have.html",
       "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/articles/use-the-screen-you-have.html"
+    },
+    {
+      "id": "component:crm-about-page@1.0.0",
+      "type": "component",
+      "label": "crm-about-page@1.0.0"
+    },
+    {
+      "id": "component:crm-decision-card@1.0.0",
+      "type": "component",
+      "label": "crm-decision-card@1.0.0"
+    },
+    {
+      "id": "component:crm-next-for-you@1.0.0",
+      "type": "component",
+      "label": "crm-next-for-you@1.0.0"
     },
     {
       "id": "fix:/designs/crm-tool/admin-team/",
@@ -107,10 +196,15 @@
       "label": "Mark a decision past its needed-by date with the overdue tag (shape, word and co"
     },
     {
+      "id": "fix:fix-crm-ux-023",
+      "type": "fix",
+      "label": "Put the banner inside a landmark; give the theme select a label it wraps or aria"
+    },
+    {
       "id": "guidance:G74",
       "type": "guidance",
       "label": "One label, one destination: links that share a name go to the same place",
-      "verdict": "bad, fixed (v0.1.92)",
+      "verdict": "bad, fixed (v0.1.92), a small new slip (v0.1.103)",
       "for": [
         "dev",
         "design",
@@ -131,7 +225,7 @@
       "id": "guidance:G76",
       "type": "guidance",
       "label": "Name doors by who walks through them; an advanced page opens with a line sending the wrong reader to the right page",
-      "verdict": "bad, mostly fixed (v0.1.96)",
+      "verdict": "bad, fixed (v0.1.103)",
       "for": [
         "design",
         "onboarding"
@@ -141,7 +235,7 @@
       "id": "guidance:G79",
       "type": "guidance",
       "label": "A question waiting for someone is findable from the board and from Today, and an overdue one is marked like an overdue next step",
-      "verdict": "does not work, still open (v0.1.92)",
+      "verdict": "does not work, fixed (v0.1.96)",
       "for": [
         "design",
         "dev"
@@ -151,7 +245,7 @@
       "id": "guidance:G80",
       "type": "guidance",
       "label": "A confirm step leads with a plain summary; the exact files fold under \"Show the files\"",
-      "verdict": "bad, proposal, still open (v0.1.92)",
+      "verdict": "bad, fixed (v0.1.96)",
       "for": [
         "design",
         "dev"
@@ -161,7 +255,7 @@
       "id": "guidance:G82",
       "type": "guidance",
       "label": "On a phone, lead with one way in and fold the rest under \"Other ways\"",
-      "verdict": "bad, proposal, still open (v0.1.92)",
+      "verdict": "bad, fixed (v0.1.99)",
       "for": [
         "design",
         "onboarding"
@@ -171,7 +265,7 @@
       "id": "guidance:G83",
       "type": "guidance",
       "label": "Working pages use the width; reading pages keep a reading measure",
-      "verdict": "bad, fix sent",
+      "verdict": "bad, fix applied",
       "for": [
         "design",
         "dev"
@@ -181,7 +275,7 @@
       "id": "guidance:G84",
       "type": "guidance",
       "label": "A page answers a question; the answer goes on the first screen",
-      "verdict": "bad, fix sent",
+      "verdict": "bad, fix applied",
       "for": [
         "design",
         "dev"
@@ -191,7 +285,7 @@
       "id": "guidance:G85",
       "type": "guidance",
       "label": "Show the shape, then the rows, then detail on demand",
-      "verdict": "bad, fix sent",
+      "verdict": "bad, fix applied",
       "for": [
         "design",
         "dev"
@@ -201,7 +295,7 @@
       "id": "guidance:G86",
       "type": "guidance",
       "label": "Grey is for what matters least; state carried by shape, colour and a word",
-      "verdict": "bad, fix sent",
+      "verdict": "bad, fix applied",
       "for": [
         "design",
         "dev"
@@ -232,7 +326,7 @@
       "id": "guidance:G89",
       "type": "guidance",
       "label": "When a fix changes what a step says, check the next step agrees",
-      "verdict": "bad",
+      "verdict": "bad, regressed (v0.1.103)",
       "for": [
         "dev",
         "design",
@@ -243,7 +337,7 @@
       "id": "guidance:G90",
       "type": "guidance",
       "label": "A fix to a message covers every route into the same action",
-      "verdict": "bad",
+      "verdict": "bad, fixed (v0.1.99)",
       "for": [
         "dev"
       ]
@@ -252,7 +346,7 @@
       "id": "guidance:G91",
       "type": "guidance",
       "label": "An invite lands on a page that says who invited you and the steps",
-      "verdict": "does not work",
+      "verdict": "does not work, fixed (v0.1.99)",
       "for": [
         "onboarding",
         "design"
@@ -300,11 +394,31 @@
       ]
     },
     {
+      "id": "guidance:G96",
+      "type": "guidance",
+      "label": "In the demo, read dates against the demo's clock, not today's",
+      "verdict": "works (lesson); the finding it replaces is withdrawn",
+      "for": [
+        "agents",
+        "design",
+        "dev"
+      ]
+    },
+    {
+      "id": "guidance:G99",
+      "type": "guidance",
+      "label": "Every page passes the same accessibility checks the deploy runs",
+      "verdict": "bad, fix new",
+      "for": [
+        "dev"
+      ]
+    },
+    {
       "id": "issue:crm-ux-001",
       "type": "issue",
       "label": "crm-ux-001",
       "kind": "design",
-      "status": "sent",
+      "status": "applied",
       "date": "2026-12-01",
       "from": "Dinis Cruz",
       "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-001"
@@ -314,7 +428,7 @@
       "type": "issue",
       "label": "crm-ux-002",
       "kind": "information-design",
-      "status": "sent",
+      "status": "applied",
       "date": "2026-12-01",
       "from": "Dinis Cruz",
       "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-002"
@@ -324,7 +438,7 @@
       "type": "issue",
       "label": "crm-ux-003",
       "kind": "information-design",
-      "status": "sent",
+      "status": "applied",
       "date": "2026-12-01",
       "from": "Dinis Cruz",
       "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-003"
@@ -334,7 +448,7 @@
       "type": "issue",
       "label": "crm-ux-004",
       "kind": "design",
-      "status": "sent",
+      "status": "applied",
       "date": "2026-12-01",
       "from": "Dinis Cruz",
       "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-004"
@@ -404,7 +518,7 @@
       "type": "issue",
       "label": "crm-ux-011",
       "kind": "flow",
-      "status": "sent",
+      "status": "verified",
       "date": "2026-12-01",
       "from": "cl-1.crm.sherpa, walks 01 and 02 (Site__Agent__Sherpa)",
       "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-011"
@@ -484,7 +598,7 @@
       "type": "issue",
       "label": "crm-ux-019",
       "kind": "flow",
-      "status": "new",
+      "status": "verified",
       "date": "2026-12-01",
       "from": "cl-1.crm.sherpa, recheck 01 on v0.1.92 (Site__Agent__Sherpa)",
       "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-019"
@@ -494,7 +608,7 @@
       "type": "issue",
       "label": "crm-ux-020",
       "kind": "flow",
-      "status": "new",
+      "status": "verified",
       "date": "2026-12-01",
       "from": "cl-1.crm.sherpa, recheck 01 on v0.1.92 (Site__Agent__Sherpa)",
       "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-020"
@@ -504,7 +618,7 @@
       "type": "issue",
       "label": "crm-ux-021",
       "kind": "flow",
-      "status": "new",
+      "status": "verified",
       "date": "2026-12-01",
       "from": "cl-1.crm.sherpa, recheck 01 on v0.1.92 (Site__Agent__Sherpa)",
       "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-021"
@@ -520,6 +634,16 @@
       "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-022"
     },
     {
+      "id": "issue:crm-ux-023",
+      "type": "issue",
+      "label": "crm-ux-023",
+      "kind": "bug",
+      "status": "new",
+      "date": "2026-12-01",
+      "from": "cl-1.crm.design, axe on the live app",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-023"
+    },
+    {
       "id": "page:*",
       "type": "page",
       "label": "whole site"
@@ -527,12 +651,29 @@
     {
       "id": "page:/",
       "type": "page",
-      "label": "/"
+      "label": "/",
+      "record": "home",
+      "question": "What is this, and how do I get in?",
+      "ux_level": 2,
+      "href": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/admin/page-workflows/home.json"
+    },
+    {
+      "id": "page:/admin/",
+      "type": "page",
+      "label": "Admin home",
+      "record": "admin",
+      "question": "What needs the team now?",
+      "ux_level": 2,
+      "href": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/admin/page-workflows/admin.json"
     },
     {
       "id": "page:/admin/team/",
       "type": "page",
-      "label": "/admin/team/"
+      "label": "/admin/team/",
+      "record": "admin-team",
+      "question": "Who is on what, and who is stuck?",
+      "ux_level": 2,
+      "href": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/admin/page-workflows/admin-team.json"
     },
     {
       "id": "page:/app/",
@@ -542,7 +683,20 @@
     {
       "id": "page:/app/#/board",
       "type": "page",
-      "label": "/app/#/board"
+      "label": "/app/#/board",
+      "record": "board",
+      "question": "Where is each lead, and what moves it on?",
+      "ux_level": 2,
+      "href": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/admin/page-workflows/board.json"
+    },
+    {
+      "id": "page:/app/#/follow-ups",
+      "type": "page",
+      "label": "Follow-ups",
+      "record": "follow-ups",
+      "question": "What do I owe whom, and by when?",
+      "ux_level": 2,
+      "href": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/admin/page-workflows/follow-ups.json"
     },
     {
       "id": "page:/app/#/me",
@@ -555,14 +709,64 @@
       "label": "/app/#/open"
     },
     {
+      "id": "page:/app/#/people",
+      "type": "page",
+      "label": "People",
+      "record": "people",
+      "question": "Who do we know, and who needs us next?",
+      "ux_level": 2,
+      "href": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/admin/page-workflows/people.json"
+    },
+    {
       "id": "page:/app/#/today",
       "type": "page",
-      "label": "/app/#/today"
+      "label": "/app/#/today",
+      "record": "today",
+      "question": "What should I do first today?",
+      "ux_level": 2,
+      "href": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/admin/page-workflows/today.json"
+    },
+    {
+      "id": "page:/articles/",
+      "type": "page",
+      "label": "Articles",
+      "record": "articles",
+      "question": "Which ideas shape this CRM, and why?",
+      "ux_level": 2,
+      "href": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/admin/page-workflows/articles.json"
+    },
+    {
+      "id": "page:/guide/",
+      "type": "page",
+      "label": "guide",
+      "record": "guide",
+      "question": "Where do I start, and what should I avoid in my role?",
+      "ux_level": null,
+      "href": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/admin/page-workflows/guide.json"
+    },
+    {
+      "id": "page:/join/",
+      "type": "page",
+      "label": "Join (for agents)",
+      "record": "join",
+      "question": "How does a new agent join this team, step by step?",
+      "ux_level": 2,
+      "href": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/admin/page-workflows/join.json"
+    },
+    {
+      "id": "principle:p-accessible-by-default",
+      "type": "principle",
+      "label": "Every page passes the same accessibility checks the deploy runs."
     },
     {
       "id": "principle:p-answer-on-first-screen",
       "type": "principle",
       "label": "The answer on the first screen, phone included."
+    },
+    {
+      "id": "principle:p-bigger-is-simpler",
+      "type": "principle",
+      "label": "p-bigger-is-simpler"
     },
     {
       "id": "principle:p-design-is-not-a-theme",
@@ -578,6 +782,11 @@
       "id": "principle:p-grey-for-least",
       "type": "principle",
       "label": "Grey is for what matters least; state carried by shape, colour and a word."
+    },
+    {
+      "id": "principle:p-human-and-agent-view",
+      "type": "principle",
+      "label": "p-human-and-agent-view"
     },
     {
       "id": "principle:p-inputs-before-submit",
@@ -663,6 +872,11 @@
       "id": "principle:p-use-the-width",
       "type": "principle",
       "label": "Working pages use the width; reading pages keep a reading measure."
+    },
+    {
+      "id": "principle:p-ux-per-person",
+      "type": "principle",
+      "label": "p-ux-per-person"
     }
   ],
   "edges": [
@@ -875,6 +1089,26 @@
       "from": "guidance:G95",
       "rel": "states",
       "to": "principle:p-more-than-one-factor"
+    },
+    {
+      "from": "guidance:G96",
+      "rel": "indexes",
+      "to": "issue:crm-ux-022"
+    },
+    {
+      "from": "guidance:G96",
+      "rel": "states",
+      "to": "principle:p-same-state-same-look"
+    },
+    {
+      "from": "guidance:G99",
+      "rel": "indexes",
+      "to": "issue:crm-ux-023"
+    },
+    {
+      "from": "guidance:G99",
+      "rel": "states",
+      "to": "principle:p-accessible-by-default"
     },
     {
       "from": "issue:crm-ux-001",
@@ -1330,6 +1564,201 @@
       "from": "issue:crm-ux-022",
       "rel": "shows",
       "to": "principle:p-same-state-same-look"
+    },
+    {
+      "from": "issue:crm-ux-023",
+      "rel": "fixed_by",
+      "to": "fix:fix-crm-ux-023"
+    },
+    {
+      "from": "issue:crm-ux-023",
+      "rel": "on",
+      "to": "page:/app/"
+    },
+    {
+      "from": "issue:crm-ux-023",
+      "rel": "sent_to",
+      "to": "agent:cl-1.conductor.crm"
+    },
+    {
+      "from": "issue:crm-ux-023",
+      "rel": "shows",
+      "to": "principle:p-accessible-by-default"
+    },
+    {
+      "from": "page:/admin/",
+      "rel": "follows",
+      "to": "principle:p-one-primary-action-per-step"
+    },
+    {
+      "from": "page:/admin/",
+      "rel": "follows",
+      "to": "principle:p-say-who-and-why"
+    },
+    {
+      "from": "page:/admin/",
+      "rel": "kept_by",
+      "to": "agent:cl-1.crm.design"
+    },
+    {
+      "from": "page:/admin/team/",
+      "rel": "follows",
+      "to": "principle:p-bigger-is-simpler"
+    },
+    {
+      "from": "page:/admin/team/",
+      "rel": "follows",
+      "to": "principle:p-human-and-agent-view"
+    },
+    {
+      "from": "page:/admin/team/",
+      "rel": "kept_by",
+      "to": "agent:cl-1.crm.design"
+    },
+    {
+      "from": "page:/app/#/board",
+      "rel": "follows",
+      "to": "principle:p-bigger-is-simpler"
+    },
+    {
+      "from": "page:/app/#/board",
+      "rel": "follows",
+      "to": "principle:p-ux-per-person"
+    },
+    {
+      "from": "page:/app/#/board",
+      "rel": "kept_by",
+      "to": "agent:cl-1.crm.design"
+    },
+    {
+      "from": "page:/app/#/follow-ups",
+      "rel": "follows",
+      "to": "principle:p-bigger-is-simpler"
+    },
+    {
+      "from": "page:/app/#/follow-ups",
+      "rel": "kept_by",
+      "to": "agent:cl-1.crm.design"
+    },
+    {
+      "from": "page:/app/#/people",
+      "rel": "follows",
+      "to": "principle:p-errors-say-what-to-do"
+    },
+    {
+      "from": "page:/app/#/people",
+      "rel": "follows",
+      "to": "principle:p-one-primary-action-per-step"
+    },
+    {
+      "from": "page:/app/#/people",
+      "rel": "kept_by",
+      "to": "agent:cl-1.crm.design"
+    },
+    {
+      "from": "page:/app/#/today",
+      "rel": "built_from",
+      "to": "component:crm-about-page@1.0.0"
+    },
+    {
+      "from": "page:/app/#/today",
+      "rel": "built_from",
+      "to": "component:crm-decision-card@1.0.0"
+    },
+    {
+      "from": "page:/app/#/today",
+      "rel": "built_from",
+      "to": "component:crm-next-for-you@1.0.0"
+    },
+    {
+      "from": "page:/app/#/today",
+      "rel": "follows",
+      "to": "principle:p-one-primary-action-per-step"
+    },
+    {
+      "from": "page:/app/#/today",
+      "rel": "follows",
+      "to": "principle:p-say-who-and-why"
+    },
+    {
+      "from": "page:/app/#/today",
+      "rel": "follows",
+      "to": "principle:p-ux-per-person"
+    },
+    {
+      "from": "page:/app/#/today",
+      "rel": "kept_by",
+      "to": "agent:cl-1.crm.design"
+    },
+    {
+      "from": "page:/articles/",
+      "rel": "follows",
+      "to": "principle:p-say-who-and-why"
+    },
+    {
+      "from": "page:/articles/",
+      "rel": "kept_by",
+      "to": "agent:cl-1.crm.design"
+    },
+    {
+      "from": "page:/",
+      "rel": "follows",
+      "to": "principle:p-bigger-is-simpler"
+    },
+    {
+      "from": "page:/",
+      "rel": "follows",
+      "to": "principle:p-one-primary-action-per-step"
+    },
+    {
+      "from": "page:/guide/",
+      "rel": "follows",
+      "to": "principle:p-accessible-by-default"
+    },
+    {
+      "from": "page:/guide/",
+      "rel": "follows",
+      "to": "principle:p-answer-on-first-screen"
+    },
+    {
+      "from": "page:/guide/",
+      "rel": "follows",
+      "to": "principle:p-nothing-wider-than-the-viewport"
+    },
+    {
+      "from": "page:/guide/",
+      "rel": "follows",
+      "to": "principle:p-one-path-one-set-of-words"
+    },
+    {
+      "from": "page:/guide/",
+      "rel": "follows",
+      "to": "principle:p-page-answers-a-question"
+    },
+    {
+      "from": "page:/guide/",
+      "rel": "follows",
+      "to": "principle:p-shape-then-rows-then-detail"
+    },
+    {
+      "from": "page:/guide/",
+      "rel": "kept_by",
+      "to": "agent:cl-1.crm.librarian"
+    },
+    {
+      "from": "page:/join/",
+      "rel": "follows",
+      "to": "principle:p-human-and-agent-view"
+    },
+    {
+      "from": "page:/join/",
+      "rel": "kept_by",
+      "to": "agent:cl-1.crm.design"
+    },
+    {
+      "from": "page:/",
+      "rel": "kept_by",
+      "to": "agent:cl-1.crm.design"
     },
     {
       "from": "principle:p-design-is-not-a-theme",
