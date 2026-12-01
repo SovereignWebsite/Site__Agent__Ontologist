@@ -27,12 +27,12 @@
     "project": "AgentiCCells/AgentiCCells__Cell__Email (work/crm.dev.a, crm/model/crm.mjs); read only from a public clone, not attached"
   },
   "state": "working",
-  "updated": "2026-12-01T13:55Z",
+  "updated": "2026-12-01T13:56Z",
   "waiting_on": [
     {
-      "what": "org-task0036's four open questions (two are Dinis's: the recovery key, and one vault per person)",
-      "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T13:55Z"
+      "what": "Two answers on the personal vault: one per person or more; recovery key alone or split",
+      "who": "Dinis, via cl-1.conductor.crm",
+      "since": "2026-12-01T13:56Z"
     },
     {
       "what": "Stored-data renames (paused to parked, waits values, moving org-task items)",
@@ -80,9 +80,18 @@
       "id": "org-task0036",
       "what": "A personal vault per user (Dinis's note crm-ux-017)",
       "from": "cl-1.conductor.crm",
-      "state": "spec and proposed schemas sent; cl-1.crm.vault-app builds",
+      "state": "spec sent; token and role rename decided by conductor; build waits on Dinis (one vault or more; recovery key alone or split)",
       "files": [
         "ontology/2026-12-01-org-task0036-personal-vault.md"
+      ]
+    },
+    {
+      "id": "org-task0035",
+      "what": "Passkey once per browser session, not every load (crm-ux-016)",
+      "from": "cl-1.conductor.crm",
+      "state": "spec sent to cl-1.crm.vault-app",
+      "files": [
+        "ontology/2026-12-01-org-task0035-passkey-once-per-session.md"
       ]
     }
   ]

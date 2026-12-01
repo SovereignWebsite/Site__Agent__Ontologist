@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 13:55Z UTC.
+Updated 2026-12-01 13:56Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -19,5 +19,6 @@ Updated 2026-12-01 13:55Z UTC.
 - **org-task0030**: the graph joins on ids only, now that crm.design (c5b958f) and the librarian (b4312e3) added them: 21 issues, 20 principles, 133 edges. [First reading](ontology/notes-graph/README.md).
 
 ## Open
-- Conductor and Dinis: org-task0036's open questions. cl-1.crm.vault-app builds it.
+- **org-task0035**: [passkey once per browser session](ontology/2026-12-01-org-task0035-passkey-once-per-session.md), sent to cl-1.crm.vault-app. Today it asks on every load because the unlocked flag lives in the page module.
+- The personal vault build waits on Dinis's two answers (via conductor).
 - Stored-data renames are with Dinis, via conductor.

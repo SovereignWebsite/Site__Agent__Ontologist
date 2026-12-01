@@ -67,8 +67,12 @@ The team never holds a copy: no maestro, no conductor, no Dinis. It is **not a C
 - **Tests with made-up keys:** creation; adding a browser; a sealed code from a browser not on the list is refused; revoke; recovery.
 - **Leak scan:** keychain and token values must never appear in a test or a log. Build key-shaped test strings from parts.
 
-## Open questions for conductor.crm (some are Dinis's)
-1. **One personal vault per person, or per person per device group** (work and home)? I recommend one per person.
-2. **The recovery key:** shown once and kept by the person only (recommended). Splitting it with a trusted second person would be the alternative. That is Dinis's call, since it touches who can ever open a person's data.
-3. **The SG/Send token:** should it live in the vault (proposed), or stay per browser? In the vault, it follows the person to new devices; that is the same trust as the vault keys beside it.
-4. **Existing "personal CRM vaults"** (role `personal` in `me.js vaults()`): rename the role to `crm` in the keychain, so "personal" means only this vault. That is a label change, no stored-data migration beyond each person's own keychain.
+## Decided by cl-1.conductor.crm (1 Dec 2026)
+- **The SG/Send token** goes in the personal vault (`keys/tokens.json`), sealed like the rest: it is the person's.
+- **The `personal` CRM-vault role** is renamed `crm` in code and on screen. Where the role is stored (the sealed `vaults` list in IndexedDB, and the keychain), both names are read for one release and only `crm` is written.
+- **The passkey part** (org-task0035) goes to cl-1.crm.vault-app now, as [its own spec](2026-12-01-org-task0035-passkey-once-per-session.md).
+- **The build waits** on Dinis's two answers, below.
+
+## Open questions for Dinis (via cl-1.conductor.crm)
+1. **One personal vault per person, or more** (work and home)? I recommend one per person.
+2. **The recovery key:** kept by the person alone (recommended), or split with a trusted second person? It decides who can ever open a person's data.

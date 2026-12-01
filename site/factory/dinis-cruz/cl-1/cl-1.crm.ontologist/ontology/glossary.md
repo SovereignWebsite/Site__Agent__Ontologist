@@ -51,6 +51,8 @@ The words users see, what each means, and where it lives in the model. Kept by c
 | **Recovery key** | The personal vault's key, shown once at creation for the person to keep; nobody else holds it | (not stored) |
 | **Your browsers** | The browsers that hold a person's personal vault, each by its key's fingerprint; one can be removed | `crm.browsers/1` |
 | **Personal CRM vault** | A CRM a person keeps for their own contacts (a `crm.vault/1`); in the keychain its role is `crm`, so "personal" means only the personal vault | `crm.vault/1` |
+| **Unlock** | Prove you are here with the device's passkey: once per browser session (up to 8 hours), across tabs | `sessionStorage` `crm.unlocked` (a time, no secret) |
+| **Confirm it's you** | The passkey asked again at a sensitive step: signing, approving a send, answering a decision | |
 | **Today** | What to do now, and the CRM's numbers | derived (`theDay`, `dashboard`) |
 | **Unlinked threads** | Mail threads not yet tied to a company | derived |
 | **Type of company** | Prospect, customer, investor, partner, event, community, other | `org.kind` |
