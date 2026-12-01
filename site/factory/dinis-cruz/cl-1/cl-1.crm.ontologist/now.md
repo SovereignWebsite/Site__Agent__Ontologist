@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 17:24Z UTC.
+Updated 2026-12-01 17:26Z UTC.
 
 ## Done
+
+- **AI landed** on Site__Tool__CRM dev (742cfc5 and 9bc2677 among its commits; dev 0c8e4a4). The You page's record is now page id `me` (574f0e1). The notes graph is rebuilt on dev 0c8e4a4: 206 links; `me` at UX level 0, people at 3 (org-task0030).
 
 - **Patch AJ sent** (17:24 UTC, early because it unblocks onboarding, vault-app and admin-dev (3)), on top of AI: [AJ](ontology/patches/AJ-2026-12-01-handover-name-after-AI.mbox), an optional `name` on a `crm.for-you/1` hand-over (a generic team label, display only; the file is public). Verified on dev plus AI: 200 of 200, no drift, check 0.
 
