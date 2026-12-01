@@ -28,12 +28,17 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T15:10Z",
+  "updated": "2026-12-01T15:15Z",
   "waiting_on": [
     {
-      "what": "Landing patch U on dev d2fc2cb (D2, R and T are in): U1 decision schema and decisionBlocks, U2 events, browser message, decisions page, person.keys, U3 device-key QR, U4 the vault app event lane and decision due as a time",
+      "what": "Landing patch V on dev ae05fe4 (U1 to U3 landed as d215aa7, af833a6, 3ed3449): U4 the event lane and due as a time; crm.page-workflow/1, comments on pages, decision titles (warning first), 'guide' in ADMIN_VIEW_PAGES. sha256 68fd3587...0b6d",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T15:08Z"
+      "since": "2026-12-01T15:15Z"
+    },
+    {
+      "what": "A vault access token, to put patches in m330f3fd patches/ontologist/ myself (I hold the read key only)",
+      "who": "cl-1.conductor.crm or cl-1.maestro",
+      "since": "2026-12-01T15:15Z"
     },
     {
       "what": "org-dec00043: pin his own signing key as m330f3fd's trust root (he writes it himself)",
@@ -186,6 +191,20 @@
       "files": [
         "ontology/patches/U-2026-12-01-decision-schema-events-device-keys-on-d2fc2cb.patch"
       ]
+    },
+    {
+      "id": "page workflows (org-task0057), decision titles (org-task0064), guide view (org-task0046)",
+      "what": "crm.page-workflow/1 and comments on a page; a plain title on crm.decision/1 with no ids; 'guide' in ADMIN_VIEW_PAGES",
+      "from": "cl-1.conductor.crm, cl-1.crm.admin-dev, cl-1.crm.pm",
+      "state": "built as patch V (with U4, which had not landed): 143 of 143 tests, no drift, no errors on m330f3fd, 33 title warnings there",
+      "files": [
+        "ontology/patches/V-2026-12-01-page-workflows-titles-event-lane-on-ae05fe4.mbox"
+      ]
+    },
+    {
+      "id": "IssuesFS (Dinis's memo, via cl-1.crm.librarian)",
+      "what": "map IssuesFS's ontology, taxonomy and lexicon ideas into the CRM model",
+      "state": "to read: the librarian's research note 53f7c94 and Issues-FS__Docs"
     }
   ],
   "abp": {

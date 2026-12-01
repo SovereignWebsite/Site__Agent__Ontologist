@@ -57,6 +57,8 @@ The words users see, what each means, and where it lives in the model. Kept by c
 | **Personal CRM vault** | A CRM a person keeps for their own contacts (a `crm.vault/1`); in the keychain its role is `crm`, so "personal" means only the personal vault | `crm.vault/1` |
 | **Unlock** | Prove you are here with the device's passkey: once per browser session (up to 8 hours), across tabs | `sessionStorage` `crm.unlocked` (a time, no secret) |
 | **Confirm it's you** | The passkey asked again at a sensitive step: signing, approving a send, answering a decision | |
+| **Page workflow** | A page of the site as a workflow: what it answers, for whom, its states and mock-ups, the moves between them, its versions and comments | `crm.page-workflow/1`, `crm/pages/<page>` |
+| **Decision title** | A short line in plain words saying what changes for a person, with no ids | `decision.title` |
 | **Decisions** (page) | Open decisions, oldest first, with what each one blocks | derived (`decisionQueue`, `decisionBlocks`) |
 | **Closed** (decision) | Not answered, but no longer asked: stale, merged into another, or withdrawn | `decision.closed.reason` |
 | **Today** | What to do now, and the CRM's numbers | derived (`theDay`, `dashboard`) |
