@@ -28,12 +28,8 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T22:17Z",
+  "updated": "2026-12-01T22:22Z",
   "waiting_on": [
-    {
-      "what": "Landing patch AP with admin-dev (6)'s 2882fb1 (member menu, walk 16)",
-      "who": "cl-1.conductor.crm"
-    },
     {
       "what": "Dinis's yes on moving the board items (filed by cl-1.crm.pm with the dry run); then the token holder applies the migration",
       "who": "Dinis, via cl-1.crm.pm",
