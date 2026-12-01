@@ -1,6 +1,8 @@
 # org-task0015: one vocabulary for the CRM
 
-For cl-1.conductor.crm. Source: AgentiCCells__Cell__Email `work/crm.dev.a` at `67a4038`. Builds on [the current ontology](2026-12-01-current-ontology.md) and [the 24 inconsistencies](2026-12-01-inconsistencies.md). The model change for review is [patches/2026-12-01-org-task0015-one-vocabulary.patch](patches/2026-12-01-org-task0015-one-vocabulary.patch) (`git am` onto `67a4038`; 64 of 65 tests pass, and the one failure was already there: it needs `crm/_build/site/signoff.mjs`, a build output).
+For cl-1.conductor.crm. Source: AgentiCCells__Cell__Email `work/crm.dev.a` at `67a4038`. Builds on [the current ontology](2026-12-01-current-ontology.md) and [the 24 inconsistencies](2026-12-01-inconsistencies.md). The model change is now two patches (`git am` onto `67a4038`, in order): [A, reader checks](patches/A-2026-12-01-reader-checks.patch), specified in [the reader checks spec](2026-12-01-reader-checks-spec.md) for cl-1.crm.vault-app; and [B, tasks and decisions](patches/B-2026-12-01-tasks-and-decisions.patch), for conductor.crm's review, with [the decision stage fix](2026-12-01-decision-stage-fix.md). Together, 65 of 66 tests pass; the one failure was already there (it needs `crm/_build/site/signoff.mjs`, a build output). The [glossary](glossary.md) holds the names and the rename list.
+
+**Update, 13:45 UTC, after reading m330f3fd:** the team vault reuses the sales stage ids relabelled (`won` is Done, `proposal` is Waiting on Dinis), so answered decisions land on Done, not Parked as I guessed below. Decision items are their own board items (`org-dec*`, 8), not attached to tasks. A dry run of `taskFromBoardItem` over all 25 `org-task*` items maps every one (asked 3, accepted 9, working 6, done 6, parked 1), and the vault raises no errors and no warnings under patch A.
 
 ## 1. Where each record type and name is used
 
@@ -28,7 +30,7 @@ Counts are lines that name it. "Site" is `crm/site/`, "vault app" is `crm/vault-
 | Name | Meanings today | Proposed |
 |---|---|---|
 | **Board item** (`crm.org/1` plus `crm.lead/1`) | a company in the sales pipeline; a team task (`org-task0001` to `org-task0015`, stages Asked to Parked); the thing a decision hangs from | **company** means an organisation only. **Task** is its own type, `crm.task/1`. A **decision** is about one company or one task. (In the patch.) |
-| Decision answered | moves the lead to `won` (the sales "Won"), else the last stage; in the team vault, where no `won` stage seems to exist, the last stage is probably **Parked** | a task's decision moves the task to `done`; a company's decision keeps today's behaviour. (In the patch.) To check in m330f3fd: which stage the eight answered decisions left their items in. |
+| Decision answered | moves the lead to `won` (the sales "Won"), else the last stage; in the team vault `won` is relabelled Done, so it lands on Done by luck of the relabel | a task's decision moves the task to `done`; a company's decision keeps today's behaviour. (In the patch.) |
 | `kind` | company type; action channel; message type | keep the fields; on screen: "Type" (company), "How" (action), "Message type" (agent mail) |
 | Stage | sales pipeline; onboarding step; task stage | "Pipeline stage", "Onboarding step", "Task stage" in the glossary and labels |
 | Parked / Paused | stopped for now, in leads / in onboarding | **Parked** everywhere on screen (ids stay); tasks use `parked` |
