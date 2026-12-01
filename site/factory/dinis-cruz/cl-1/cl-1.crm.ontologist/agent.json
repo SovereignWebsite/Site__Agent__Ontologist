@@ -28,7 +28,7 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T14:08Z",
+  "updated": "2026-12-01T14:09Z",
   "waiting_on": [
     {
       "what": "Two answers on the personal vault: one per person or more; recovery key alone or split",
@@ -81,10 +81,11 @@
       "id": "org-task0036",
       "what": "A personal vault per user (Dinis's note crm-ux-017)",
       "from": "cl-1.conductor.crm",
-      "state": "model by vault-app (d0a5d16); patch F (schemas) sent; recovery gap raised; Dinis's two answers pending",
+      "state": "model by vault-app (d0a5d16, recovery 9466baf); patch F applied as f88f556; patch H (recovered_at) sent; Dinis's two answers pending",
       "files": [
         "ontology/2026-12-01-org-task0036-personal-vault.md",
-        "ontology/patches/F-2026-12-01-personal-vault-schemas-on-d0a5d16.patch"
+        "ontology/patches/F-2026-12-01-personal-vault-schemas-on-d0a5d16.patch",
+        "ontology/patches/H-2026-12-01-browsers-recovered-at-on-9466baf.patch"
       ]
     },
     {
@@ -111,5 +112,12 @@
         "ontology/2026-12-01-fractal-crms-and-agents-as-records.md"
       ]
     }
-  ]
+  ],
+  "abp": {
+    "read": "site/policy/abp.json version 1",
+    "on": "2026-12-01T14:09Z",
+    "role": "keeper: site/**, docs/**, README.md on dev; site/policy/**, .github/** and CLAUDE.md need Dinis's yes in this session first",
+    "checked": "all 20 commits to that point: only site/**, all signed, Agent and Claude-Session trailers, dev only",
+    "elsewhere": "Site__Tool__CRM and AgentiCCells__Cell__Email: patches only, through their keepers; nothing pushed there"
+  }
 }

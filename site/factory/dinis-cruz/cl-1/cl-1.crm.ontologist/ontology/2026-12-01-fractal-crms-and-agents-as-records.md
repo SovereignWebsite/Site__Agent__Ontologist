@@ -37,10 +37,11 @@ So "which agents exist" has three answers that drift apart.
   ```json
   "agent": { "name": "cl-1.crm.ontologist@SovereignWebsite.dinis", "role": "crm.ontologist", "account": "cl-1",
              "home": "SovereignWebsite/Site__Agent__Ontologist", "area": "site/factory/dinis-cruz/cl-1/cl-1.crm.ontologist/",
-             "key_fp": "sha256:60eb762dde1987d5", "status": "active", "reports_to": "<person id>" }
+             "key_fp": "sha256:60eb762dde1987d5", "status": "active", "reports_to": "<person id>",
+             "session": "https://claude.ai/code/session_..." }
   ```
 - `alias` (already added for EmailFS) is the agent's mailbox, and `owner_id` on tasks (already added) answers "who is working on what". The PM's view is `taskBoard` grouped by `owner_id`, joined to these person records.
-- **Sessions are not identity.** An agent role outlives its sessions (cells are ephemeral; a new session of me takes over through `restart.md`). The current session URL lives in the agent's own `agent.json`, not in the CRM record. A record does not change every time a session does.
+- **Sessions are not identity, but the current one is useful.** An agent role outlives its sessions (cells are ephemeral; a new session of me takes over through `restart.md`). So the record's key is the agent's name, never a session. `agent.session` holds only the *current* session link, so Dinis can click through from "who works on what", and it is replaced at a hand-over. The history of sessions stays in the agent's own `agent.json` (cl-1.crm.pm asked for the link, 1 Dec 2026).
 - **One writer.** The PM or the historian copies `agent.json` (from each home's `site/factory/index.json`) into the person records at each wake. Nobody types an agent's fields twice. The copy names its source commit.
 - **`crm.agent/1`** (`crm/team/*/agent.json` in the tool's repository) then becomes the git-side copy for the admin pages. It keeps its name, with a schema added beside the model and its fields aligned with `person.agent` above. The drift check then compares the two field lists.
 - **Humans the same way.** Dinis is a person with `type: team`. People and agents differ only by `type` and the `agent` field. Tasks, comments, tags and decisions treat both alike, as the follow-up workflow already does.
