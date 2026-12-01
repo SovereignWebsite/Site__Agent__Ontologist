@@ -5,7 +5,7 @@
 // Nodes: issue, page, principle, article, fix, agent, guidance. Edges:
 //   issue -on-> page, issue -shows-> principle, principle -written_up_in-> article, issue -fixed_by-> fix,
 //   issue -sent_to-> agent, guidance -indexes-> issue, guidance -states-> principle.
-// Joins use ids only: the ledger's id, page path, principle_id, article and fix paths; the guide's id and its issues list.
+// Joins use ids only: the ledger's id, pages, principle_id, article and fix paths; the guide's id, issues and principle_ids.
 // Where a field is still free text (a page list, a principle sentence, a fix described in words) the build derives an id
 // and says so in `derived`, so the fields to add are visible. Quotes are not copied: each issue node links to the ledger.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -40,12 +40,13 @@ const fixOf = (i) => {
   const f = String(i.fix || '').trim();
   if (!f) return null;
   if (f.startsWith('/')) return f;
-  derived.push(`${i.id}: fix is words, not a path; derived fix-${i.id}`);
+  if (i.fix_kind === 'words' || i.fix_kind === 'spec') return null;
+  derived.push(i.fix_kind === 'page' ? `${i.id}: fix_kind is page but fix is not a path; give the page's path, or fix_kind words` : `${i.id}: fix is words, not a path; derived fix-${i.id}`);
   return null;
 };
 
 for (const i of ledger.issues || []) {
-  const id = node(`issue:${i.id}`, 'issue', i.id, { kind: i.kind, status: i.status, date: i.date, href: `${LEDGER_URL}#${i.id}` });
+  const id = node(`issue:${i.id}`, 'issue', i.id, { kind: i.kind, status: i.status, date: i.date, from: i.source || 'Dinis Cruz', href: `${LEDGER_URL}#${i.id}` });
   for (const p of pagesOf(i)) edge(id, 'on', node(`page:${p}`, 'page', p === '*' ? 'whole site' : p));
   const pr = principleOf(i);
   if (pr) {
@@ -68,7 +69,7 @@ for (const g of entries) {
   const gid = node(`guidance:${g.id}`, 'guidance', g.guidance, { verdict: g.verdict, for: g.for });
   for (const x of ids) if (nodes.has(`issue:${x}`)) edge(gid, 'indexes', `issue:${x}`);
   // An entry may name several issues: it states each principle they show (or its own principle_id, once given).
-  const prs = g.principle_id ? [g.principle_id] : edges.filter((e) => e.rel === 'shows' && ids.includes(e.from.slice(6))).map((e) => e.to.slice(10));
+  const prs = Array.isArray(g.principle_ids) ? g.principle_ids : g.principle_id ? [g.principle_id] : edges.filter((e) => e.rel === 'shows' && ids.includes(e.from.slice(6))).map((e) => e.to.slice(10));
   for (const pr of new Set(prs)) edge(gid, 'states', `principle:${pr}`);
 }
 

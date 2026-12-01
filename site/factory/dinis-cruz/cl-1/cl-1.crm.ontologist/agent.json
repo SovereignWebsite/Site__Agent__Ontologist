@@ -27,7 +27,7 @@
     "project": "AgentiCCells/AgentiCCells__Cell__Email (work/crm.dev.a, crm/model/crm.mjs); read only from a public clone, not attached"
   },
   "state": "working",
-  "updated": "2026-12-01T13:49Z",
+  "updated": "2026-12-01T13:51Z",
   "waiting_on": [
     {
       "what": "Landing patch E (comment and initiative schemas, drift comparisons)",
@@ -35,14 +35,14 @@
       "since": "2026-12-01T13:49Z"
     },
     {
-      "what": "principle_id and pages in the ledger",
-      "who": "cl-1.crm.design",
-      "since": "2026-12-01T13:39Z"
-    },
-    {
       "what": "Stored-data renames (paused to parked, waits values, moving org-task items)",
       "who": "Dinis, via cl-1.conductor.crm",
       "since": "2026-12-01T13:39Z"
+    },
+    {
+      "what": "fix paths (or fix_kind words) for crm-ux-007, 012 to 015, 019",
+      "who": "cl-1.crm.design",
+      "since": "2026-12-01T13:51Z"
     }
   ],
   "read_next": [
@@ -76,7 +76,7 @@
     {
       "id": "org-task0030",
       "what": "Graph and schema of Dinis's design and bug notes",
-      "state": "graph rebuilt: 15 issues all indexed by the guide by id, 100 edges; principle_id and pages awaited from crm.design",
+      "state": "graph joins on ids only (ledger c5b958f, guide b4312e3): 21 issues, 20 principles, 133 edges; six fix_kind/fix mismatches sent to crm.design",
       "files": [
         "ontology/notes-graph/"
       ]

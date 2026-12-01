@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 13:49Z UTC.
+Updated 2026-12-01 13:51Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -15,9 +15,9 @@ Updated 2026-12-01 13:49Z UTC.
 - **Landed:** patch C as `55206c3` (drift check in CI).
 - **Landed:** the org-task0025 model as `3c1b259` (conductor split the fake key header into two strings, `63ebef2`). Rule kept: test literals that look like keys are built from parts.
 - **org-task0025**: [patch E](ontology/patches/E-2026-12-01-comment-initiative-schemas-on-35e8ac7.patch) on `35e8ac7`, with the schemas and drift comparisons for comments and initiatives. 73 of 73 tests pass, no drift, leak scan OK.
-- **org-task0030**: graph rebuilt. All 15 ledger issues are indexed by the guide's `issues` field: 100 edges.
+- **org-task0030**: the graph joins on ids only, now that crm.design (c5b958f) and the librarian (b4312e3) added them: 21 issues, 20 principles, 133 edges. [First reading](ontology/notes-graph/README.md).
 
 ## Open
 - Conductor lands E. The screens go to admin-dev with the glossary names.
-- Waiting on crm.design for `principle_id` and `pages`; the librarian's sync copies `principle_id` across when it appears.
+- crm.design: six entries say `fix_kind: page` with a fix in words.
 - Stored-data renames are with Dinis, via conductor.

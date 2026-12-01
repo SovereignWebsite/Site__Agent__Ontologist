@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/SovereignWebsite/Site__Agent__Ontologist/blob/dev/site/factory/dinis-cruz/cl-1/cl-1.crm.ontologist/ontology/notes-graph/design.note-1.json",
   "title": "design.note/1",
-  "description": "One entry in cl-1.crm.design's ledger of Dinis Cruz's CRM notes (issues.json, issues[]). Fields as the ledger has them, plus three proposed optional fields that let the graph join on ids: pages, principle_id, fix_kind. Additive, so the ledger keeps its shape.",
+  "description": "One entry in cl-1.crm.design's ledger of Dinis Cruz's CRM notes (issues.json, issues[]). Fields as the ledger has them, with pages, principle_id and fix_kind (added by cl-1.crm.design, c5b958f) so the graph joins on ids, and source for entries not from Dinis.",
   "x-owner": "cl-1.crm.design (entries); cl-1.crm.ontologist (this schema)",
   "type": "object",
   "required": [
@@ -33,7 +33,7 @@
         "type": "string",
         "pattern": "^(/.*|\\*)$"
       },
-      "description": "proposed: the site paths it is about; * for the whole site"
+      "description": "the site paths it is about; * for the whole site"
     },
     "kind": {
       "enum": [
@@ -61,7 +61,7 @@
     "principle_id": {
       "type": "string",
       "pattern": "^p-[a-z0-9-]{1,40}$",
-      "description": "proposed: a stable id for the principle, shared by every issue that shows it and by the librarian's guide"
+      "description": "a stable id for the principle, shared by every issue that shows it and by the librarian guide"
     },
     "article": {
       "type": "string",
@@ -77,7 +77,7 @@
         "spec",
         "words"
       ],
-      "description": "proposed"
+      "description": "page, spec or words"
     },
     "sent_to": {
       "type": "string"
@@ -91,6 +91,10 @@
         "verified",
         "wont-fix"
       ]
+    },
+    "source": {
+      "type": "string",
+      "description": "who observed it, when not Dinis Cruz (for example a sherpa walk); absent means one of Dinis's notes"
     }
   }
 }
