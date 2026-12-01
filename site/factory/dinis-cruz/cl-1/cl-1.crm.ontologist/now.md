@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 20:23Z UTC.
+Updated 2026-12-01 20:47Z UTC.
 
 ## Done
+
+- **Patch AN sent** (20:47 UTC, on dev ee4b9f4): [AN](ontology/patches/AN-2026-12-01-ux-built-ins-follow-the-app-on-ee4b9f4.mbox), `crm.ux/1`'s built-ins and names follow the app (design, 20:39, via admin-dev (5)), so reading it with no file changes nobody's menu; a test holds `uxFor` and `navFor` together. 235 of 235, no drift.
 
 - **Notes graph** rebuilt on dev 4c2f899 (org-task0030): welcome now at U2 and guide at U3, both with their names; 206 links. m330f3fd: no drift (58 decisions, 1 task).
 
