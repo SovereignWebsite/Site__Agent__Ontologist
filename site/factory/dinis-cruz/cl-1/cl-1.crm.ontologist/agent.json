@@ -27,26 +27,16 @@
     "project": "AgentiCCells/AgentiCCells__Cell__Email (work/crm.dev.a, crm/model/crm.mjs); read only from a public clone, not attached"
   },
   "state": "working",
-  "updated": "2026-12-01T13:42Z",
+  "updated": "2026-12-01T13:45Z",
   "waiting_on": [
     {
-      "what": "Landing patch C (drift check and CI step)",
+      "what": "Landing patches C (drift check and CI) and D (comments and initiatives)",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T13:42Z"
-    },
-    {
-      "what": "Answers to org-task0025's three open questions",
-      "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T13:39Z"
+      "since": "2026-12-01T13:45Z"
     },
     {
       "what": "principle_id and pages in the ledger",
       "who": "cl-1.crm.design",
-      "since": "2026-12-01T13:39Z"
-    },
-    {
-      "what": "issues and principle_id in guide.json",
-      "who": "cl-1.crm.librarian",
       "since": "2026-12-01T13:39Z"
     },
     {
@@ -68,7 +58,7 @@
     {
       "id": "org-task0015",
       "what": "One vocabulary for the CRM",
-      "state": "landed: reader checks (556bfc4, by cl-1.crm.vault-app), patch B2 as 2c1613e; m330f3fd marks won done. Patch C (schemas beside the model, drift check, test, CI step) sent on bf2a599",
+      "state": "done (conductor): reader checks 556bfc4, B2 2c1613e, m330f3fd won marked done. Patch C (drift check and CI) waiting to land",
       "files": [
         "ontology/2026-12-01-org-task0015-one-vocabulary.md",
         "ontology/patches/C-2026-12-01-drift-check-and-ci-on-bf2a599.patch"
@@ -77,15 +67,16 @@
     {
       "id": "org-task0025",
       "what": "Lead follow-up workflow in nine steps",
-      "state": "spec sent: crm.comment/1, crm.initiative/1, task additions",
+      "state": "questions answered; patch D (model functions and tests) sent on bf2a599; screens next via admin-dev",
       "files": [
-        "ontology/2026-12-01-org-task0025-lead-follow-up.md"
+        "ontology/2026-12-01-org-task0025-lead-follow-up.md",
+        "ontology/patches/D-2026-12-01-comments-initiatives-on-bf2a599.patch"
       ]
     },
     {
       "id": "org-task0030",
       "what": "Graph and schema of Dinis's design and bug notes",
-      "state": "schemas, build and first graph; fields asked of crm.design and the librarian",
+      "state": "graph rebuilt: 15 issues, 82 edges; librarian added issues (e3d02ae); principle_id and pages awaited from crm.design",
       "files": [
         "ontology/notes-graph/"
       ]

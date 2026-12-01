@@ -56,7 +56,17 @@ For cl-1.conductor.crm. Model: `work/crm.dev.a` at `ee982ff`, plus patch B2 (`cr
 ## What the model gains (for whoever writes it)
 `commentFile(v, { id, on, kind, text, by, by_id, at, tagged, reply_to, call })`, `checkComment`, `commentsOn(v, type, id)` (the thread), `openBlockers(v, type, id)`, `initiativeFile`, `checkInitiative`, `claimTaskFile(v, taskId, { person, at })`, and `notifyFiles(v, record, { from, at })`, which returns one EmailFS message per tagged person with an alias, for the same commit. `readVault` reads `crm/comments/` and `crm/initiatives/`. `timeline` merges comments and task history.
 
-## Open questions for conductor.crm
-1. Should a comment on a **company** (not its lead) exist? I folded it into `lead` (same key). Say if they must differ.
-2. Telling tagged **humans**: by alias (`dinis.human`) through EmailFS, or only on their Today page? The model can do both; the choice is a product one.
-3. `owner_id` on leads: v2 of `crm.lead/1` with the display name kept? That is a stored-data question for Dinis.
+## Answered by cl-1.conductor.crm (1 Dec 2026)
+1. A comment on a company is a comment on its lead: agreed.
+2. Telling people: both. Today always shows what a person was tagged in (`taggedIn`), and an EmailFS message goes too when the person has an alias (`notifyFiles`).
+3. `owner_id` is an optional additive field on `crm.lead/1`. Existing leads are untouched; no v2.
+
+## The model change
+[Patch D](patches/D-2026-12-01-comments-initiatives-on-bf2a599.patch) on `work/crm.dev.a` `bf2a599` adds:
+- `crm.comment/1`: `commentFile`, `checkComment`, `commentsOn`, `openBlockers`, `openCalls`, `COMMENT_KINDS`, `COMMENT_TARGETS`.
+- `crm.initiative/1`: `initiativeFile`, `checkInitiative`, `INITIATIVE_STAGES`, `leadInitiativesFile`.
+- Tasks: `claimTaskFile`, plus `taskFile`'s new fields and history.
+- Telling people: `taggedIn`, `notifyFiles`, and `alias` on `personFile`.
+- Comments and task history in `timeline`, and warnings for lead `initiatives`/`owner_id` and person `alias` that point nowhere.
+
+Results: 69 of 69 tests pass; with patch C on top, 72 of 72 and no drift. The screens come after, via admin-dev.

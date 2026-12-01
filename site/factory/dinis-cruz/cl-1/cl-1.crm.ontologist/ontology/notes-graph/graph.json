@@ -6,11 +6,11 @@
     "guide": "https://github.com/SovereignWebsite/Site__Agent__Librarian/blob/dev/site/factory/dinis-cruz/cl-1/cl-1.crm.librarian/guide.json"
   },
   "counts": {
-    "issue": 6,
-    "page": 5,
-    "principle": 6,
+    "issue": 15,
+    "page": 15,
+    "principle": 15,
     "article": 3,
-    "fix": 3,
+    "fix": 8,
     "agent": 1,
     "guidance": 6
   },
@@ -54,6 +54,31 @@
       "id": "fix:fix-crm-ux-005",
       "type": "fix",
       "label": "spec of five designs and five themes, with a switcher (next)"
+    },
+    {
+      "id": "fix:fix-crm-ux-007",
+      "type": "fix",
+      "label": "see the sherpa's walk; design-side review by cl-1.crm.design"
+    },
+    {
+      "id": "fix:fix-crm-ux-012",
+      "type": "fix",
+      "label": "see the sherpa's walk; design-side review by cl-1.crm.design"
+    },
+    {
+      "id": "fix:fix-crm-ux-013",
+      "type": "fix",
+      "label": "see the sherpa's walk; design-side review by cl-1.crm.design"
+    },
+    {
+      "id": "fix:fix-crm-ux-014",
+      "type": "fix",
+      "label": "see the sherpa's walk; design-side review by cl-1.crm.design"
+    },
+    {
+      "id": "fix:fix-crm-ux-015",
+      "type": "fix",
+      "label": "see the sherpa's walk; design-side review by cl-1.crm.design"
     },
     {
       "id": "guidance:G83",
@@ -171,6 +196,87 @@
       "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-006"
     },
     {
+      "id": "issue:crm-ux-007",
+      "type": "issue",
+      "label": "crm-ux-007",
+      "kind": "bug",
+      "status": "new",
+      "date": "2026-12-01",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-007"
+    },
+    {
+      "id": "issue:crm-ux-008",
+      "type": "issue",
+      "label": "crm-ux-008",
+      "kind": "flow",
+      "status": "sent",
+      "date": "2026-12-01",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-008"
+    },
+    {
+      "id": "issue:crm-ux-009",
+      "type": "issue",
+      "label": "crm-ux-009",
+      "kind": "flow",
+      "status": "sent",
+      "date": "2026-12-01",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-009"
+    },
+    {
+      "id": "issue:crm-ux-010",
+      "type": "issue",
+      "label": "crm-ux-010",
+      "kind": "design",
+      "status": "sent",
+      "date": "2026-12-01",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-010"
+    },
+    {
+      "id": "issue:crm-ux-011",
+      "type": "issue",
+      "label": "crm-ux-011",
+      "kind": "flow",
+      "status": "sent",
+      "date": "2026-12-01",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-011"
+    },
+    {
+      "id": "issue:crm-ux-012",
+      "type": "issue",
+      "label": "crm-ux-012",
+      "kind": "information-design",
+      "status": "new",
+      "date": "2026-12-01",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-012"
+    },
+    {
+      "id": "issue:crm-ux-013",
+      "type": "issue",
+      "label": "crm-ux-013",
+      "kind": "flow",
+      "status": "new",
+      "date": "2026-12-01",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-013"
+    },
+    {
+      "id": "issue:crm-ux-014",
+      "type": "issue",
+      "label": "crm-ux-014",
+      "kind": "information-design",
+      "status": "new",
+      "date": "2026-12-01",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-014"
+    },
+    {
+      "id": "issue:crm-ux-015",
+      "type": "issue",
+      "label": "crm-ux-015",
+      "kind": "design",
+      "status": "new",
+      "date": "2026-12-01",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-015"
+    },
+    {
       "id": "page:*",
       "type": "page",
       "label": "whole site"
@@ -181,9 +287,59 @@
       "label": "/admin/team/"
     },
     {
+      "id": "page:#/open",
+      "type": "page",
+      "label": "#/open"
+    },
+    {
+      "id": "page:app menu",
+      "type": "page",
+      "label": "app menu"
+    },
+    {
+      "id": "page:app top bar (phone)",
+      "type": "page",
+      "label": "app top bar (phone)"
+    },
+    {
+      "id": "page:decision confirm",
+      "type": "page",
+      "label": "decision confirm"
+    },
+    {
+      "id": "page:decision page",
+      "type": "page",
+      "label": "decision page"
+    },
+    {
       "id": "page:home",
       "type": "page",
       "label": "home"
+    },
+    {
+      "id": "page:home (phone)",
+      "type": "page",
+      "label": "home (phone)"
+    },
+    {
+      "id": "page:Lead board",
+      "type": "page",
+      "label": "Lead board"
+    },
+    {
+      "id": "page:step 2",
+      "type": "page",
+      "label": "step 2"
+    },
+    {
+      "id": "page:Today",
+      "type": "page",
+      "label": "Today"
+    },
+    {
+      "id": "page:Today (phone)",
+      "type": "page",
+      "label": "Today (phone)"
     },
     {
       "id": "page:vault app",
@@ -211,14 +367,59 @@
       "label": "Grey is for what matters least; state carried by shape, colour and a word."
     },
     {
+      "id": "principle:p-inputs-before-the-button-that-submits-th",
+      "type": "principle",
+      "label": "Inputs before the button that submits them."
+    },
+    {
+      "id": "principle:p-let-buttons-wrap-nothing-wider-than-the-",
+      "type": "principle",
+      "label": "Let buttons wrap; nothing wider than the viewport."
+    },
+    {
+      "id": "principle:p-one-label-one-target",
+      "type": "principle",
+      "label": "One label, one target."
+    },
+    {
+      "id": "principle:p-one-path-for-a-newcomer-expert-routes-fo",
+      "type": "principle",
+      "label": "One path for a newcomer; expert routes folded away."
+    },
+    {
       "id": "principle:p-one-path-one-set-of-words-the-same-steps",
       "type": "principle",
       "label": "One path, one set of words, the same steps everywhere."
     },
     {
+      "id": "principle:p-one-primary-action-per-step-the-rest-fol",
+      "type": "principle",
+      "label": "One primary action per step; the rest folded."
+    },
+    {
+      "id": "principle:p-show-people-sentences-not-data-structure",
+      "type": "principle",
+      "label": "Show people sentences, not data structures."
+    },
+    {
       "id": "principle:p-show-the-shape-then-the-rows-then-detail",
       "type": "principle",
       "label": "Show the shape, then the rows, then detail on demand."
+    },
+    {
+      "id": "principle:p-the-answer-on-the-first-screen-phone-inc",
+      "type": "principle",
+      "label": "The answer on the first screen, phone included."
+    },
+    {
+      "id": "principle:p-the-task-before-the-chrome-on-a-phone",
+      "type": "principle",
+      "label": "The task before the chrome on a phone."
+    },
+    {
+      "id": "principle:p-what-waits-on-you-shows-where-you-alread",
+      "type": "principle",
+      "label": "What waits on you shows where you already look."
     },
     {
       "id": "principle:p-working-pages-use-the-width-reading-page",
@@ -418,6 +619,201 @@
       "to": "principle:p-one-path-one-set-of-words-the-same-steps"
     },
     {
+      "from": "issue:crm-ux-007",
+      "rel": "fixed_by",
+      "to": "fix:fix-crm-ux-007"
+    },
+    {
+      "from": "issue:crm-ux-007",
+      "rel": "on",
+      "to": "page:Today (phone)"
+    },
+    {
+      "from": "issue:crm-ux-007",
+      "rel": "sent_to",
+      "to": "agent:cl-1.conductor.crm"
+    },
+    {
+      "from": "issue:crm-ux-007",
+      "rel": "shows",
+      "to": "principle:p-let-buttons-wrap-nothing-wider-than-the-"
+    },
+    {
+      "from": "issue:crm-ux-008",
+      "rel": "fixed_by",
+      "to": "fix:/designs/crm-tool/reviews/2026-12-01-cold-walk.html"
+    },
+    {
+      "from": "issue:crm-ux-008",
+      "rel": "on",
+      "to": "page:home"
+    },
+    {
+      "from": "issue:crm-ux-008",
+      "rel": "sent_to",
+      "to": "agent:cl-1.conductor.crm"
+    },
+    {
+      "from": "issue:crm-ux-008",
+      "rel": "shows",
+      "to": "principle:p-one-label-one-target"
+    },
+    {
+      "from": "issue:crm-ux-009",
+      "rel": "fixed_by",
+      "to": "fix:/designs/crm-tool/reviews/2026-12-01-cold-walk.html"
+    },
+    {
+      "from": "issue:crm-ux-009",
+      "rel": "on",
+      "to": "page:#/open"
+    },
+    {
+      "from": "issue:crm-ux-009",
+      "rel": "on",
+      "to": "page:app menu"
+    },
+    {
+      "from": "issue:crm-ux-009",
+      "rel": "sent_to",
+      "to": "agent:cl-1.conductor.crm"
+    },
+    {
+      "from": "issue:crm-ux-009",
+      "rel": "shows",
+      "to": "principle:p-one-path-for-a-newcomer-expert-routes-fo"
+    },
+    {
+      "from": "issue:crm-ux-010",
+      "rel": "fixed_by",
+      "to": "fix:/designs/crm-tool/reviews/2026-12-01-cold-walk.html"
+    },
+    {
+      "from": "issue:crm-ux-010",
+      "rel": "on",
+      "to": "page:app top bar (phone)"
+    },
+    {
+      "from": "issue:crm-ux-010",
+      "rel": "sent_to",
+      "to": "agent:cl-1.conductor.crm"
+    },
+    {
+      "from": "issue:crm-ux-010",
+      "rel": "shows",
+      "to": "principle:p-the-task-before-the-chrome-on-a-phone"
+    },
+    {
+      "from": "issue:crm-ux-011",
+      "rel": "fixed_by",
+      "to": "fix:/designs/crm-tool/reviews/2026-12-01-cold-walk.html"
+    },
+    {
+      "from": "issue:crm-ux-011",
+      "rel": "on",
+      "to": "page:step 2"
+    },
+    {
+      "from": "issue:crm-ux-011",
+      "rel": "on",
+      "to": "page:You"
+    },
+    {
+      "from": "issue:crm-ux-011",
+      "rel": "sent_to",
+      "to": "agent:cl-1.conductor.crm"
+    },
+    {
+      "from": "issue:crm-ux-011",
+      "rel": "shows",
+      "to": "principle:p-one-primary-action-per-step-the-rest-fol"
+    },
+    {
+      "from": "issue:crm-ux-012",
+      "rel": "fixed_by",
+      "to": "fix:fix-crm-ux-012"
+    },
+    {
+      "from": "issue:crm-ux-012",
+      "rel": "on",
+      "to": "page:decision confirm"
+    },
+    {
+      "from": "issue:crm-ux-012",
+      "rel": "sent_to",
+      "to": "agent:cl-1.conductor.crm"
+    },
+    {
+      "from": "issue:crm-ux-012",
+      "rel": "shows",
+      "to": "principle:p-show-people-sentences-not-data-structure"
+    },
+    {
+      "from": "issue:crm-ux-013",
+      "rel": "fixed_by",
+      "to": "fix:fix-crm-ux-013"
+    },
+    {
+      "from": "issue:crm-ux-013",
+      "rel": "on",
+      "to": "page:decision page"
+    },
+    {
+      "from": "issue:crm-ux-013",
+      "rel": "sent_to",
+      "to": "agent:cl-1.conductor.crm"
+    },
+    {
+      "from": "issue:crm-ux-013",
+      "rel": "shows",
+      "to": "principle:p-inputs-before-the-button-that-submits-th"
+    },
+    {
+      "from": "issue:crm-ux-014",
+      "rel": "fixed_by",
+      "to": "fix:fix-crm-ux-014"
+    },
+    {
+      "from": "issue:crm-ux-014",
+      "rel": "on",
+      "to": "page:Lead board"
+    },
+    {
+      "from": "issue:crm-ux-014",
+      "rel": "on",
+      "to": "page:Today"
+    },
+    {
+      "from": "issue:crm-ux-014",
+      "rel": "sent_to",
+      "to": "agent:cl-1.conductor.crm"
+    },
+    {
+      "from": "issue:crm-ux-014",
+      "rel": "shows",
+      "to": "principle:p-what-waits-on-you-shows-where-you-alread"
+    },
+    {
+      "from": "issue:crm-ux-015",
+      "rel": "fixed_by",
+      "to": "fix:fix-crm-ux-015"
+    },
+    {
+      "from": "issue:crm-ux-015",
+      "rel": "on",
+      "to": "page:home (phone)"
+    },
+    {
+      "from": "issue:crm-ux-015",
+      "rel": "sent_to",
+      "to": "agent:cl-1.conductor.crm"
+    },
+    {
+      "from": "issue:crm-ux-015",
+      "rel": "shows",
+      "to": "principle:p-the-answer-on-the-first-screen-phone-inc"
+    },
+    {
       "from": "principle:p-a-design-is-a-point-of-view-a-theme-is-c",
       "rel": "written_up_in",
       "to": "article:/designs/crm-tool/articles/a-design-is-not-a-theme.html"
@@ -453,11 +849,28 @@
     "crm-ux-005: fix is words, not a path; derived fix-crm-ux-005",
     "crm-ux-006: page \"home, You, vault app\" is not a path; add pages: [paths]",
     "crm-ux-006: principle has no principle_id; derived p-one-path-one-set-of-words-the-same-steps",
-    "G83: issues read from source text; add issues: [crm-ux-001]",
-    "G84: issues read from source text; add issues: [crm-ux-002]",
-    "G85: issues read from source text; add issues: [crm-ux-003]",
-    "G86: issues read from source text; add issues: [crm-ux-004]",
-    "G87: issues read from source text; add issues: [crm-ux-005]",
-    "G88: issues read from source text; add issues: [crm-ux-006]"
+    "crm-ux-007: page \"Today (phone)\" is not a path; add pages: [paths]",
+    "crm-ux-007: principle has no principle_id; derived p-let-buttons-wrap-nothing-wider-than-the-",
+    "crm-ux-007: fix is words, not a path; derived fix-crm-ux-007",
+    "crm-ux-008: page \"home\" is not a path; add pages: [paths]",
+    "crm-ux-008: principle has no principle_id; derived p-one-label-one-target",
+    "crm-ux-009: page \"app menu, #/open\" is not a path; add pages: [paths]",
+    "crm-ux-009: principle has no principle_id; derived p-one-path-for-a-newcomer-expert-routes-fo",
+    "crm-ux-010: page \"app top bar (phone)\" is not a path; add pages: [paths]",
+    "crm-ux-010: principle has no principle_id; derived p-the-task-before-the-chrome-on-a-phone",
+    "crm-ux-011: page \"You, step 2\" is not a path; add pages: [paths]",
+    "crm-ux-011: principle has no principle_id; derived p-one-primary-action-per-step-the-rest-fol",
+    "crm-ux-012: page \"decision confirm\" is not a path; add pages: [paths]",
+    "crm-ux-012: principle has no principle_id; derived p-show-people-sentences-not-data-structure",
+    "crm-ux-012: fix is words, not a path; derived fix-crm-ux-012",
+    "crm-ux-013: page \"decision page\" is not a path; add pages: [paths]",
+    "crm-ux-013: principle has no principle_id; derived p-inputs-before-the-button-that-submits-th",
+    "crm-ux-013: fix is words, not a path; derived fix-crm-ux-013",
+    "crm-ux-014: page \"Lead board, Today\" is not a path; add pages: [paths]",
+    "crm-ux-014: principle has no principle_id; derived p-what-waits-on-you-shows-where-you-alread",
+    "crm-ux-014: fix is words, not a path; derived fix-crm-ux-014",
+    "crm-ux-015: page \"home (phone)\" is not a path; add pages: [paths]",
+    "crm-ux-015: principle has no principle_id; derived p-the-answer-on-the-first-screen-phone-inc",
+    "crm-ux-015: fix is words, not a path; derived fix-crm-ux-015"
   ]
 }
