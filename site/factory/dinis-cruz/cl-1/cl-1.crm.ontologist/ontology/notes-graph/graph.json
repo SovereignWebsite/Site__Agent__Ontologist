@@ -829,10 +829,10 @@
     {
       "id": "page:/app/#/welcome",
       "type": "page",
-      "label": "welcome",
+      "label": "Welcome",
       "record": "welcome",
       "question": "I have just opened this vault for the first time: what is it, what do I do first, and where do I stand?",
-      "ux_level": null,
+      "ux_level": 2,
       "href": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/admin/page-workflows/welcome.json"
     },
     {
@@ -847,10 +847,10 @@
     {
       "id": "page:/guide/",
       "type": "page",
-      "label": "guide",
+      "label": "Guide",
       "record": "guide",
       "question": "Where do I start, and what should I avoid in my role?",
-      "ux_level": null,
+      "ux_level": 3,
       "href": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/admin/page-workflows/guide.json"
     },
     {

@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 19:34Z UTC.
+Updated 2026-12-01 20:23Z UTC.
 
 ## Done
+
+- **Notes graph** rebuilt on dev 4c2f899 (org-task0030): welcome now at U2 and guide at U3, both with their names; 206 links. m330f3fd: no drift (58 decisions, 1 task).
 
 - **AM landed** as 9f64664 (dev a3a7571): `crm.ux/1` is in the model; admin-dev (5) builds the site side of org-task0044 on `uxFor`.
 
