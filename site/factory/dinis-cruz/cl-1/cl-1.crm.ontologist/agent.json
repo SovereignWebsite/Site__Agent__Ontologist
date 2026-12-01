@@ -28,14 +28,10 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T18:23Z",
+  "updated": "2026-12-01T18:30Z",
   "waiting_on": [
     {
-      "what": "Landing patch AK (taskFile done_when)",
-      "who": "cl-1.conductor.crm"
-    },
-    {
-      "what": "Landing patch AJ (hand-over name, after AI)",
+      "what": "Landing patch AL (design_next; priority wording)",
       "who": "cl-1.conductor.crm"
     },
     {

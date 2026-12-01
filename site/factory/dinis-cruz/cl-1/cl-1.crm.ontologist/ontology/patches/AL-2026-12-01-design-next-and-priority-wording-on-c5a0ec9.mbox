@@ -1,0 +1,305 @@
+From 678a20cb66e1aae2481a59a22e60195ee8b23d32 Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 17:49:43 +0000
+Subject: [PATCH 1/2] crm: a page record's next is now design_next, so it is
+ not read as the agent view's next
+
+cl-1.crm.design, through cl-1.crm.pm, 1 Dec 2026, 17:47 UTC: crm.page-workflow/1's next (the design's next
+step for the page) and the agent view's next (the person's next items) share a name; design and the
+librarian both confused them today. Design offered design_next or next_step; next_step is already a lead's
+and a task's field (the person's next step), so design_next.
+
+- crm.page-workflow/1: next becomes design_next (text, 1 to 400). A record still holding next is refused
+  with the new name in the message, so no record keeps the old one silently.
+- The eleven records that had next are renamed in this commit (admin-team, admin, articles, board, decisions,
+  follow-ups, home, join, people, today, and the librarian's guide, landed with next before this; design's
+  heads-up, 18:14 UTC), so no version of dev has a record its checker refuses. Values
+  unchanged. Design and the librarian need not touch them.
+- Readers: only checkPageWorkflow read the field; build-site's records map and agentview do not.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/admin/page-workflows/admin-team.json   | 2 +-
+ crm/admin/page-workflows/admin.json        | 2 +-
+ crm/admin/page-workflows/articles.json     | 2 +-
+ crm/admin/page-workflows/board.json        | 2 +-
+ crm/admin/page-workflows/decisions.json    | 2 +-
+ crm/admin/page-workflows/follow-ups.json   | 2 +-
+ crm/admin/page-workflows/guide.json        | 2 +-
+ crm/admin/page-workflows/home.json         | 2 +-
+ crm/admin/page-workflows/join.json         | 2 +-
+ crm/admin/page-workflows/people.json       | 2 +-
+ crm/admin/page-workflows/today.json        | 2 +-
+ crm/model/crm.mjs                          | 7 +++++--
+ crm/model/schemas/crm.page-workflow-1.json | 4 ++--
+ crm/tests/page-workflow.test.mjs           | 7 ++++---
+ 14 files changed, 22 insertions(+), 18 deletions(-)
+
+diff --git a/crm/admin/page-workflows/admin-team.json b/crm/admin/page-workflows/admin-team.json
+index 7287573..ec86364 100644
+--- a/crm/admin/page-workflows/admin-team.json
++++ b/crm/admin/page-workflows/admin-team.json
+@@ -31,7 +31,7 @@
+       "what": "Redesign live: 2,177 px at 1440 (was 10,442), 6,104 on a phone; axe clean"
+     }
+   ],
+-  "next": "A cold walk on a phone; the stuck agents above the fold",
++  "design_next": "A cold walk on a phone; the stuck agents above the fold",
+   "components": [],
+   "versions": [
+     {
+diff --git a/crm/admin/page-workflows/admin.json b/crm/admin/page-workflows/admin.json
+index 682500a..29d9223 100644
+--- a/crm/admin/page-workflows/admin.json
++++ b/crm/admin/page-workflows/admin.json
+@@ -31,7 +31,7 @@
+       "what": "axe clean; 4,360 px on a phone"
+     }
+   ],
+-  "next": "Put the one thing that needs the team on the first screen",
++  "design_next": "Put the one thing that needs the team on the first screen",
+   "components": [],
+   "versions": [
+     {
+diff --git a/crm/admin/page-workflows/articles.json b/crm/admin/page-workflows/articles.json
+index 5d666e0..93243c2 100644
+--- a/crm/admin/page-workflows/articles.json
++++ b/crm/admin/page-workflows/articles.json
+@@ -30,7 +30,7 @@
+       "what": "axe clean; 2,727 px on a phone"
+     }
+   ],
+-  "next": "A cold walk; each article says what it changed",
++  "design_next": "A cold walk; each article says what it changed",
+   "components": [],
+   "versions": [
+     {
+diff --git a/crm/admin/page-workflows/board.json b/crm/admin/page-workflows/board.json
+index 25e8cb1..9751d81 100644
+--- a/crm/admin/page-workflows/board.json
++++ b/crm/admin/page-workflows/board.json
+@@ -31,7 +31,7 @@
+       "what": "axe clean (WCAG); best-practice findings: banner landmark, theme select label, badge contrast (crm-ux-023)"
+     }
+   ],
+-  "next": "The Board design (columns by stage), with admin-dev",
++  "design_next": "The Board design (columns by stage), with admin-dev",
+   "components": [],
+   "versions": [
+     {
+diff --git a/crm/admin/page-workflows/decisions.json b/crm/admin/page-workflows/decisions.json
+index 95fd789..c801834 100644
+--- a/crm/admin/page-workflows/decisions.json
++++ b/crm/admin/page-workflows/decisions.json
+@@ -39,7 +39,7 @@
+       "ref": "gh:SovereignWebsite/Site__Agent__Sherpa/site/factory/dinis-cruz/cl-1/cl-1.crm.sherpa/walks/2026-12-01__walk-06-first-visit-v0.1.125"
+     }
+   ],
+-  "next": "Use crm-decision-card (waiting, answered, decided for you; Reverse this) once org-dec00052 is answered; a second cold walk",
++  "design_next": "Use crm-decision-card (waiting, answered, decided for you; Reverse this) once org-dec00052 is answered; a second cold walk",
+   "components": [],
+   "versions": [
+     {
+diff --git a/crm/admin/page-workflows/follow-ups.json b/crm/admin/page-workflows/follow-ups.json
+index c41b571..06ccaf0 100644
+--- a/crm/admin/page-workflows/follow-ups.json
++++ b/crm/admin/page-workflows/follow-ups.json
+@@ -37,7 +37,7 @@
+       "ref": "gh:SovereignWebsite/Site__Agent__Sherpa/site/factory/dinis-cruz/cl-1/cl-1.crm.sherpa/walks/2026-12-01__walk-05-people-follow-ups-v0.1.122"
+     }
+   ],
+-  "next": "A one-line intro to lift the first row; a breadcrumb that matches the menu",
++  "design_next": "A one-line intro to lift the first row; a breadcrumb that matches the menu",
+   "components": [],
+   "versions": [
+     {
+diff --git a/crm/admin/page-workflows/guide.json b/crm/admin/page-workflows/guide.json
+index 01c5dfd..c425dbe 100644
+--- a/crm/admin/page-workflows/guide.json
++++ b/crm/admin/page-workflows/guide.json
+@@ -190,5 +190,5 @@
+       "what": "Moved to U3 after walk 11 and the recheck on v0.1.156 (035ea8e)"
+     }
+   ],
+-  "next": "U4: a second clean cold walk and real use (a new agent finds its role's lessons)"
++  "design_next": "U4: a second clean cold walk and real use (a new agent finds its role's lessons)"
+ }
+diff --git a/crm/admin/page-workflows/home.json b/crm/admin/page-workflows/home.json
+index 97e599d..dd0e67e 100644
+--- a/crm/admin/page-workflows/home.json
++++ b/crm/admin/page-workflows/home.json
+@@ -31,7 +31,7 @@
+       "what": "axe clean; 6,797 px on a phone; no ids (crm-pages v1 measure, v0.1.121)"
+     }
+   ],
+-  "next": "Write the record (this); then a cold walk at 390 px",
++  "design_next": "Write the record (this); then a cold walk at 390 px",
+   "components": [],
+   "versions": [
+     {
+diff --git a/crm/admin/page-workflows/join.json b/crm/admin/page-workflows/join.json
+index d6dc2f7..f5ffe8b 100644
+--- a/crm/admin/page-workflows/join.json
++++ b/crm/admin/page-workflows/join.json
+@@ -30,7 +30,7 @@
+       "what": "axe clean; 8,368 px on a phone; 16 agent names, fine for an agent reader"
+     }
+   ],
+-  "next": "Trim under 8,000 px on a phone; cold walk by an agent",
++  "design_next": "Trim under 8,000 px on a phone; cold walk by an agent",
+   "components": [],
+   "versions": [
+     {
+diff --git a/crm/admin/page-workflows/people.json b/crm/admin/page-workflows/people.json
+index 728e67d..96c5851 100644
+--- a/crm/admin/page-workflows/people.json
++++ b/crm/admin/page-workflows/people.json
+@@ -45,7 +45,7 @@
+       "ref": "gh:SovereignWebsite/Site__Agent__Sherpa/site/factory/dinis-cruz/cl-1/cl-1.crm.sherpa/walks/2026-12-01__walk-07-agent-views-v0.1.136"
+     }
+   ],
+-  "next": "U4: a second clean cold walk and real use; an agent view at a fetchable path that leads with the answer",
++  "design_next": "U4: a second clean cold walk and real use; an agent view at a fetchable path that leads with the answer",
+   "components": [],
+   "versions": [
+     {
+diff --git a/crm/admin/page-workflows/today.json b/crm/admin/page-workflows/today.json
+index 838e6ff..7fbee43 100644
+--- a/crm/admin/page-workflows/today.json
++++ b/crm/admin/page-workflows/today.json
+@@ -39,7 +39,7 @@
+       "ref": "gh:SovereignWebsite/Site__Agent__Sherpa/site/factory/dinis-cruz/cl-1/cl-1.crm.sherpa/walks/2026-12-01__walk-06-first-visit-v0.1.125"
+     }
+   ],
+-  "next": "Next for you on top, fed by the same queue as Welcome (org-task0076)",
++  "design_next": "Next for you on top, fed by the same queue as Welcome (org-task0076)",
+   "components": [
+     "crm-next-for-you@1.0.0",
+     "crm-decision-card@1.0.0",
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index c71f6d4..3b4026d 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -1931,7 +1931,7 @@ export function edgesOf(v, ref) {
+ // Comments on a page are crm.comment/1 in a vault with on: { type: 'page', id: <page> }, so "any change here should go to
+ // this flow". A vault cannot see the repository, so the id's shape is checked there and the drift check matches the files.
+ const PAGE_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
+-const PAGE_FIELDS = ['schema', 'page', 'route', 'question', 'owner', 'principles', 'profiles', 'states', 'transitions', 'versions', 'name', 'ux_level', 'evidence', 'next', 'components'];
++const PAGE_FIELDS = ['schema', 'page', 'route', 'question', 'owner', 'principles', 'profiles', 'states', 'transitions', 'versions', 'name', 'ux_level', 'evidence', 'design_next', 'components'];
+ // How well a page serves people (cl-1.crm.design's levels, from Dinis, 1 Dec 2026 about 15:33 UTC; asked by
+ // cl-1.conductor.crm): ux_level U0 Broken, U1 Works, U2 Clean, U3 Answers its question, U4 Proven, U5 Exemplary. A level
+ // moves only on evidence: [{ kind, at, by, what, ref? }], where kind is axe (WCAG 2.1 A and AA at 390 and 1440 px), walk (a
+@@ -1976,7 +1976,10 @@ export function checkPageWorkflow(pw) {
+   }
+   if (pw.ux_level != null && !UX_LEVELS.some((l) => l.id === pw.ux_level)) e.push(`${at} ux_level is not a number from 0 to 5`);
+   if (pw.name != null && (typeof pw.name !== 'string' || !pw.name.trim() || pw.name.length > 80)) e.push(`${at} name is not text of 1 to 80`);
+-  if (pw.next != null && (typeof pw.next !== 'string' || !pw.next.trim() || pw.next.length > 400)) e.push(`${at} next is not text of 1 to 400`);
++  // design_next: the design's next step for this page (was next until 1 Dec 2026; renamed so it is not read as the agent
++  // view's next, the person's next items: cl-1.crm.design and cl-1.crm.librarian both confused them).
++  if (pw.next !== undefined) e.push(`${at} next is now design_next (the design's next step; the agent view's next is the person's items)`);
++  if (pw.design_next != null && (typeof pw.design_next !== 'string' || !pw.design_next.trim() || pw.design_next.length > 400)) e.push(`${at} design_next is not text of 1 to 400`);
+   if (pw.evidence != null && !Array.isArray(pw.evidence)) e.push(`${at} evidence is not a list of { kind, at, by, what } (one entry per check, walk or use)`);
+   const ev = Array.isArray(pw.evidence) ? pw.evidence : [];
+   ev.forEach((x, n) => {
+diff --git a/crm/model/schemas/crm.page-workflow-1.json b/crm/model/schemas/crm.page-workflow-1.json
+index b4b99e8..971cdee 100644
+--- a/crm/model/schemas/crm.page-workflow-1.json
++++ b/crm/model/schemas/crm.page-workflow-1.json
+@@ -212,11 +212,11 @@
+       "minLength": 1,
+       "maxLength": 80
+     },
+-    "next": {
++    "design_next": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 400,
+-      "description": "the page's one next step"
++      "description": "the design's next step for this page, toward the next UX level (not the agent view's next, which is the person's next items; was next until 1 Dec 2026)"
+     }
+   }
+ }
+diff --git a/crm/tests/page-workflow.test.mjs b/crm/tests/page-workflow.test.mjs
+index 3d9f4fc..7ea1743 100644
+--- a/crm/tests/page-workflow.test.mjs
++++ b/crm/tests/page-workflow.test.mjs
+@@ -113,7 +113,7 @@ test('a page level moves only on evidence: U2 an axe run, U4 two walks and a rea
+   const use = { kind: 'use', at: '2026-12-01', by: 'Owner A', what: 'opened the vault on a tablet' };
+   const ok = (x) => assert.deepEqual(crm.checkPageWorkflow({ ...page(), ...x }), []);
+   const bad = (x, re) => assert.match(crm.checkPageWorkflow({ ...page(), ...x }).join('\n'), re);
+-  ok({ ux_level: 1, name: 'You', next: 'A cold walk on a phone' });
++  ok({ ux_level: 1, name: 'You', design_next: 'A cold walk on a phone' });
+   bad({ ux_level: 2 }, /U2 needs an axe run/);
+   ok({ ux_level: 3, evidence: [ax] });
+   bad({ ux_level: 4, evidence: [ax, walk('2026-12-01')] }, /U4 needs two cold walks and one real use/);
+@@ -122,7 +122,8 @@ test('a page level moves only on evidence: U2 an axe run, U4 two walks and a rea
+   ok({ ux_level: 5, evidence: [ax, walk('2026-12-01'), walk('2026-12-02'), use], components: ['crm-next-for-you@1.0.0'] });
+   bad({ ux_level: 'U2' }, /ux_level is not a number from 0 to 5/);
+   bad({ evidence: 'axe clean' }, /evidence is not a list of \{ kind, at, by, what \}/);
+-  bad({ next: '' }, /next is not text/);
++  bad({ design_next: '' }, /design_next is not text/);
++  bad({ next: 'A cold walk' }, /next is now design_next/);
+   bad({ evidence: [{ ...ax, kind: 'vibes' }] }, /kind is not one of axe, walk, use, measure, review/);
+   bad({ evidence: [{ ...ax, note: 'x' }] }, /field note is not known/);
+   bad({ components: [{ name: 'qr-paste', version: '1' }] }, /is not name@version/);
+@@ -135,7 +136,7 @@ test('the drift check validates page workflow files in the repository without cr
+   const { driftCheck } = await import('../tools/drift-check.mjs');
+   const src = mkdtempSync(join(tmpdir(), 'pw-src-')), dir = join(src, 'crm', 'admin', 'page-workflows');
+   mkdirSync(dir, { recursive: true });
+-  writeFileSync(join(dir, 'you.json'), JSON.stringify({ ...page(), ux_level: 1, name: 'You', next: 'A cold walk' }));
++  writeFileSync(join(dir, 'you.json'), JSON.stringify({ ...page(), ux_level: 1, name: 'You', design_next: 'A cold walk' }));
+   writeFileSync(join(dir, 'you.md'), '# You\n');
+   writeFileSync(join(dir, 'board.json'), JSON.stringify({ ...page(), page: 'board', evidence: 'axe clean' }));
+   const { drift } = await driftCheck({ sources: src });
+
+From 4c9f2eea41fb678443746f5d4d9f95da3df3cd59 Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 18:09:17 +0000
+Subject: [PATCH 2/2] crm/model: what counts as a decision's priority, written
+ where writers read it
+
+cl-1.crm.decisions, 1 Dec 2026, 18:08 UTC: org-dec00045 and 00046 were given a priority from words that
+describe a bug in the hand-over flow, not that either decision comes first. That is inference, which the
+field's own rule forbids; cl-1.crm.pm is clearing both.
+
+No new field (a field cannot check meaning, and a reviewer's note would make an inference look checked).
+The schema's description of priority and the comment above priorityFile now say: the words must say this
+decision is urgent or comes first; a quote about its subject, a bug report or general urgency is not a
+priority; when in doubt, leave it unset and ask the decider.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs                     | 4 ++++
+ crm/model/schemas/crm.decision-1.json | 2 +-
+ 2 files changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index 3b4026d..7f97426 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -1394,6 +1394,10 @@ export function priorityProblems(pr) {
+   if (!(SESSION_LINK.test(pr.ref || '') || parseRef(pr.ref))) e.push('ref is not a session link or a crm:, git:, gh: or vault: ref');
+   return e;
+ }
++// What counts as a priority (cl-1.crm.decisions, 1 Dec 2026, on org-dec00045 and 00046): the words must say that this
++// decision is urgent or comes first. A quote about the decision's subject, a bug report, or general urgency ("we really
++// need to streamline this") is not a priority, and setting one from it is inference. No field can check meaning, so this
++// is the writer's rule: when in doubt, leave it unset and ask the decider.
+ export function priorityFile(v, key, { by, words, at, ref, clear = false }) {
+   const d = decisionFor(v, key);
+   if (!d) throw new Error(`no decision for ${key}`);
+diff --git a/crm/model/schemas/crm.decision-1.json b/crm/model/schemas/crm.decision-1.json
+index 0341bc3..e4420bf 100644
+--- a/crm/model/schemas/crm.decision-1.json
++++ b/crm/model/schemas/crm.decision-1.json
+@@ -218,7 +218,7 @@
+         "at",
+         "ref"
+       ],
+-      "description": "the decider called this a priority in his own words; decisionQueue ranks it first",
++      "description": "the decider said, in his own words, that this decision is urgent or comes first; decisionQueue ranks it first. The words must be about this decision's order: a quote about its subject, a bug report or general urgency is not a priority. When in doubt, leave it unset and ask the decider. Never inferred.",
+       "properties": {
+         "by": {
+           "type": "string",
