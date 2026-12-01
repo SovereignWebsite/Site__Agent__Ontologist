@@ -28,12 +28,12 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T14:32Z",
+  "updated": "2026-12-01T14:38Z",
   "waiting_on": [
     {
-      "what": "Landing patch N2 (crm.view/1 title, confidential)",
+      "what": "Landing patch O (ids, refs, objectives)",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T14:32Z"
+      "since": "2026-12-01T14:38Z"
     },
     {
       "what": "The agent-view shape and what the admin pages draw from",
@@ -132,10 +132,10 @@
       "id": "org-task0045",
       "what": "Dinis's four asks: flows as data, agent views, one id scheme, one trust registry",
       "from": "cl-1.conductor.crm",
-      "state": "parts 1 and 2 landed (64dffdb flows, e5072dc key_fp, de233e9 views); N2 (title, confidential) sent; ?view= switch with admin-dev; next part 3 (ids)",
+      "state": "parts 1 and 2 landed (64dffdb, e5072dc, de233e9, 49a17be); part 3 ids sent as patch O on 49d8d19; next part 4 trust (with decider)",
       "files": [
         "ontology/2026-12-01-plan-flows-views-ids-trust.md",
-        "ontology/patches/N2-2026-12-01-view-title-confidential-on-65f3fec.patch"
+        "ontology/patches/O-2026-12-01-ids-refs-objectives-on-49d8d19.patch"
       ]
     }
   ],

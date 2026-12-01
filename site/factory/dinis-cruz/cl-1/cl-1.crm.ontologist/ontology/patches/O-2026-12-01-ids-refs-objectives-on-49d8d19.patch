@@ -1,0 +1,392 @@
+From d4b19c9466d1e37129847ef215fc8a80f8768727 Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 14:38:07 +0000
+Subject: [PATCH] crm/model: one id from repository objective to vault record
+ and commit (org-task0045, part 3)
+
+Dinis Cruz, 1 Dec 2026: "every single action ... registered in the flow ...
+objectives ... in our GitHub repos ... a unique ID for every one". Refs:
+crm:<vault>/<type>/<id>, git:<owner>/<repo>@<sha> and
+gh:<owner>/<repo>/<path>#<anchor> (parseRef, formatRef). Commits carry
+CRM-Item: <ref> trailers (commitRefs). Tasks, initiatives, decisions and
+comments take an optional refs list (additive), warned on when malformed or
+naming no record in this vault (refExists). refIndex joins both ways, an
+objective reaching its initiatives' tasks. docs/objectives.json in each
+repository, crm.objectives/1, kept by its keeper (checkObjectives). The drift
+check checks a repository's objectives file, and with --git and --vault-id the
+CRM-Item trailers against the vault. Schemas and tests.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs                       | 79 +++++++++++++++++++++++++
+ crm/model/schemas/crm.comment-1.json    |  8 +++
+ crm/model/schemas/crm.decision-1.json   |  8 +++
+ crm/model/schemas/crm.initiative-1.json |  8 +++
+ crm/model/schemas/crm.objectives-1.json | 67 +++++++++++++++++++++
+ crm/model/schemas/crm.task-1.json       |  8 +++
+ crm/tests/refs.test.mjs                 | 60 +++++++++++++++++++
+ crm/tools/drift-check.mjs               | 18 +++++-
+ 8 files changed, 254 insertions(+), 2 deletions(-)
+ create mode 100644 crm/model/schemas/crm.objectives-1.json
+ create mode 100644 crm/tests/refs.test.mjs
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index 16db4e1..9a96ee4 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -295,6 +295,7 @@ function recordWarnings(v) {
+   }
+   for (const p of v.people || []) if (p?.alias != null && !ALIAS.test(p.alias)) w.push(`person ${p.id}: alias is not a mailbox name (role.team or name.human)`);
+   for (const o of v.orgs || []) if (o?.crm != null) w.push(...orgCrmWarnings(o, v));
++  w.push(...refsWarnings(v));
+   // An agent's own record (cl-1.crm.ontologist for cl-1.crm.pm, 1 Dec 2026): person.agent, only with type 'agent'. The
+   // agent's name is its identity; session is the current link only. Copied from the agent's own agent.json.
+   for (const p of v.people || []) {
+@@ -1583,3 +1584,81 @@ export function viewMarkdown(view) {
+   walk('', view.data);
+   return `## ${view.title || view.page}\n\nVault ${view.vault || '(none)'}${view.confidential ? ' (confidential: redact before sending this anywhere)' : ''}, at ${view.at}.${Object.keys(view.filters || {}).length ? ' Filters: ' + cell(view.filters) + '.' : ''} Human view: ${view.links?.human || ''}\n\n` + lists.map(([n, r]) => table(n || view.page, r)).join('\n');
+ }
++
++// One id from a repository's objective to vault records and commits (org-task0045 part 3; Dinis Cruz, 1 Dec 2026: "every
++// single action ... registered in the flow ... objectives ... in our GitHub repos ... a unique ID for every one").
++//   crm:<vault>/<type>/<id>             a vault record, e.g. crm:m330f3fd/task/task0015
++//   git:<owner>/<repo>@<sha>            a commit (7 to 40 hex)
++//   gh:<owner>/<repo>/<path>#<anchor>   a repository objective, e.g. gh:SovereignWebsite/Site__Tool__CRM/docs/objectives.json#crm-public
++// Commits carry a `CRM-Item: <ref>` trailer (one or more). Tasks, initiatives, decisions and comments take an optional
++// refs: [<ref>] (additive). The objectives file is docs/objectives.json, crm.objectives/1, kept by each repository's keeper.
++export const REF_TYPES = ['org', 'lead', 'person', 'task', 'decision', 'initiative', 'comment', 'onboarding', 'action', 'link', 'key'];
++const REF_RE = {
++  crm: /^crm:([a-z0-9]{4,32})\/([a-z]+)\/([A-Za-z0-9][A-Za-z0-9_-]{0,63})$/,
++  git: /^git:([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)@([0-9a-f]{7,40})$/,
++  gh: /^gh:([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_./-]+)#([A-Za-z0-9_.-]{1,80})$/,
++};
++export function parseRef(s) {
++  const t = String(s || '').trim();
++  let m;
++  if ((m = REF_RE.crm.exec(t)) && REF_TYPES.includes(m[2])) return { kind: 'crm', vault: m[1], type: m[2], id: m[3] };
++  if ((m = REF_RE.git.exec(t))) return { kind: 'git', owner: m[1], repo: m[2], sha: m[3] };
++  if ((m = REF_RE.gh.exec(t)) && !m[3].includes('..')) return { kind: 'gh', owner: m[1], repo: m[2], path: m[3], anchor: m[4] };
++  return null;
++}
++export const formatRef = (r) => r.kind === 'crm' ? `crm:${r.vault}/${r.type}/${r.id}` : r.kind === 'git' ? `git:${r.owner}/${r.repo}@${r.sha}` : r.kind === 'gh' ? `gh:${r.owner}/${r.repo}/${r.path}#${r.anchor}` : null;
++// The refs a commit message carries in CRM-Item trailers (the trailer block: the message's last paragraph).
++export function commitRefs(message) {
++  const paras = String(message || '').replace(/\r\n?/g, '\n').trim().split(/\n\s*\n/), last = paras.at(-1) || '';
++  return last.split('\n').map((l) => /^CRM-Item:\s*(\S+)\s*$/i.exec(l)?.[1]).filter(Boolean);
++}
++// Does this vault hold the record a crm: ref names? null when the ref is for another vault (or this vault's id is unknown).
++export function refExists(v, ref) {
++  const r = typeof ref === 'string' ? parseRef(ref) : ref;
++  if (!r || r.kind !== 'crm' || !v.vault_id || r.vault !== v.vault_id) return null;
++  const has = { org: () => v.orgs.some((o) => o.id === r.id), lead: () => v.leads.some((l) => l.org === r.id), person: () => v.people.some((p) => p.id === r.id),
++    task: () => (v.tasks || []).some((t) => t.id === r.id), decision: () => !!decisionFor(v, r.id), initiative: () => (v.initiatives || []).some((i) => i.id === r.id),
++    comment: () => (v.comments || []).some((c) => c.id === r.id), onboarding: () => (v.onboarding || []).some((o) => o.case === r.id),
++    action: () => (v.actions || []).some((a) => a.id === r.id), link: () => v.links.some((k) => k.thread === r.id), key: () => (v.keys || []).some((k) => k.person === r.id) };
++  return has[r.type]();
++}
++// The records' own refs field: warnings first (change process). Shapes, and crm: refs into this vault that name nothing.
++function refsWarnings(v) {
++  const w = [], kinds = [['task', v.tasks, (x) => x.id], ['initiative', v.initiatives, (x) => x.id], ['decision', v.decisions, (x) => x.task ?? x.org], ['comment', v.comments, (x) => x.id]];
++  for (const [kind, list, key] of kinds) for (const x of list || []) {
++    if (x?.refs == null) continue;
++    if (!Array.isArray(x.refs)) { w.push(`${kind} ${key(x)}: refs is not a list`); continue; }
++    for (const s of x.refs) { const r = parseRef(s); if (!r) w.push(`${kind} ${key(x)}: ${JSON.stringify(String(s).slice(0, 80))} is not a ref (crm:, git: or gh:)`); else if (refExists(v, r) === false) w.push(`${kind} ${key(x)}: ${s} names no record in this vault`); }
++  }
++  return w;
++}
++// Both ways: for every ref used, the records that cite it; for objectives, also the tasks under their initiatives.
++export function refIndex(v) {
++  const cites = new Map(), add = (ref, from) => (cites.get(ref) || cites.set(ref, []).get(ref)).push(from);
++  const me = (type, id) => (v.vault_id ? `crm:${v.vault_id}/${type}/${id}` : `${type}/${id}`);
++  for (const t of v.tasks || []) for (const r of t.refs || []) add(r, me('task', t.id));
++  for (const i of v.initiatives || []) for (const r of i.refs || []) add(r, me('initiative', i.id));
++  for (const d of v.decisions || []) for (const r of d.refs || []) add(r, me('decision', d.task ?? d.org));
++  for (const c of v.comments || []) for (const r of c.refs || []) add(r, me('comment', c.id));
++  // An objective (gh:) cited by an initiative reaches that initiative's tasks too.
++  for (const [ref, from] of cites) if (ref.startsWith('gh:')) for (const f of [...from]) { const m = /\/initiative\/(.+)$/.exec(f); if (m) for (const t of (v.tasks || []).filter((x) => x.initiative === m[1])) if (!from.includes(me('task', t.id))) from.push(me('task', t.id)); }
++  return Object.fromEntries([...cites.entries()].sort(([a], [b]) => a.localeCompare(b)));
++}
++// docs/objectives.json in a repository, crm.objectives/1: { schema, repo: '<owner>/<repo>', objectives: [{ id, title,
++// status: 'open' | 'done' | 'dropped', owner?, refs? }] }. Returns problems (an empty list when it is good).
++export function checkObjectives(doc) {
++  const e = [];
++  if (!doc || doc.schema !== 'crm.objectives/1') return ['objectives: not crm.objectives/1'];
++  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(doc.repo || '')) e.push('objectives: repo is not owner/repo');
++  if (!Array.isArray(doc.objectives)) return [...e, 'objectives: objectives is not a list'];
++  const ids = new Set();
++  for (const o of doc.objectives) {
++    const at = `objective ${o?.id ?? '?'}:`;
++    if (!/^[A-Za-z0-9_.-]{1,80}$/.test(o?.id || '')) e.push(`${at} id is not an anchor (letters, digits, - _ .)`);
++    if (ids.has(o?.id)) e.push(`${at} duplicate`); ids.add(o?.id);
++    if (!String(o?.title || '').trim()) e.push(`${at} no title`);
++    if (!['open', 'done', 'dropped'].includes(o?.status)) e.push(`${at} status is not open, done or dropped`);
++    for (const r of o?.refs || []) if (!parseRef(r)) e.push(`${at} ${String(r).slice(0, 80)} is not a ref`);
++  }
++  return e;
++}
+diff --git a/crm/model/schemas/crm.comment-1.json b/crm/model/schemas/crm.comment-1.json
+index 95de09b..6eb9218 100644
+--- a/crm/model/schemas/crm.comment-1.json
++++ b/crm/model/schemas/crm.comment-1.json
+@@ -110,6 +110,14 @@
+           "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$"
+         }
+       }
++    },
++    "refs": {
++      "type": "array",
++      "items": {
++        "type": "string",
++        "pattern": "^(crm:[a-z0-9]{4,32}/[a-z]+/[A-Za-z0-9][A-Za-z0-9_-]{0,63}|git:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{7,40}|gh:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+#[A-Za-z0-9_.-]{1,80})$"
++      },
++      "description": "ids of what this record serves or came from: crm:<vault>/<type>/<id>, git:<owner>/<repo>@<sha>, gh:<owner>/<repo>/<path>#<anchor> (org-task0045)"
+     }
+   },
+   "allOf": [
+diff --git a/crm/model/schemas/crm.decision-1.json b/crm/model/schemas/crm.decision-1.json
+index b643a18..52122e6 100644
+--- a/crm/model/schemas/crm.decision-1.json
++++ b/crm/model/schemas/crm.decision-1.json
+@@ -110,6 +110,14 @@
+           "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$"
+         }
+       }
++    },
++    "refs": {
++      "type": "array",
++      "items": {
++        "type": "string",
++        "pattern": "^(crm:[a-z0-9]{4,32}/[a-z]+/[A-Za-z0-9][A-Za-z0-9_-]{0,63}|git:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{7,40}|gh:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+#[A-Za-z0-9_.-]{1,80})$"
++      },
++      "description": "ids of what this record serves or came from: crm:<vault>/<type>/<id>, git:<owner>/<repo>@<sha>, gh:<owner>/<repo>/<path>#<anchor> (org-task0045)"
+     }
+   },
+   "oneOf": [
+diff --git a/crm/model/schemas/crm.initiative-1.json b/crm/model/schemas/crm.initiative-1.json
+index 55c1e5c..f48f951 100644
+--- a/crm/model/schemas/crm.initiative-1.json
++++ b/crm/model/schemas/crm.initiative-1.json
+@@ -63,6 +63,14 @@
+     "updated_at": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$"
++    },
++    "refs": {
++      "type": "array",
++      "items": {
++        "type": "string",
++        "pattern": "^(crm:[a-z0-9]{4,32}/[a-z]+/[A-Za-z0-9][A-Za-z0-9_-]{0,63}|git:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{7,40}|gh:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+#[A-Za-z0-9_.-]{1,80})$"
++      },
++      "description": "ids of what this record serves or came from: crm:<vault>/<type>/<id>, git:<owner>/<repo>@<sha>, gh:<owner>/<repo>/<path>#<anchor> (org-task0045)"
+     }
+   }
+ }
+diff --git a/crm/model/schemas/crm.objectives-1.json b/crm/model/schemas/crm.objectives-1.json
+new file mode 100644
+index 0000000..30b0c12
+--- /dev/null
++++ b/crm/model/schemas/crm.objectives-1.json
+@@ -0,0 +1,67 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/model/schemas/crm.objectives-1.json",
++  "title": "crm.objectives/1",
++  "description": "A repository's objectives, each with a unique id that vault records and commits can cite as gh:<owner>/<repo>/docs/objectives.json#<id>. Kept by the repository's keeper.",
++  "x-crm": {
++    "path": "docs/objectives.json (in a repository, not a vault)",
++    "status": "current (org-task0045)",
++    "model": "Site__Tool__CRM crm/model/crm.mjs checkObjectives, parseRef, refIndex",
++    "read_as_same": [],
++    "key": "objectives[].id"
++  },
++  "type": "object",
++  "required": [
++    "schema",
++    "repo",
++    "objectives"
++  ],
++  "properties": {
++    "schema": {
++      "const": "crm.objectives/1"
++    },
++    "repo": {
++      "type": "string",
++      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
++    },
++    "objectives": {
++      "type": "array",
++      "items": {
++        "type": "object",
++        "required": [
++          "id",
++          "title",
++          "status"
++        ],
++        "properties": {
++          "id": {
++            "type": "string",
++            "pattern": "^[A-Za-z0-9_.-]{1,80}$"
++          },
++          "title": {
++            "type": "string",
++            "minLength": 1
++          },
++          "status": {
++            "enum": [
++              "open",
++              "done",
++              "dropped"
++            ]
++          },
++          "owner": {
++            "type": "string"
++          },
++          "refs": {
++            "type": "array",
++            "items": {
++              "type": "string",
++              "pattern": "^(crm:[a-z0-9]{4,32}/[a-z]+/[A-Za-z0-9][A-Za-z0-9_-]{0,63}|git:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{7,40}|gh:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+#[A-Za-z0-9_.-]{1,80})$"
++            },
++            "description": "ids of what this record serves or came from: crm:<vault>/<type>/<id>, git:<owner>/<repo>@<sha>, gh:<owner>/<repo>/<path>#<anchor> (org-task0045)"
++          }
++        }
++      }
++    }
++  }
++}
+diff --git a/crm/model/schemas/crm.task-1.json b/crm/model/schemas/crm.task-1.json
+index 235b772..a2d5391 100644
+--- a/crm/model/schemas/crm.task-1.json
++++ b/crm/model/schemas/crm.task-1.json
+@@ -123,6 +123,14 @@
+           }
+         }
+       }
++    },
++    "refs": {
++      "type": "array",
++      "items": {
++        "type": "string",
++        "pattern": "^(crm:[a-z0-9]{4,32}/[a-z]+/[A-Za-z0-9][A-Za-z0-9_-]{0,63}|git:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{7,40}|gh:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+#[A-Za-z0-9_.-]{1,80})$"
++      },
++      "description": "ids of what this record serves or came from: crm:<vault>/<type>/<id>, git:<owner>/<repo>@<sha>, gh:<owner>/<repo>/<path>#<anchor> (org-task0045)"
+     }
+   }
+ }
+diff --git a/crm/tests/refs.test.mjs b/crm/tests/refs.test.mjs
+new file mode 100644
+index 0000000..3c74bcc
+--- /dev/null
++++ b/crm/tests/refs.test.mjs
+@@ -0,0 +1,60 @@
++// One id from a repository objective to vault records and commits (org-task0045 part 3). Made-up records, a made-up git
++// repository in a temporary folder. By cl-1.crm.ontologist, 1 Dec 2026.
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
++import { join, dirname } from 'node:path';
++import { tmpdir } from 'node:os';
++import { execFileSync } from 'node:child_process';
++import * as crm from '../model/crm.mjs';
++import { driftCheck } from '../tools/drift-check.mjs';
++
++const AT = '2026-12-01T15:00:00Z', j = (x) => JSON.stringify(x);
++const OBJ = 'gh:example/Site__Example/docs/objectives.json#public-crm';
++const files = () => ({
++  'manifest.json': j({ schema: 'crm.vault/1', owner: 'Owner A' }),
++  'crm/initiatives/i-1.json': j({ schema: 'crm.initiative/1', id: 'i-1', title: 'A public CRM', owner: 'Owner A', stage: 'open', refs: [OBJ], updated_at: AT }),
++  'crm/tasks/t-1.json': j({ schema: 'crm.task/1', id: 't-1', title: 'Made up', stage: 'working', owner: 'Owner A', initiative: 'i-1', refs: ['git:example/Site__Example@abc1234'], updated_at: AT }),
++  'crm/tasks/t-2.json': j({ schema: 'crm.task/1', id: 't-2', title: 'Also made up', stage: 'asked', owner: 'Owner A', refs: ['crm:abcd1234/task/t-nope', 'not a ref'], updated_at: AT }),
++});
++
++test('the three kinds of ref parse and format back the same', () => {
++  for (const s of ['crm:abcd1234/task/t-1', 'git:example/Site__Example@abc1234', OBJ]) assert.equal(crm.formatRef(crm.parseRef(s)), s);
++  for (const s of ['crm:abcd1234/planet/x', 'git:a/b@xyz', 'gh:a/b/../etc#x', '', 'crm:AB/task/x']) assert.equal(crm.parseRef(s), null, s);
++});
++
++test('CRM-Item trailers are read from the trailer block only', () => {
++  const msg = 'Do the thing\n\nCRM-Item: crm:x/task/y in prose is not a trailer\n\nAgent: a@b.c\nCRM-Item: crm:abcd1234/task/t-1\nCRM-Item: ' + OBJ + '\n';
++  assert.deepEqual(crm.commitRefs(msg), ['crm:abcd1234/task/t-1', OBJ]);
++});
++
++test('refs warn when malformed or pointing at nothing here; the index joins objective, initiative, tasks and commits', () => {
++  const v = crm.readVault(files(), { vault_id: 'abcd1234' });
++  assert.deepEqual(crm.checkCrm(v), []);
++  const w = crm.crmWarnings(v).join('\n');
++  assert.match(w, /task t-2: crm:abcd1234\/task\/t-nope names no record in this vault/);
++  assert.match(w, /task t-2: "not a ref" is not a ref/);
++  assert.equal(crm.refExists(v, 'crm:abcd1234/task/t-1'), true);
++  assert.equal(crm.refExists(v, 'crm:zzzz9999/task/t-1'), null, 'another vault is not judged');
++  const idx = crm.refIndex(v);
++  assert.deepEqual(idx[OBJ], ['crm:abcd1234/initiative/i-1', 'crm:abcd1234/task/t-1']);
++  assert.deepEqual(idx['git:example/Site__Example@abc1234'], ['crm:abcd1234/task/t-1']);
++});
++
++test('docs/objectives.json is checked', () => {
++  assert.deepEqual(crm.checkObjectives({ schema: 'crm.objectives/1', repo: 'example/Site__Example', objectives: [{ id: 'public-crm', title: 'A public CRM', status: 'open', refs: ['crm:abcd1234/initiative/i-1'] }] }), []);
++  const e = crm.checkObjectives({ schema: 'crm.objectives/1', repo: 'nope', objectives: [{ id: 'a b', title: '', status: 'maybe' }, { id: 'x', title: 'X', status: 'open' }, { id: 'x', title: 'X', status: 'open' }] }).join('\n');
++  for (const s of ['repo is not owner/repo', 'objective a b: id is not an anchor', 'no title', 'status is not', 'objective x: duplicate']) assert.ok(e.includes(s), s);
++});
++
++test('the drift check reads CRM-Item trailers from a repository and reports ones that name nothing in the vault', async () => {
++  const vault = mkdtempSync(join(tmpdir(), 'refs-vault-'));
++  for (const [p, t] of Object.entries(files())) { mkdirSync(dirname(join(vault, p)), { recursive: true }); writeFileSync(join(vault, p), t); }
++  const repo = mkdtempSync(join(tmpdir(), 'refs-git-'));
++  const g = (...a) => execFileSync('git', ['-C', repo, '-c', 'user.name=x', '-c', 'user.email=x@x.invalid', '-c', 'commit.gpgsign=false', ...a]);
++  g('init', '-q'); g('commit', '-q', '--allow-empty', '-m', 'one\n\nCRM-Item: crm:abcd1234/task/t-1'); g('commit', '-q', '--allow-empty', '-m', 'two\n\nCRM-Item: crm:abcd1234/task/t-gone');
++  const { found, notes } = await driftCheck({ sources: null, vault, vault_id: 'abcd1234', git: repo });
++  assert.ok(found.some((f) => /CRM-Item crm:abcd1234\/task\/t-gone names no record in abcd1234/.test(f)), found.join('\n'));
++  assert.ok(!found.some((f) => /t-1 names no record/.test(f)));
++  assert.ok(notes.some((n) => /2 CRM-Item trailer/.test(n)));
++});
+diff --git a/crm/tools/drift-check.mjs b/crm/tools/drift-check.mjs
+index f9f64a0..72be3b6 100644
+--- a/crm/tools/drift-check.mjs
++++ b/crm/tools/drift-check.mjs
+@@ -20,7 +20,7 @@ const schemas = Object.fromEntries(readdirSync(SCHEMAS).filter((n) => n.endsWith
+ const KNOWN_OUTSIDE = ['crm.agent/1', 'crm.admin.team/1', 'crm.vault-app.demo/1', 'crm.proposal/1', 'demo.twin/1'];
+ const known = new Set([...Object.keys(schemas), ...Object.values(schemas).flatMap((s) => s['x-crm'].read_as_same), ...KNOWN_OUTSIDE]);
+ 
+-export async function driftCheck({ model = join(ROOT, 'crm', 'model', 'crm.mjs'), sources = ROOT, gmail = null, ios = null, vault = null, keys = [] } = {}) {
++export async function driftCheck({ model = join(ROOT, 'crm', 'model', 'crm.mjs'), sources = ROOT, gmail = null, ios = null, vault = null, keys = [], vault_id = null, git = null } = {}) {
+ const drift = [], notes = [], found = [];
+ 
+ // ---------- 1. model ----------
+@@ -58,6 +58,8 @@ if (model) {
+   }
+   // Agent views (org-task0045 part 2): every menu section has a view, or is listed in VIEW_EXEMPT with its reason.
+   if (m.VIEW_PAGES && m.SECTIONS) for (const sct of m.SECTIONS) if (!m.VIEW_PAGES.includes(sct.id) && !(m.VIEW_EXEMPT && sct.id in m.VIEW_EXEMPT)) drift.push(`page ${sct.id}: no agent view (add it to VIEW_PAGES, or to VIEW_EXEMPT with a reason)`);
++  // Ids (org-task0045 part 3): a repository's docs/objectives.json must check out.
++  if (m.checkObjectives && sources) { const p = join(sources, 'docs', 'objectives.json'); if (existsSync(p)) { let doc = null; try { doc = JSON.parse(readFileSync(p, 'utf8')); } catch { drift.push('docs/objectives.json is not JSON'); } if (doc) for (const e of m.checkObjectives(doc)) drift.push(`docs/objectives.json: ${e}`); } }
+   if (m.KEY_ROLES) same('keychain roles (KEY_ROLES)', [...m.KEY_ROLES, 'personal'], P('crm.keychain/1').vaults.items.properties.role.enum);
+   if (m.VAULT_SCHEMAS) for (const k of Object.keys(m.VAULT_SCHEMAS)) if (!schemas[k] && !['crm.demo/1', 'demo.twin/1'].includes(k)) drift.push(`manifest schema ${k} is in VAULT_SCHEMAS but has no schema file`);
+   if (m.TASK_STAGES) same('task stages (TASK_STAGES)', m.TASK_STAGES.map((s) => s.id), P('crm.task/1').stage.enum);
+@@ -125,6 +127,18 @@ if (vault) {
+     for (const e of validate(s, rec)) found.push(`${p} (${rule[1]}): ${e}`);
+   }
+   notes.push(`vault ${vault}: ${Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(', ') || 'no records'}`);
++  // CRM-Item trailers (org-task0045 part 3): with --git <repository> and --vault-id, every trailer that names this vault
++  // must name a record it holds. Reported, like the other vault findings.
++  if (git && vault_id) {
++    const C = await import(pathToFileURL(model || join(ROOT, 'crm', 'model', 'crm.mjs')).href);
++    const vfiles = Object.fromEntries(files.map((p) => [p, readFileSync(join(vault, p), 'utf8')]));
++    const v = C.readVault(vfiles, { vault_id });
++    const log = (await import('node:child_process')).execFileSync('git', ['-C', git, 'log', '--format=%H%x00%B%x01'], { encoding: 'utf8', maxBuffer: 64 << 20 });
++    let n = 0;
++    for (const entry of log.split('\x01')) { const [sha, body] = entry.trim().split('\x00'); if (!sha) continue;
++      for (const ref of C.commitRefs(body)) { n++; const r = C.parseRef(ref); if (!r) found.push(`commit ${sha.slice(0, 7)}: CRM-Item ${ref} is not a ref`); else if (C.refExists(v, r) === false) found.push(`commit ${sha.slice(0, 7)}: CRM-Item ${ref} names no record in ${vault_id}`); } }
++    notes.push(`${n} CRM-Item trailer(s) in ${git}`);
++  }
+   // An agent's key_fp must be its SIGNING fingerprint (cl-1.crm.historian, 1 Dec 2026: an encryption fingerprint is an easy
+   // mistake). Checked against the published bundles: crm/team/keys/*.json, plus any keys files passed (--keys, a JSON with
+   // keys: [...] such as SovereignWebsite__IaC team/keys.json). A fingerprint found in none of them is not flagged.
+@@ -146,7 +160,7 @@ return { drift, notes, found };
+ 
+ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+   const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
+-  const { drift, notes, found } = await driftCheck({ model: arg('--model'), sources: arg('--sources'), gmail: arg('--gmail') ?? null, ios: arg('--ios') ?? null, vault: arg('--vault') ?? null, keys: process.argv.flatMap((x, i, all) => (x === '--keys' && all[i + 1] ? [all[i + 1]] : [])) });
++  const { drift, notes, found } = await driftCheck({ model: arg('--model'), sources: arg('--sources'), gmail: arg('--gmail') ?? null, ios: arg('--ios') ?? null, vault: arg('--vault') ?? null, keys: process.argv.flatMap((x, i, all) => (x === '--keys' && all[i + 1] ? [all[i + 1]] : [])), vault_id: arg('--vault-id') ?? null, git: arg('--git') ?? null });
+   for (const n of notes) console.log(`note: ${n}`);
+   for (const f of found) console.log(`vault: ${f}`);
+   for (const d of drift) console.log(`DRIFT: ${d}`);
