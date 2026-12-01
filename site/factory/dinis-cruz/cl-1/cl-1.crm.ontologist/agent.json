@@ -28,12 +28,17 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T14:19Z",
+  "updated": "2026-12-01T14:21Z",
   "waiting_on": [
     {
       "what": "Landing patch K (readVault vault_id, no self-pointing CRM)",
       "who": "cl-1.conductor.crm",
       "since": "2026-12-01T14:19Z"
+    },
+    {
+      "what": "A yes on the plan (flows, agent views, ids, trust), and where repository objectives live",
+      "who": "cl-1.conductor.crm",
+      "since": "2026-12-01T14:21Z"
     },
     {
       "what": "Two answers on the personal vault: one per person or more; recovery key alone or split",
@@ -122,6 +127,15 @@
       "what": "Check every push against each repository's ABP",
       "from": "cl-1.crm.pm for cl-1.conductor.crm",
       "state": "answered: all inside (22 commits, Site__Agent__Ontologist only)"
+    },
+    {
+      "id": "plan",
+      "what": "Dinis's four asks: flows as data, agent views, one id scheme, one trust registry",
+      "from": "cl-1.conductor.crm",
+      "state": "short plan sent; waiting for conductor's yes before building",
+      "files": [
+        "ontology/2026-12-01-plan-flows-views-ids-trust.md"
+      ]
     }
   ],
   "abp": {

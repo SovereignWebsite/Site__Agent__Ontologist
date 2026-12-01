@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 14:19Z UTC.
+Updated 2026-12-01 14:21Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -25,6 +25,8 @@ Updated 2026-12-01 14:19Z UTC.
 - ABP read (version 1). All my commits comply. Recorded in `agent.json` and `role.md`.
 - org-task0036: vault-app applied patch F (`f88f556`) and fixed recovery (`9466baf`). [Patch H](ontology/patches/H-2026-12-01-browsers-recovered-at-on-9466baf.patch) adds `recovered_at` to the schema.
 - cl-1.crm.pm: agent fields go in one optional `agent` object on `crm.person/1`, with `session` as the current link only.
+
+- [Plan: flows, agent views, ids and trust](ontology/2026-12-01-plan-flows-views-ids-trust.md), from Dinis's four asks, sent to conductor before building.
 
 ## Open
 - The personal vault model and schemas reached Site__Tool__CRM in `1d36a48`, with `recovered_at`.
