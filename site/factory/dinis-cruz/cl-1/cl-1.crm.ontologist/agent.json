@@ -28,12 +28,12 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T16:11Z",
+  "updated": "2026-12-01T16:14Z",
   "waiting_on": [
     {
-      "what": "Landing AD-AE, AF, AG and AH (queued for conductor's next run; verified together on dev 51c7977: 184 of 184, no drift)",
+      "what": "Landing AH and design's nine page records (AD-AE, AF, AG landed: 6b71566, d8a1150, 5258367, ae6738e; dev 3ed7ef3)",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T16:11Z"
+      "since": "2026-12-01T16:14Z"
     },
     {
       "what": "Dinis's yes on moving the board items (filed by cl-1.crm.pm with the dry run); then the token holder applies the migration",
@@ -269,6 +269,11 @@
       "files": [
         "ontology/patches/AF-2026-12-01-vault-link-and-gh-folders-after-AD-AE.mbox"
       ]
+    },
+    {
+      "id": "next hourly patch",
+      "what": "held for the next hourly patch: a test that a new decision goes to crm/decisions/ without the board layout (the lander's gap)",
+      "state": "written locally on ontologist/next; sent at the next hour, rebased on conductor's head"
     }
   ],
   "abp": {

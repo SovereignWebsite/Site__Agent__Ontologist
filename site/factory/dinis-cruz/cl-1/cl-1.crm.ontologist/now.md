@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 16:05Z UTC.
+Updated 2026-12-01 16:14Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -74,6 +74,7 @@ Updated 2026-12-01 16:05Z UTC.
   175 of 175 tests.
 - **[Board items, one file each](ontology/2026-12-01-board-items-one-file-each.md)**, a design note for conductor and vault-app. It proposes `board/tasks/<id>.json` (`crm.task/1`) and `board/decisions/<id>.json`, with ids kept, the stage mapping, and the readers and writers to move at once. A dry-run migration (`boardMigration`) takes the vault from 363 files to about 190.
 
+- **Landed:** AD-AE, AF and AG (dev `3ed7ef3`). AH and design's nine page records are landing. Patches are now hourly at most (conductor).
 - **AC landed:** flat by default, and page levels (`08ae83e`).
 - **[AD-AE](ontology/patches/AD-AE-2026-12-01-page-shapes-and-board-items-on-5c31794.mbox)** on dev `5c31794`:
   - design's page-record shapes and `vault:` refs;
