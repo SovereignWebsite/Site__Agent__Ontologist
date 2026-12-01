@@ -28,7 +28,7 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T15:33Z",
+  "updated": "2026-12-01T15:34Z",
   "waiting_on": [
     {
       "what": "Landing X, Y, Z and AA on dev 00b80b1 (W landed as 8d21af4): the challenge kind, unknown vault files, EDGES and edgesOf, the pm/ exemption and the challenge's plain-word errors. AA sha256 6da74862...e331",
@@ -247,6 +247,7 @@
   },
   "rules": [
     "Dinis (1 Dec, via cl-1.conductor.crm and cl-1.crm.pm): read my board items in m330f3fd at each wake and post status there, or to cl-1.crm.pm when I do not write the vault myself; every action registered in the flow.",
-    "Dinis (1 Dec, via cl-1.crm.pm): hand-overs and keys move as QR pictures only. Never give a person a long link or code text."
+    "Dinis (1 Dec, via cl-1.crm.pm): hand-overs and keys move as QR pictures only. Never give a person a long link or code text.",
+    "cl-1.conductor.crm, 1 Dec about 15:33 UTC: no new model patches for an hour (until about 16:35 UTC), so cl-1.crm.admin-dev (2) builds the first-visit fix (org-task0064) on a stable model."
   ]
 }
