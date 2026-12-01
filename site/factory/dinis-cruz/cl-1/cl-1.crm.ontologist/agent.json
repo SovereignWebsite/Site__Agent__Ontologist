@@ -28,7 +28,7 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T14:48Z",
+  "updated": "2026-12-01T14:51Z",
   "waiting_on": [
     {
       "what": "org-dec00043: pin his own signing key as m330f3fd's trust root (he writes it himself)",
@@ -96,12 +96,13 @@
       "id": "org-task0036",
       "what": "A personal vault per user (Dinis's note crm-ux-017)",
       "from": "cl-1.conductor.crm",
-      "state": "steps 1 to 3 built by vault-app (3 with conductor); patch R adds browsers' public keys; Dinis's two answers pending",
+      "state": "steps 1 to 4 built by vault-app (3 and 4 with conductor); patch R (browsers' public keys) and S (rotation) sent; Dinis's two answers pending",
       "files": [
         "ontology/2026-12-01-org-task0036-personal-vault.md",
         "ontology/patches/F-2026-12-01-personal-vault-schemas-on-d0a5d16.patch",
         "ontology/patches/H-2026-12-01-browsers-recovered-at-on-9466baf.patch",
-        "ontology/patches/R-2026-12-01-browser-public-keys-on-a16df55.patch"
+        "ontology/patches/R-2026-12-01-browser-public-keys-on-a16df55.patch",
+        "ontology/patches/S-2026-12-01-rotate-personal-vault-on-e5706ff.patch"
       ]
     },
     {

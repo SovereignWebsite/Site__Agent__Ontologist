@@ -91,3 +91,10 @@ The team never holds a copy: no maestro, no conductor, no Dinis. It is **not a C
 - **The fix:** [patch R](patches/R-2026-12-01-browser-public-keys-on-a16df55.patch) adds optional `sign` and `encrypt` (public SPKI PEM) per browser. vault-app wires the check.
 - **The limit:** a verified signature proves the code came from a key listed in that vault, not that the vault is the person's. Whoever crafts a vault can list their own key. So the person still compares the signer's fingerprint with their other browser, which vault-app does as "I brought this from my own browser".
 - **Later:** a `crm.vouch/1` for the person's browser keys, in the team vault, could anchor it.
+
+## Rotation (1 Dec 2026, for cl-1.crm.vault-app's step 4)
+- **The model:** [patch S](patches/S-2026-12-01-rotate-personal-vault-on-e5706ff.patch).
+  - `rotatePersonalFiles(p, { at, by_fp, token? })` gives the new vault's files, `seal_to` (the active browsers to seal its key to) and `exposed`.
+  - `movedFiles(p, { to, at, by_fp })` gives the old vault's manifest with `moved_to` and `moved_at`, and its `keys/vaults.json` and `keys/tokens.json` removed.
+- **"Emptied" means exactly that:** a vault keeps its history, so the lost browser, which held the old key, can still read the old keychain and token there. Rotation protects what is added from now on.
+- **What stays exposed:** the team vaults in the keychain, until their keepers rotate them, and the old token, until it is replaced at the vault service. The page must say so, from `exposed`.

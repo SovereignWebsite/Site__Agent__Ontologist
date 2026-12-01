@@ -1,0 +1,157 @@
+From f1b76cf337355ebdcc3fc8fd86a4fdf0774a88da Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 14:51:44 +0000
+Subject: [PATCH] crm/model: rotating a personal vault, rotatePersonalFiles and
+ movedFiles (org-task0036)
+
+For cl-1.crm.vault-app's step 4. Two steps, because the new vault's id is
+known only once it exists: rotatePersonalFiles gives the new vault's first
+files (owner, keychain, settings and token carried; the browsers still active
+re-listed, the rotating one first) plus seal_to (the browsers to seal the new
+key to) and exposed (the team vaults and the token the lost browser saw);
+movedFiles gives the old vault's last change, manifest moved_to and moved_at,
+and its keychain and tokens files removed. "Emptied" means that: a vault's
+history keeps every version, so the lost browser can still read the old
+keychain there; rotation protects what is added from now on, and the page
+says what stays exposed. crm.personal/1 takes moved_to and moved_at.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs                     | 35 ++++++++++++++++++++++
+ crm/model/schemas/crm.personal-1.json | 11 ++++++-
+ crm/tests/rotate.test.mjs             | 43 +++++++++++++++++++++++++++
+ 3 files changed, 88 insertions(+), 1 deletion(-)
+ create mode 100644 crm/tests/rotate.test.mjs
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index 1acd223..40c40ab 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -367,6 +367,7 @@ export function checkPersonal(files) {
+     if (typeof m.owner !== 'string' || !m.owner.trim()) e.push('manifest: no owner');
+     if (m.person != null && !PLAIN_ID.test(m.person)) e.push('manifest: person is not a plain id');
+     if (!ISO.test(m.created_at || '')) e.push('manifest: created_at is not an ISO time');
++    if (m.moved_to != null && (!VAULT_ID.test(m.moved_to) || !ISO.test(m.moved_at || ''))) e.push('manifest: moved_to needs a vault id and moved_at an ISO time');
+   }
+   const b = p.browsers;
+   if (!b || b.__bad || b.schema !== 'crm.browsers/1' || !Array.isArray(b.browsers) || !b.browsers.length) e.push('browsers: not crm.browsers/1 with at least one browser');
+@@ -455,6 +456,40 @@ export function browserFile(p, { add = null, revoke = null, by_fp, recovery = fa
+ }
+ // Is this browser (by signing fingerprint) on the list and not revoked? A revoked browser drops its cached keys.
+ export const browserActive = (p, fp) => activeBrowsers(p).some((b) => b.fp === fp);
++
++// Rotation: cutting a lost or stolen browser off for good (org-task0036; cl-1.crm.vault-app asked for the helper). Two
++// steps, because the new vault's id is known only once it exists:
++//   1. rotatePersonalFiles(p, { at, by_fp, token? }): the NEW vault's first files. Same owner and person; the keychain,
++//      settings and token carried across (a new token is better: pass it); me/browsers.json lists the browsers still
++//      active in the old vault (revoke the lost one first), so the page can seal the new key to each. by_fp must be one.
++//   2. movedFiles(p, { to, at, by_fp }): the OLD vault's last change. Its manifest says moved_to <new id> and moved_at,
++//      so honest browsers follow it, and its keychain and tokens files are removed (text null).
++// What rotation does NOT do, said to the person on the page: a vault's history keeps every version, so the lost browser,
++// which held the old key, can still read the old keychain and token in that history. Rotation protects what is added
++// from now on. The team vaults whose keys were in the keychain stay open to it until their keepers rotate them, and the
++// old SG/Send token until it is replaced at the vault service. `exposed` lists both, for the page to show.
++export function rotatePersonalFiles(p, { at, by_fp, token = '' }) {
++  if (!(at = wIso(at))) throw new Error('needs the time, as an ISO time');
++  if (!p?.manifest || p.manifest.schema !== 'crm.personal/1') throw new Error('not a personal vault');
++  if (p.manifest.moved_to) throw new Error(`this vault has already moved to ${p.manifest.moved_to}`);
++  const active = activeBrowsers(p), me = active.find((b) => b.fp === by_fp);
++  if (!me) throw new Error('only a browser on this vault\'s list can rotate it');
++  const files = personalVaultFiles({ owner: p.manifest.owner, person: p.manifest.person ?? null, at, browser: { ...me, label: me.label }, vaults: (p.keychain?.vaults || []).map((x) => ({ ...x, added_at: x.added_at })),
++    token: token || p.tokens?.sg_send?.token || '', settings: p.settings || {} });
++  // Every browser still active, as it was (keys included), the rotating one first.
++  const keep = [me, ...active.filter((b) => b.fp !== by_fp)].map(({ revoked_at, ...b }) => b);
++  const i = files.findIndex((f) => f.path === 'me/browsers.json');
++  files[i] = { path: 'me/browsers.json', text: pj({ schema: 'crm.browsers/1', browsers: keep }) };
++  return { files, seal_to: keep.filter((b) => b.fp !== by_fp).map((b) => ({ fp: b.fp, enc_fp: b.enc_fp, label: b.label })),
++    exposed: { team_vaults: (p.keychain?.vaults || []).map((x) => x.id), token: !!p.tokens?.sg_send && !token } };
++}
++export function movedFiles(p, { to, at, by_fp }) {
++  if (!(at = wIso(at))) throw new Error('needs the time, as an ISO time');
++  if (!VAULT_ID.test(to || '')) throw new Error(`"${to}" is not a vault id`);
++  if (!browserActive(p, by_fp)) throw new Error('only a browser on this vault\'s list can move it');
++  const m = { ...p.manifest, moved_to: to, moved_at: at };
++  return [{ path: 'manifest.json', text: pj(m) }, { path: 'keys/vaults.json', text: null }, ...(p.tokens ? [{ path: 'keys/tokens.json', text: null }] : [])];
++}
+ // A sealed personal-vault key is kept only if the browser that sealed and signed it is on the vault's list, not revoked,
+ // once the vault is open; otherwise the key is discarded.
+ export const acceptsSealedFrom = (p, signer_fp) => FP.test(signer_fp || '') && browserActive(p, signer_fp);
+diff --git a/crm/model/schemas/crm.personal-1.json b/crm/model/schemas/crm.personal-1.json
+index 185eb5e..e2876d2 100644
+--- a/crm/model/schemas/crm.personal-1.json
++++ b/crm/model/schemas/crm.personal-1.json
+@@ -6,7 +6,7 @@
+   "x-crm": {
+     "path": "manifest.json",
+     "status": "current (org-task0036)",
+-    "model": "Site__Tool__CRM crm/model/crm.mjs personalVaultFiles, readPersonal, checkPersonal",
++    "model": "Site__Tool__CRM crm/model/crm.mjs personalVaultFiles, readPersonal, checkPersonal, rotatePersonalFiles, movedFiles",
+     "read_as_same": [],
+     "key": "the file name",
+     "vault": "the person's personal vault only"
+@@ -59,6 +59,15 @@
+           }
+         }
+       }
++    },
++    "moved_to": {
++      "type": "string",
++      "pattern": "^[a-z0-9]{8}$",
++      "description": "this vault was rotated: the person's personal vault is now this one (movedFiles)"
++    },
++    "moved_at": {
++      "type": "string",
++      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$"
+     }
+   }
+ }
+diff --git a/crm/tests/rotate.test.mjs b/crm/tests/rotate.test.mjs
+new file mode 100644
+index 0000000..a1d106d
+--- /dev/null
++++ b/crm/tests/rotate.test.mjs
+@@ -0,0 +1,43 @@
++// Rotating a personal vault (org-task0036; for cl-1.crm.vault-app): the new vault's files, the old vault marked
++// moved_to and stripped of its key files, and what stays exposed. Made-up keys built from parts. By cl-1.crm.ontologist.
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import * as C from '../model/crm.mjs';
++
++const AT = '2026-12-01T15:00:00Z', fp = (c) => 'sha256:' + c.repeat(16), key = (c) => ['made', 'up', 'vault', 'key', c.repeat(20)].join('-');
++const start = () => {
++  const files = Object.fromEntries(C.personalVaultFiles({ owner: 'Pat Example', person: 'p-pat', at: AT, browser: { fp: fp('1'), enc_fp: fp('2'), label: 'Laptop (made up)' },
++    vaults: [{ id: 'abcd1234', role: 'team', key: key('a') }], token: key('t'), settings: { theme: 'dark' } }).map((f) => [f.path, f.text]));
++  let p = C.readPersonal(files);
++  files['me/browsers.json'] = C.browserFile(p, { add: { fp: fp('3'), enc_fp: fp('4'), label: 'Phone (made up)' }, by_fp: fp('1'), at: AT }).text; p = C.readPersonal(files);
++  files['me/browsers.json'] = C.browserFile(p, { add: { fp: fp('5'), enc_fp: fp('6'), label: 'Lost tablet (made up)' }, by_fp: fp('1'), at: AT }).text; p = C.readPersonal(files);
++  files['me/browsers.json'] = C.browserFile(p, { revoke: fp('5'), by_fp: fp('1'), at: AT }).text;
++  return files;
++};
++
++test('rotation: a new vault with the keychain and the active browsers, the old one marked moved', () => {
++  const files = start(), p = C.readPersonal(files);
++  const r = C.rotatePersonalFiles(p, { at: AT, by_fp: fp('1') });
++  const next = Object.fromEntries(r.files.map((f) => [f.path, f.text])), q = C.readPersonal(next);
++  assert.deepEqual(C.checkPersonal(next), []);
++  assert.deepEqual(q.browsers.browsers.map((b) => b.label), ['Laptop (made up)', 'Phone (made up)'], 'the revoked browser is not carried');
++  assert.deepEqual(q.keychain.vaults.map((v) => v.id), ['abcd1234']);
++  assert.equal(q.settings.theme, 'dark'); assert.equal(q.manifest.person, 'p-pat');
++  assert.deepEqual(r.seal_to.map((b) => b.fp), [fp('3')]);
++  assert.deepEqual(r.exposed, { team_vaults: ['abcd1234'], token: true });
++  assert.equal(C.rotatePersonalFiles(p, { at: AT, by_fp: fp('1'), token: key('n') }).exposed.token, false, 'a new token is not exposed');
++  // The old vault: manifest moved_to, key files removed.
++  const old = C.movedFiles(p, { to: 'efgh5678', at: AT, by_fp: fp('1') });
++  assert.deepEqual(old.map((f) => [f.path, f.text === null]), [['manifest.json', false], ['keys/vaults.json', true], ['keys/tokens.json', true]]);
++  const after = { ...files }; for (const f of old) if (f.text === null) delete after[f.path]; else after[f.path] = f.text;
++  assert.deepEqual(C.checkPersonal(after), []);
++  assert.equal(C.readPersonal(after).manifest.moved_to, 'efgh5678');
++  assert.throws(() => C.rotatePersonalFiles(C.readPersonal(after), { at: AT, by_fp: fp('1') }), /already moved to efgh5678/);
++});
++
++test('only a listed, active browser rotates or moves; a bad target is refused', () => {
++  const p = C.readPersonal(start());
++  assert.throws(() => C.rotatePersonalFiles(p, { at: AT, by_fp: fp('5') }), /only a browser on this vault's list/, 'the revoked one cannot');
++  assert.throws(() => C.movedFiles(p, { to: 'NOPE', at: AT, by_fp: fp('1') }), /not a vault id/);
++  assert.throws(() => C.movedFiles(p, { to: 'efgh5678', at: AT, by_fp: fp('9') }), /only a browser/);
++});
