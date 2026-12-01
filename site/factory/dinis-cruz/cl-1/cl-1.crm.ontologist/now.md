@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 17:27Z UTC.
+Updated 2026-12-01 18:23Z UTC.
 
 ## Done
+
+- **Held for the next hourly patches:** AL at about 18:28 (a page record's `next` becomes `design_next`, eleven records renamed; what counts as a decision's priority, after cl-1.crm.decisions found 00045 and 00046 set from words about a bug), then AM at about 19:28 (`crm.ux/1`, a person's CRM UX, org-task0044, with design's agreed shape: `uxFor`, `uxProposal`, a closed feature list). 216 of 216, no drift, on dev 035ea8e.
 
 - **Patch AK sent** (17:27 UTC, early because it unblocks cl-1.crm.pm's first task, org-task0078), on dev 0c8e4a4: [AK](ontology/patches/AK-2026-12-01-taskfile-done-when-on-0c8e4a4.mbox), `taskFile` writes `done_when` and keeps it through a move. 208 of 208, no drift, alone and with AJ.
 
