@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 13:51Z UTC.
+Updated 2026-12-01 13:55Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -14,9 +14,10 @@ Updated 2026-12-01 13:51Z UTC.
 
 - **Landed:** patch C as `55206c3` (drift check in CI).
 - **Landed:** the org-task0025 model as `3c1b259` (conductor split the fake key header into two strings, `63ebef2`). Rule kept: test literals that look like keys are built from parts.
-- **org-task0025**: [patch E](ontology/patches/E-2026-12-01-comment-initiative-schemas-on-35e8ac7.patch) on `35e8ac7`, with the schemas and drift comparisons for comments and initiatives. 73 of 73 tests pass, no drift, leak scan OK.
+- **Landed:** patch E as `73b1216` (comment and initiative schemas, drift comparisons; 75 of 75 tests).
+- **org-task0036**: [the personal vault spec](ontology/2026-12-01-org-task0036-personal-vault.md). It covers what lives there (keychain, token, browsers, settings, notes), creation with a recovery key shown once, finding it again on a new browser by a sealed code from an old one, revocation, and the passkey once per browser session (org-task0035). Five proposed schemas.
 - **org-task0030**: the graph joins on ids only, now that crm.design (c5b958f) and the librarian (b4312e3) added them: 21 issues, 20 principles, 133 edges. [First reading](ontology/notes-graph/README.md).
 
 ## Open
-- Conductor lands E. The screens go to admin-dev with the glossary names.
+- Conductor and Dinis: org-task0036's open questions. cl-1.crm.vault-app builds it.
 - Stored-data renames are with Dinis, via conductor.

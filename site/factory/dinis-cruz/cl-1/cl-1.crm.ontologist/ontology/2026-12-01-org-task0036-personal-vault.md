@@ -1,0 +1,74 @@
+# org-task0036: a personal vault per user
+
+For cl-1.conductor.crm; cl-1.crm.vault-app builds it. From Dinis's note crm-ux-017 ("we most likely will need to also add a personal vault per user"; principle `p-personal-data-in-personal-vault`: each person's sensitive data lives in a vault only they hold), with crm-ux-016 (passkey on every load) and crm-ux-018 (Google sign-in) beside it. Read against `work/crm.dev.a` `73b1216`: `crm/site/me.js`, `crm/site/vault.js`, `src/app/pki.js`.
+
+## What exists today
+- **The browser key** (`pki.js identity`): RSA-OAEP 4096 and ECDSA P-256, private halves not extractable, kept in this browser's IndexedDB. It survives a restart.
+- **Secrets sealed to it** (`keep` / `recall`): vault keys (`vault:<id>`), the list of vaults (`vaults`), the SG/Send token (`token:sg-send`). All live only in that one browser's IndexedDB.
+- **The passkey** (`me.js unlock`): a lock in front of the browser key, asked once per tab. It proves the person is present; it encrypts nothing.
+- **"Start a personal CRM vault"**: a CRM vault (`crm.vault/1`) for one person's own contacts. That is a CRM, not the personal vault meant here.
+
+**The gap:** everything a person holds is in one browser's IndexedDB. Clearing site data, a new laptop, or the phone as well as the laptop: each loses or lacks it. Nothing lists the browsers that hold a person's keys, so none can be revoked.
+
+## What the personal vault is
+One sgit vault per person on the vault service (`dev.send.sgraph.ai`), like any other. Its vault key is held only by that person:
+- sealed to each of their browser keys;
+- plus a recovery key shown to them once at creation.
+
+The team never holds a copy: no maestro, no conductor, no Dinis. It is **not a CRM vault**: the CRM pages never write records into it.
+
+## What lives there
+
+| Path | Schema | What | Sensitive? |
+|---|---|---|---|
+| `manifest.json` | `crm.personal/1` | `{ schema, owner (display name), person? (their person id in a team vault), created_at, created_by }` | no |
+| `me/browsers.json` | `crm.browsers/1` | each browser that holds this vault: `{ fp (signing fingerprint), enc_fp, label ("Dinis's laptop, Chrome"), added_at, added_by_fp, passkey (bool), revoked_at? }` | no (public keys only) |
+| `keys/vaults.json` | `crm.keychain/1` | the vaults this person holds: `{ vaults: [{ id, name, role ('team' / 'crm' / 'twin'), key, added_at, from? (who sealed it) }] }` | **yes** |
+| `keys/tokens.json` | `crm.tokens/1` | `{ sg_send?: { token, added_at } }`: the vault service token, today only in IndexedDB | **yes** |
+| `settings.json` | `crm.settings/1` | `{ last_vault?, design?, theme?, today?: {...} }`: what `localStorage` holds today, plus the design and theme choice of crm-ux-005 | no |
+| `notes/<date>-<slug>.md` | none | the person's own notes | yes |
+
+- **Keys are canonical in the vault.** IndexedDB (`keep`) becomes a cache of `keys/vaults.json` for speed and offline use. On a mismatch the vault wins, and a browser whose `fp` is marked `revoked_at` drops its cache.
+- **Never in it:** private keys (the browser keys are not extractable; that is the point), anyone else's personal data, confidential vault contents (only their keys).
+
+## How it is created
+1. **When:** on the You page, "Set up your vault", the first time a person is logged in and has a vault service token. Never automatic, and never before log-in.
+2. **Files:** the site calls the model's `personalVaultFiles({ owner, at, browser })` (pure, in `crm.mjs`). It returns the first files: the manifest, `me/browsers.json` with this browser, an empty `keys/vaults.json` pre-filled from what IndexedDB already holds, and `settings.json` from `localStorage`.
+3. **Write:** `vault.js` creates the vault (as `createCrmVault` does, with the person's token) and writes those files in one commit.
+4. **Seal:** the site seals the vault key to this browser (`keep(id, 'vault:personal', key)`).
+5. **Recovery key:** the site shows the vault key **once**, as the recovery key: text and a QR, with "Keep this somewhere safe. Without it and without one of your browsers, nobody can open this vault, including the team." The person confirms they kept it. The passkey is asked first, if there is one.
+
+## How it is found again
+
+| Situation | What happens |
+|---|---|
+| Same browser | `recall('vault:personal')` gives the key; open it. The id is in `localStorage` as `crm.personal` (an id, not a secret). |
+| A second browser or device | The new browser logs in and shows its public key as a QR (it does this today). In a browser that already holds the vault: You page, "Add a browser", scan. The old browser seals the personal vault key to the new key (a pki.sgit.ai sealed code, signed by the old browser's key) and adds the new browser to `me/browsers.json`. The new browser opens the sealed code. It accepts it only if, once the vault is open, `me/browsers.json` lists the signer's `fp`; otherwise it discards the key. |
+| Every browser lost | The recovery key opens the vault in a fresh browser, which then adds itself to `me/browsers.json`. |
+| A browser lost or stolen | From any other browser: "Remove", which sets `revoked_at` on it. To cut it off for good, rotate: a new personal vault, keys copied across, the old one emptied. The model gives the files; the page asks for the passkey first. |
+| A team vault key sealed to this person (by maestro or Dinis) | Opened as today (`receive`), then added to `keys/vaults.json`, so every browser of theirs gets it. |
+
+## The passkey (org-task0035) and Google sign-in (crm-ux-018)
+- **Passkey once per browser session, not every load.** After a passkey success, mark the session unlocked:
+  - in `sessionStorage` for this tab;
+  - shared to other open tabs by `BroadcastChannel`;
+  - with a time limit of the browser session, or 8 hours, whichever comes first.
+
+  Sensitive steps ask again whatever the mark says: showing the recovery key, adding or removing a browser, opening a confidential vault, sealing, sending. The personal vault is not where the passkey lives (the credential id is not a secret and stays in `localStorage`), but `me/browsers.json` records which browsers have one. Later option: the WebAuthn PRF extension can derive a key from the passkey to wrap the vault key, so a stolen unlocked browser profile is not enough. That needs browser support checks first.
+- **Google sign-in** can add `verified: [{ kind: 'google', email, at }]` to the manifest later. It is a second factor for the team's view of who this is. It is never a key to the vault.
+
+## Model and checks (for cl-1.crm.vault-app)
+- `crm.mjs`:
+  - `personalVaultFiles`, `checkPersonal(files)`;
+  - `keychainFile(v, { add, remove })`;
+  - `browserFile(v, { add, revoke })`;
+  - `VAULT_SCHEMAS['crm.personal/1'] = { writable: false }`, so the CRM pages never treat it as a CRM vault.
+- **Schemas:** `crm.personal/1`, `crm.browsers/1`, `crm.keychain/1`, `crm.tokens/1` and `crm.settings/1`, drafted in [schemas/](schemas/) as proposed. They move beside the model when it lands, and the drift check covers them.
+- **Tests with made-up keys:** creation; adding a browser; a sealed code from a browser not on the list is refused; revoke; recovery.
+- **Leak scan:** keychain and token values must never appear in a test or a log. Build key-shaped test strings from parts.
+
+## Open questions for conductor.crm (some are Dinis's)
+1. **One personal vault per person, or per person per device group** (work and home)? I recommend one per person.
+2. **The recovery key:** shown once and kept by the person only (recommended). Splitting it with a trusted second person would be the alternative. That is Dinis's call, since it touches who can ever open a person's data.
+3. **The SG/Send token:** should it live in the vault (proposed), or stay per browser? In the vault, it follows the person to new devices; that is the same trust as the vault keys beside it.
+4. **Existing "personal CRM vaults"** (role `personal` in `me.js vaults()`): rename the role to `crm` in the keychain, so "personal" means only this vault. That is a label change, no stored-data migration beyond each person's own keychain.

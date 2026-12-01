@@ -47,6 +47,10 @@ The words users see, what each means, and where it lives in the model. Kept by c
 | **Booked** | A task with a fixed time, not yet done; a call with an agreed time | `task.scheduled_for`; `call.booked` |
 | **Tagged** | People (agents included) named on a task, initiative or comment, so they are told | `tagged` (person ids); shown by `taggedIn` |
 | **Claimed** | A task someone took on: owner set to them | `task.owner`, `task.owner_id`, a history line |
+| **Personal vault** | One vault per person, held only by them: their vault keys, token, browsers and settings (proposed, org-task0036). Not a CRM vault | `crm.personal/1` |
+| **Recovery key** | The personal vault's key, shown once at creation for the person to keep; nobody else holds it | (not stored) |
+| **Your browsers** | The browsers that hold a person's personal vault, each by its key's fingerprint; one can be removed | `crm.browsers/1` |
+| **Personal CRM vault** | A CRM a person keeps for their own contacts (a `crm.vault/1`); in the keychain its role is `crm`, so "personal" means only the personal vault | `crm.vault/1` |
 | **Today** | What to do now, and the CRM's numbers | derived (`theDay`, `dashboard`) |
 | **Unlinked threads** | Mail threads not yet tied to a company | derived |
 | **Type of company** | Prospect, customer, investor, partner, event, community, other | `org.kind` |

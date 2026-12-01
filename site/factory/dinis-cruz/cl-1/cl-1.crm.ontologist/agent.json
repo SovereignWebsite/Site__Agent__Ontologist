@@ -27,12 +27,12 @@
     "project": "AgentiCCells/AgentiCCells__Cell__Email (work/crm.dev.a, crm/model/crm.mjs); read only from a public clone, not attached"
   },
   "state": "working",
-  "updated": "2026-12-01T13:51Z",
+  "updated": "2026-12-01T13:55Z",
   "waiting_on": [
     {
-      "what": "Landing patch E (comment and initiative schemas, drift comparisons)",
+      "what": "org-task0036's four open questions (two are Dinis's: the recovery key, and one vault per person)",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T13:49Z"
+      "since": "2026-12-01T13:55Z"
     },
     {
       "what": "Stored-data renames (paused to parked, waits values, moving org-task items)",
@@ -62,7 +62,7 @@
     {
       "id": "org-task0025",
       "what": "Lead follow-up workflow in nine steps",
-      "state": "model landed as 3c1b259 (fix 63ebef2, 35e8ac7); patch E (schemas and drift comparisons) sent on 35e8ac7; screens with admin-dev",
+      "state": "done: model 3c1b259, schemas and drift comparisons 73b1216; screens with admin-dev",
       "files": [
         "ontology/2026-12-01-org-task0025-lead-follow-up.md",
         "ontology/patches/E-2026-12-01-comment-initiative-schemas-on-35e8ac7.patch"
@@ -74,6 +74,15 @@
       "state": "graph joins on ids only, nothing derived: 22 issues, 138 edges (ledger 118f919, guide b4312e3)",
       "files": [
         "ontology/notes-graph/"
+      ]
+    },
+    {
+      "id": "org-task0036",
+      "what": "A personal vault per user (Dinis's note crm-ux-017)",
+      "from": "cl-1.conductor.crm",
+      "state": "spec and proposed schemas sent; cl-1.crm.vault-app builds",
+      "files": [
+        "ontology/2026-12-01-org-task0036-personal-vault.md"
       ]
     }
   ]
