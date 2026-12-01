@@ -28,7 +28,7 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T16:20Z",
+  "updated": "2026-12-01T16:23Z",
   "waiting_on": [
     {
       "what": "Landing AH and design's nine page records (AD-AE, AF, AG landed: 6b71566, d8a1150, 5258367, ae6738e; dev 3ed7ef3)",
@@ -97,7 +97,7 @@
     {
       "id": "org-task0030",
       "what": "Graph and schema of Dinis's design and bug notes",
-      "state": "graph rebuilt with the 10 page records and link verbs both ways: 181 links, 4 records joined to notes; gaps sent to librarian and design",
+      "state": "principle gap closed (librarian 8c19259); graph 186 links (e568ca8); open: pages with no record (/app/#/me on dev when onboarding's record lands, /app/#/open)",
       "files": [
         "ontology/notes-graph/"
       ]
@@ -246,7 +246,7 @@
       "id": "org-task0072",
       "what": "ux_level, evidence and components on crm.page-workflow/1 (design's levels, from Dinis)",
       "from": "cl-1.conductor.crm, cl-1.crm.pm",
-      "state": "landed in AC (08ae83e); design's shapes in AD",
+      "state": "done: AB (08ae83e) and AD (6b71566) on dev; design's nine records on dev and passing",
       "files": [
         "ontology/patches/AC-2026-12-01-flat-items-and-page-levels-on-0296c1d.mbox"
       ]
@@ -273,7 +273,7 @@
     {
       "id": "next hourly patch",
       "what": "held for the next hourly patch: a test that a new decision goes to crm/decisions/ without the board layout (the lander's gap)",
-      "state": "written locally on ontologist/next; sent at the next hour, rebased on conductor's head"
+      "state": "held for about 17:10 UTC (reminder set): the decision-path test"
     }
   ],
   "abp": {
