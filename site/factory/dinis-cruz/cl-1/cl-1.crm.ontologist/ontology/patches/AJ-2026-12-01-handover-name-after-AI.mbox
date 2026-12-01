@@ -1,0 +1,126 @@
+From f71601430e371b20162997fbc2b4dc74d0e7a7bf Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 17:23:30 +0000
+Subject: [PATCH] crm/model: a hand-over in For you may carry the vault's
+ display name (a generic team label, display only)
+
+cl-1.crm.onboarding, agreed by cl-1.crm.vault-app (1 Dec 2026, about 17:21 UTC; org-task0063): the self-serve
+join's state R (admin-dev (3)) can only say "Open your vault", since the name is unknown until it opens.
+
+crm.for-you/1 items gain an optional name, allowed only when kind is handover: plain text, 1 to 60
+characters, no surrounding space, and nothing that looks like an address, link or markup. The file is public
+beside the browser's fingerprint, so the schema's description and the model's comment say only a generic team
+label (e.g. "CRM team") belongs there, never a customer's, prospect's or person's name, and to leave it out
+when in doubt. A name cannot be told from a team label by a pattern, so that rule is for the writer.
+
+The test that a name on a hand-over is refused (from when For you held nothing readable) now checks the new
+rule. The schema's condition is written as if/else inside allOf, without not, which the drift check's
+validator does not read; the schema and checkForYou agree on the four cases tried.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs                    | 13 +++++++++--
+ crm/model/schemas/crm.for-you-1.json | 32 +++++++++++++++++++++++++++-
+ crm/tests/join.test.mjs              |  8 ++++++-
+ 3 files changed, 49 insertions(+), 4 deletions(-)
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index bf3f039..0b1907b 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -1587,8 +1587,13 @@ export const joinMatches = (x, code) => !!x?.bundle?.signing_fingerprint && Stri
+ // crm.for-you/1 { schema, about, items: [{ id, sealed_at, needed_by?, sealed, kind? }] }, and the list of browsers that
+ // have any, for/index.json, crm.for-you.index/1 { schema, about, fingerprints: ['sha256-<16 hex>'] }. An item's kind is
+ // 'decision' (a decision request; the default when absent) or 'handover' (a sealed vault key from the self-serve join,
+-// org-task0063), so the page knows what waits without opening it. Only fingerprints and sealed codes: nothing readable.
++// org-task0063), so the page knows what waits without opening it. Only fingerprints and sealed codes: nothing readable,
++// except a hand-over's optional name: the vault's display name for the pickup screen (state R), display only
++// (cl-1.crm.onboarding, agreed by cl-1.crm.vault-app, 1 Dec 2026). The file is public beside the browser's fingerprint,
++// so the name is a generic team label ("CRM team"), never a customer's, prospect's or person's name; leave it out when in
++// doubt. Plain text, 1 to 60 characters, no address, link or markup.
+ export const FOR_YOU_KINDS = ['decision', 'handover'];
++export const FOR_YOU_NAME = /^(?!.*(?:@|:\/\/|[<>]))[^\u0000-\u001f\u007f]{1,60}$/;
+ export function checkForYou(list) {
+   const e = [];
+   if (!list || list.schema !== 'crm.for-you/1') return ['for-you: schema is not crm.for-you/1'];
+@@ -1597,12 +1602,16 @@ export function checkForYou(list) {
+   const ids = new Set();
+   list.items.forEach((it, n) => {
+     const at = `for-you item ${it?.id ?? n}:`;
+-    for (const k of Object.keys(it || {})) if (!['id', 'sealed_at', 'needed_by', 'sealed', 'kind'].includes(k)) e.push(`${at} field ${k} is not allowed`);
++    for (const k of Object.keys(it || {})) if (!['id', 'sealed_at', 'needed_by', 'sealed', 'kind', 'name'].includes(k)) e.push(`${at} field ${k} is not allowed`);
+     if (!/^[A-Za-z0-9._-]{1,120}$/.test(it?.id || '')) e.push(`${at} id is not an id`); else if (ids.has(it.id)) e.push(`${at} listed twice`); else ids.add(it.id);
+     if (!ISO.test(it?.sealed_at || '')) e.push(`${at} sealed_at is not an ISO time`);
+     if (it?.needed_by != null && !DAYISH.test(it.needed_by)) e.push(`${at} needed_by is not a day or an ISO time`);
+     if (typeof it?.sealed !== 'string' || !it.sealed) e.push(`${at} no sealed code`);
+     if (it?.kind != null && !FOR_YOU_KINDS.includes(it.kind)) e.push(`${at} kind is not ${FOR_YOU_KINDS.join(' or ')}`);
++    if (it?.name != null) {
++      if (it.kind !== 'handover') e.push(`${at} name is only for a hand-over`);
++      else if (typeof it.name !== 'string' || !FOR_YOU_NAME.test(it.name) || it.name.trim() !== it.name) e.push(`${at} name is not plain text of 1 to 60 characters (no address, link or markup)`);
++    }
+   });
+   return e;
+ }
+diff --git a/crm/model/schemas/crm.for-you-1.json b/crm/model/schemas/crm.for-you-1.json
+index 09ff584..a7b8f78 100644
+--- a/crm/model/schemas/crm.for-you-1.json
++++ b/crm/model/schemas/crm.for-you-1.json
+@@ -57,8 +57,38 @@
+               "decision",
+               "handover"
+             ]
++          },
++          "name": {
++            "type": "string",
++            "minLength": 1,
++            "maxLength": 60,
++            "pattern": "^(?!.*(?:@|:\\/\\/|[<>]))[^\\u0000-\\u001f\\u007f]{1,60}$",
++            "description": "A hand-over only: the vault's display name for the pickup screen, display only. This file is public beside the browser's fingerprint, so only a generic team label (e.g. \"CRM team\") belongs here, never a customer's, prospect's or person's name; leave it out when in doubt."
++          }
++        },
++        "allOf": [
++          {
++            "$comment": "name only on a hand-over (written without not, which the drift check's validator does not read)",
++            "if": {
++              "properties": {
++                "kind": {
++                  "const": "handover"
++                }
++              },
++              "required": [
++                "kind"
++              ]
++            },
++            "then": {},
++            "else": {
++              "properties": {
++                "name": {
++                  "pattern": "^$"
++                }
++              }
++            }
+           }
+-        }
++        ]
+       }
+     }
+   }
+diff --git a/crm/tests/join.test.mjs b/crm/tests/join.test.mjs
+index 8fbd3f7..e3be4a1 100644
+--- a/crm/tests/join.test.mjs
++++ b/crm/tests/join.test.mjs
+@@ -33,6 +33,12 @@ test('For you lists decision requests and hand-overs, by kind, sealed only', ()
+     { id: 'handover-m330', sealed_at: '2026-12-01T15:31:00Z', needed_by: null, sealed: 'sealed-code-made-up', kind: 'handover' }] };
+   assert.deepEqual(crm.checkForYou(list), []);
+   assert.match(crm.checkForYou({ ...list, items: [{ ...list.items[1], kind: 'key' }] }).join(), /kind is not decision or handover/);
+-  assert.match(crm.checkForYou({ ...list, items: [{ ...list.items[1], name: 'Pat' }] }).join(), /field name is not allowed/);
++  assert.match(crm.checkForYou({ ...list, items: [{ ...list.items[1], label: 'x' }] }).join(), /field label is not allowed/);
++  // A hand-over's name: the vault's display name for state R, a generic team label only (cl-1.crm.onboarding and
++  // cl-1.crm.vault-app, 1 Dec 2026). The file is public, so nothing that looks like an address, link or markup.
++  assert.deepEqual(crm.checkForYou({ ...list, items: [{ ...list.items[1], name: 'CRM team' }] }), []);
++  assert.match(crm.checkForYou({ ...list, items: [{ ...list.items[0], name: 'CRM team' }] }).join(), /name is only for a hand-over/);
++  for (const bad of ['', 'x'.repeat(61), 'pat@example.org', 'https://example.org', '<b>CRM</b>', ' CRM team', 'CRM\nteam'])
++    assert.match(crm.checkForYou({ ...list, items: [{ ...list.items[1], name: bad }] }).join(), /name is not plain text/, JSON.stringify(bad));
+   assert.match(crm.checkForYou({ ...list, items: [list.items[0], list.items[0]] }).join(), /listed twice/);
+ });

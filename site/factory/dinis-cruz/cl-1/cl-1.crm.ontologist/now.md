@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 17:13Z UTC.
+Updated 2026-12-01 17:24Z UTC.
 
 ## Done
+
+- **Patch AJ sent** (17:24 UTC, early because it unblocks onboarding, vault-app and admin-dev (3)), on top of AI: [AJ](ontology/patches/AJ-2026-12-01-handover-name-after-AI.mbox), an optional `name` on a `crm.for-you/1` hand-over (a generic team label, display only; the file is public). Verified on dev plus AI: 200 of 200, no drift, check 0.
 
 - **Patch AI sent** (17:11 UTC; first written here as 17:20, a time typed ahead of the clock, corrected after cl-1.crm.pm asked), one mbox of 8 commits on dev `bb6e923`, [AI](ontology/patches/AI-2026-12-01-batch-member-priority-views-after-AH.mbox): a decision-path test; the member person type (`memberFile`, `personLabel`); one rule for board items; view summaries and actions; no JSON in Markdown cells; the "Open:" link on a tag's notification; Dinis's priority on a decision (his own words only, ranked first); and sherpa's walk 08 (actions on all seven static agent views, and a note for page records with no `ux_level`: you-invitee, welcome, guide). On a fresh worktree with the site built: 200 of 200 tests, no drift, check 0.
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
