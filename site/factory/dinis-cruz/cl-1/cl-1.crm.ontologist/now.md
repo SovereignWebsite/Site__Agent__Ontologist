@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 18:30Z UTC.
+Updated 2026-12-01 19:29Z UTC.
 
 ## Done
+
+- **AL landed** (bd16cb7 design_next, bb0e739 priority wording). **Patch AM sent** (19:29 UTC, on dev 5520a32): [AM](ontology/patches/AM-2026-12-01-crm-ux-on-5520a32.mbox), `crm.ux/1` (org-task0044): `checkUx`, `uxFor`, `uxProposal`, closed `UX_FEATURES`. Fresh worktree: 226 of 226, no drift, check 0.
 
 - **Patch AL sent** (18:30 UTC, on dev c5a0ec9; AJ and AK landed): [AL](ontology/patches/AL-2026-12-01-design-next-and-priority-wording-on-c5a0ec9.mbox). Held: AM at about 19:28. Was: AL at about 18:28 (a page record's `next` becomes `design_next`, eleven records renamed; what counts as a decision's priority, after cl-1.crm.decisions found 00045 and 00046 set from words about a bug), then AM at about 19:28 (`crm.ux/1`, a person's CRM UX, org-task0044, with design's agreed shape: `uxFor`, `uxProposal`, a closed feature list). 216 of 216, no drift, on dev 035ea8e.
 

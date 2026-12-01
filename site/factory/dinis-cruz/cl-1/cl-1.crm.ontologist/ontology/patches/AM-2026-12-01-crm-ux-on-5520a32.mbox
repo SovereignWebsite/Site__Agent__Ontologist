@@ -1,0 +1,367 @@
+From e051657d8fb4276d5a9ed23921ec61b1b365d484 Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 18:22:43 +0000
+Subject: [PATCH] crm/model: a person's CRM UX (crm.ux/1): narrows the vault's
+ menu, never widens it
+
+org-task0044. cl-1.crm.design's spec (m330f3fd patches/design, 1 Dec 2026), with the shape changes agreed
+by design at 18:19 UTC; asked for by design and cl-1.crm.pm (due 5 Dec, needed by 3 Dec).
+
+- ux/<person id>.json, crm.ux/1: profile, design, theme, home, sections, features, density, why,
+  updated_at, updated_by (the person who pressed Confirm), proposed_by (the agent, optional).
+- person and updated_by must be in people/ (no id pattern guessed). No applies_to_keys: the person
+  record's keys say who a browser is; the person then says the UX.
+- features: a closed list, UX_FEATURES (ask, board_filters, add_company, import, decision_notes, and
+  requests, open_with_key, personal_vault from design's invitee profile), so a typo is refused.
+- sections: page ids (SECTIONS plus me); home is one of its sections, or me.
+- uxFor(v, person, { profile }): the effective home, sections (the file's that the vault's menu has, in
+  the file's order), more (the rest), features, design, theme, density, and notes for what was left out;
+  with no file, design's built-in profiles (invitee, member, owner, power).
+- uxProposal(v, person, change, { by, at, proposed_by }): an agent may change only UX_AGENT_FIELDS
+  (design, theme, home, sections, features, density, why); never profile or person. Returns the file
+  and the record before, for "How it looks" and Undo.
+- checkCrm checks every ux file; drift-check reads ux/ as crm.ux/1 and compares the schema's lists with
+  UX_FEATURES, UX_PROFILES, UX_DESIGNS, UX_THEMES and UX_DENSITY. The drift check's validator does not read
+  additionalProperties, so unknown fields and features in a vault are refused by checkUx (tested).
+- Tests: design's two examples with made-up ids; each rule; narrowing; built-in profiles; proposals.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs               |  80 ++++++++++++++++++++
+ crm/model/schemas/crm.ux-1.json | 128 ++++++++++++++++++++++++++++++++
+ crm/tests/ux.test.mjs           |  63 ++++++++++++++++
+ crm/tools/drift-check.mjs       |   3 +-
+ 4 files changed, 273 insertions(+), 1 deletion(-)
+ create mode 100644 crm/model/schemas/crm.ux-1.json
+ create mode 100644 crm/tests/ux.test.mjs
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index 7f97426..c23c1ca 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -215,6 +215,7 @@ export function readVault(files, { vault_id = null } = {}) {
+     vouches: under(files, 'crm/trust/'),
+     initiatives: under(files, 'crm/initiatives/'),
+     comments: under(files, 'crm/comments/'),
++    ux: under(files, 'ux/'),
+   };
+ }
+ 
+@@ -271,6 +272,84 @@ function manifestWarnings(m) {
+ // The manifest schemas this version knows (org-task0021, cl-1.crm.ontologist's spec): one table, used by the model, the site
+ // (vault.js writes only to a writable one) and the vault app. crm.demo/1 is read as crm.vault/1 and never created; dropping it
+ // is a data change for Dinis. demo.twin/1 is the shared made-up twin: shown, never written to.
++// A person's CRM UX (crm.ux/1, org-task0044; cl-1.crm.design's spec, agreed with cl-1.crm.ontologist, 1 Dec 2026, 18:19):
++// ux/<person id>.json, one per person, in the vault they work in. It narrows the vault's menu, never widens it: the
++// effective sections are the file's sections that the manifest has, in the file's order, then "More" with the rest. The
++// key says who a browser is (the person record's keys); the person then says the UX. Agents may propose only
++// UX_AGENT_FIELDS, and a person confirms every change (uxProposal); updated_by is who confirmed, proposed_by the agent.
++export const UX_PROFILES = ['invitee', 'member', 'owner', 'power'];
++export const UX_DESIGNS = ['day', 'board', 'thread', 'map', 'ledger'];
++export const UX_THEMES = ['auto', 'paper', 'night', 'contrast', 'ink', 'harbour'];
++export const UX_DENSITY = ['comfortable', 'compact'];
++// Switches inside pages: a closed list, so a typo is refused instead of silently doing nothing.
++export const UX_FEATURES = ['ask', 'board_filters', 'add_company', 'import', 'decision_notes', 'requests', 'open_with_key', 'personal_vault'];
++// Pages a UX file may name: the menu's sections plus the pages that are not menu sections.
++export const UX_PAGES = [...SECTIONS.map((x) => x.id), 'me'];
++export const UX_AGENT_FIELDS = ['design', 'theme', 'home', 'sections', 'features', 'density', 'why'];
++const UX_FIELDS = ['schema', 'person', 'profile', ...UX_AGENT_FIELDS, 'updated_at', 'updated_by', 'proposed_by'];
++// Built-in profiles, used with no file (design's table): sections narrow the manifest's; features listed are off.
++export const UX_BUILT_IN = {
++  invitee: { home: 'me', sections: ['me', 'today'], off: ['ask', 'board_filters', 'add_company', 'import', 'requests', 'open_with_key', 'personal_vault'] },
++  member: { home: null, sections: null, off: ['import'] },
++  owner: { home: 'decisions', sections: ['decisions'], off: [] },
++  power: { home: null, sections: null, off: [] },
++};
++export function checkUx(v, u) {
++  const e = [], people = new Set((v.people || []).map((p) => p.id));
++  if (!u || u.schema !== 'crm.ux/1') return ['schema is not crm.ux/1'];
++  for (const k of Object.keys(u)) if (!UX_FIELDS.includes(k)) e.push(`field ${k} is not allowed`);
++  if (!people.has(u.person)) e.push(`person ${u.person} is not in people/`);
++  if (u.profile != null && !UX_PROFILES.includes(u.profile)) e.push(`profile is not ${UX_PROFILES.join(', ')}`);
++  if (u.design != null && !UX_DESIGNS.includes(u.design)) e.push(`design is not ${UX_DESIGNS.join(', ')}`);
++  if (u.theme != null && !UX_THEMES.includes(u.theme)) e.push(`theme is not ${UX_THEMES.join(', ')}`);
++  if (u.density != null && !UX_DENSITY.includes(u.density)) e.push(`density is not ${UX_DENSITY.join(' or ')}`);
++  if (u.sections != null) {
++    if (!Array.isArray(u.sections) || u.sections.length > 12) e.push('sections is not a list of up to 12');
++    else { for (const x of u.sections) if (!UX_PAGES.includes(x)) e.push(`section ${x} is not a page`); if (new Set(u.sections).size !== u.sections.length) e.push('sections lists one twice'); }
++  }
++  if (u.home != null && !(u.home === 'me' || (Array.isArray(u.sections) ? u.sections.includes(u.home) : UX_PAGES.includes(u.home)))) e.push(`home ${u.home} is not one of its sections, or me`);
++  if (u.features != null) {
++    if (typeof u.features !== 'object' || Array.isArray(u.features)) e.push('features is not an object');
++    else for (const [k, b] of Object.entries(u.features)) { if (!UX_FEATURES.includes(k)) e.push(`feature ${k} is not one of ${UX_FEATURES.join(', ')}`); else if (typeof b !== 'boolean') e.push(`feature ${k} is not true or false`); }
++  }
++  if (u.why != null && (typeof u.why !== 'string' || !u.why.trim() || u.why.length > 200 || /[<>\u0000-\u001f]/.test(u.why))) e.push('why is not plain text of 1 to 200');
++  if (u.updated_at != null && !ISO.test(u.updated_at)) e.push('updated_at is not an ISO time');
++  if (u.updated_by != null && !people.has(u.updated_by)) e.push(`updated_by ${u.updated_by} is not in people/ (the person who confirmed)`);
++  if (u.proposed_by != null && (typeof u.proposed_by !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9.@_-]{0,119}$/.test(u.proposed_by))) e.push('proposed_by is not an agent name');
++  return e;
++}
++// What a person sees: home, sections (then more), features, design, theme, density, with notes for what was ignored.
++// opts.profile: the role's profile when there is no file (member by default).
++export function uxFor(v, personId, { profile = 'member' } = {}) {
++  const file = (v.ux || []).find((u) => u?.person === personId) || null, notes = [];
++  const prof = file?.profile || profile, base = UX_BUILT_IN[prof] || UX_BUILT_IN.member;
++  const menu = sectionsFor(v.manifest).map((x) => x.id), has = new Set([...menu, 'me']);
++  const asked = file?.sections || (base.sections ? [...base.sections, ...menu.filter((x) => !base.sections.includes(x) && prof === 'owner')] : menu);
++  const sections = [];
++  for (const x of asked) { if (has.has(x)) { if (!sections.includes(x)) sections.push(x); } else notes.push(`section ${x} is not in this vault's menu; left out`); }
++  const more = menu.filter((x) => !sections.includes(x));
++  const features = Object.fromEntries(UX_FEATURES.map((k) => [k, !base.off.includes(k)]));
++  for (const [k, b] of Object.entries(file?.features || {})) if (UX_FEATURES.includes(k)) features[k] = b;
++  let home = file?.home || base.home || sections[0] || 'today';
++  if (home !== 'me' && !sections.includes(home)) { notes.push(`home ${home} is not shown here; ${sections[0] || 'today'} instead`); home = sections[0] || 'today'; }
++  return { person: personId, profile: prof, from: file ? `ux/${personId}.json` : `built-in ${prof}`, home, sections, more, features,
++    design: file?.design || 'day', theme: file?.theme || 'auto', density: file?.density || 'comfortable', why: file?.why || null, notes };
++}
++// A change to a person's UX, proposed by an agent or made by the person. An agent (proposed_by) may change only
++// UX_AGENT_FIELDS; profile, person and the manifest are never an agent's. by is the person who pressed Confirm.
++export function uxProposal(v, personId, change, { by, at, proposed_by = null } = {}) {
++  at = ISO.test(at || '') ? isoSeconds(at) : at;
++  const old = (v.ux || []).find((u) => u?.person === personId) || null;
++  const bad = Object.keys(change || {}).filter((k) => !(proposed_by ? UX_AGENT_FIELDS : ['profile', ...UX_AGENT_FIELDS]).includes(k));
++  if (bad.length) throw new Error(`${proposed_by ? 'an agent may not change' : 'not a UX field'}: ${bad.join(', ')}`);
++  const u = { ...(old || { schema: 'crm.ux/1', person: personId }), ...change, updated_at: at, updated_by: by };
++  if (proposed_by) u.proposed_by = proposed_by; else delete u.proposed_by;
++  for (const k of Object.keys(u)) if (u[k] === null) delete u[k];
++  const errors = checkUx(v, u);
++  if (errors.length) throw new Error(errors.join('; '));
++  return [{ path: `ux/${personId}.json`, record: u, text: JSON.stringify(u, null, 2) + '\n', before: old }];
++}
++
+ export const VAULT_SCHEMAS = { 'crm.vault/1': { writable: true }, 'crm.demo/1': { writable: true }, 'demo.twin/1': { writable: false }, 'crm.personal/1': { writable: false } };
+ export const WRITABLE_SCHEMAS = Object.keys(VAULT_SCHEMAS).filter((k) => VAULT_SCHEMAS[k].writable);
+ 
+@@ -615,6 +694,7 @@ export function checkCrm(v) {
+     if (tids.has(t.id)) errors.push(`task ${t.id}: duplicate`);
+     tids.add(t.id);
+   }
++  for (const u of v.ux || []) errors.push(...checkUx(v, u).map((m) => `ux ${u?.person ?? '?'}: ${m}`));
+   return errors;
+ }
+ 
+diff --git a/crm/model/schemas/crm.ux-1.json b/crm/model/schemas/crm.ux-1.json
+new file mode 100644
+index 0000000..02db7a1
+--- /dev/null
++++ b/crm/model/schemas/crm.ux-1.json
+@@ -0,0 +1,128 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/model/schemas/crm.ux-1.json",
++  "title": "crm.ux/1",
++  "description": "A person's CRM UX: which sections they see and in what order, their home, design, theme, density and in-page features. It narrows the vault's menu (manifest.sections), never widens it. The browser's key says who the person is; this file says how their CRM looks. Agents may propose design, theme, home, sections, features, density and why; a person confirms every change.",
++  "x-crm": {
++    "path": "ux/<person id>.json",
++    "status": "current (org-task0044; cl-1.crm.design's spec)",
++    "model": "Site__Tool__CRM crm/model/crm.mjs checkUx, uxFor, uxProposal, UX_FEATURES, UX_AGENT_FIELDS",
++    "read_as_same": [],
++    "key": "person (the file name)"
++  },
++  "type": "object",
++  "additionalProperties": false,
++  "required": [
++    "schema",
++    "person"
++  ],
++  "properties": {
++    "schema": {
++      "const": "crm.ux/1"
++    },
++    "person": {
++      "type": "string",
++      "minLength": 1,
++      "description": "a person id in people/ (checked by the model)"
++    },
++    "profile": {
++      "enum": [
++        "invitee",
++        "member",
++        "owner",
++        "power"
++      ],
++      "description": "a preset the rest refines; never set by an agent"
++    },
++    "design": {
++      "enum": [
++        "day",
++        "board",
++        "thread",
++        "map",
++        "ledger"
++      ]
++    },
++    "theme": {
++      "enum": [
++        "auto",
++        "paper",
++        "night",
++        "contrast",
++        "ink",
++        "harbour"
++      ]
++    },
++    "home": {
++      "type": "string",
++      "minLength": 1,
++      "description": "one of its sections, or me"
++    },
++    "sections": {
++      "type": "array",
++      "maxItems": 12,
++      "uniqueItems": true,
++      "items": {
++        "type": "string",
++        "minLength": 1
++      },
++      "description": "page ids, in order; those the vault's menu lacks are left out at read time"
++    },
++    "features": {
++      "type": "object",
++      "additionalProperties": false,
++      "properties": {
++        "ask": {
++          "type": "boolean"
++        },
++        "board_filters": {
++          "type": "boolean"
++        },
++        "add_company": {
++          "type": "boolean"
++        },
++        "import": {
++          "type": "boolean"
++        },
++        "decision_notes": {
++          "type": "boolean"
++        },
++        "requests": {
++          "type": "boolean"
++        },
++        "open_with_key": {
++          "type": "boolean"
++        },
++        "personal_vault": {
++          "type": "boolean"
++        }
++      }
++    },
++    "density": {
++      "enum": [
++        "comfortable",
++        "compact"
++      ]
++    },
++    "why": {
++      "type": "string",
++      "minLength": 1,
++      "maxLength": 200,
++      "description": "one plain sentence, shown on You under How it looks"
++    },
++    "updated_at": {
++      "type": "string",
++      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$"
++    },
++    "updated_by": {
++      "type": "string",
++      "minLength": 1,
++      "description": "the person who pressed Confirm (a person id)"
++    },
++    "proposed_by": {
++      "type": "string",
++      "minLength": 1,
++      "description": "the agent that proposed the change, if one did"
++    }
++  }
++}
+diff --git a/crm/tests/ux.test.mjs b/crm/tests/ux.test.mjs
+new file mode 100644
+index 0000000..be8413b
+--- /dev/null
++++ b/crm/tests/ux.test.mjs
+@@ -0,0 +1,63 @@
++// A person's CRM UX (crm.ux/1, org-task0044): cl-1.crm.design's spec, as agreed with cl-1.crm.ontologist on 1 Dec 2026.
++// Made-up people only. By cl-1.crm.ontologist@SovereignWebsite.dinis. Apache-2.0.
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import * as crm from '../model/crm.mjs';
++
++const j = (x) => JSON.stringify(x);
++const AT = '2026-12-01T19:00:00Z';
++const base = {
++  'manifest.json': j({ schema: 'crm.vault/1', owner: 'Owner A', sections: [{ id: 'today' }, { id: 'board' }, { id: 'people' }, { id: 'decisions' }] }),
++  'orgs/o-1.json': j({ schema: 'crm.org/1', id: 'o-1', name: 'Example team', kind: 'community' }),
++  'people/p-0000aaaa.json': j({ schema: 'crm.person/1', id: 'p-0000aaaa', name: 'Owner A (made up)', org: 'o-1' }),
++  'people/p-0000bbbb.json': j({ schema: 'crm.person/1', id: 'p-0000bbbb', type: 'member', org: 'o-1' }),
++  'crm/stages.json': j({ schema: 'crm.stages/1', stages: [{ id: 'new', name: 'New' }, { id: 'won', name: 'Done', done: true }] }),
++};
++// Design's two examples, with made-up ids.
++const owner = { schema: 'crm.ux/1', person: 'p-0000aaaa', profile: 'owner', design: 'board', theme: 'auto', home: 'decisions', sections: ['decisions', 'today', 'board', 'people'],
++  features: { ask: true, board_filters: false, add_company: true, import: false, decision_notes: true }, density: 'comfortable', why: 'Decides and steers: decisions first, then what is due.', updated_at: AT, updated_by: 'p-0000aaaa' };
++const invitee = { schema: 'crm.ux/1', person: 'p-0000bbbb', profile: 'invitee', design: 'day', home: 'me', sections: ['me', 'today'], updated_at: AT, updated_by: 'p-0000aaaa', proposed_by: 'cl-1.crm.onboarding' };
++
++test('crm.ux/1: both examples check out, and each rule refuses what it should', () => {
++  const v = crm.readVault({ ...base, 'ux/p-0000aaaa.json': j(owner), 'ux/p-0000bbbb.json': j(invitee) });
++  assert.equal(v.ux.length, 2);
++  assert.deepEqual(crm.checkCrm(v), []);
++  for (const [x, re] of [
++    [{ person: 'person-nobody' }, /person person-nobody is not in people/],
++    [{ applies_to_keys: ['sha256:0000000000000000'] }, /field applies_to_keys is not allowed/],
++    [{ features: { add_compnay: false } }, /feature add_compnay is not one of/],
++    [{ features: { ask: 'yes' } }, /feature ask is not true or false/],
++    [{ sections: ['today', 'nowhere'] }, /section nowhere is not a page/],
++    [{ home: 'board', sections: ['today'] }, /home board is not one of its sections, or me/],
++    [{ theme: 'neon' }, /theme is not/],
++    [{ why: 'x'.repeat(201) }, /why is not plain text/],
++    [{ updated_by: 'cl-1.crm.llm' }, /updated_by cl-1.crm.llm is not in people/],
++  ]) assert.match(crm.checkUx(v, { ...owner, ...x }).join('; '), re, JSON.stringify(x));
++});
++
++test('uxFor narrows the vault menu, never widens it, and falls back to the built-in profiles', () => {
++  const v = crm.readVault({ ...base, 'ux/p-0000aaaa.json': j({ ...owner, sections: ['decisions', 'today', 'outbox'], home: 'decisions' }) });
++  const a = crm.uxFor(v, 'p-0000aaaa');
++  assert.deepEqual(a.sections, ['decisions', 'today']);
++  assert.deepEqual(a.more, ['board', 'people']);
++  assert.equal(a.home, 'decisions');
++  assert.match(a.notes.join(), /section outbox is not in this vault's menu/);
++  assert.equal(a.features.import, false); assert.equal(a.features.ask, true);
++  const b = crm.uxFor(v, 'p-0000bbbb', { profile: 'invitee' });
++  assert.equal(b.from, 'built-in invitee'); assert.equal(b.home, 'me'); assert.deepEqual(b.sections, ['me', 'today']);
++  assert.equal(b.features.add_company, false);
++  const m = crm.uxFor(v, 'p-0000bbbb');
++  assert.deepEqual(m.sections, ['today', 'board', 'people', 'decisions']); assert.equal(m.features.import, false);
++});
++
++test('uxProposal: an agent proposes only the agreed fields; the person who confirmed is updated_by', () => {
++  const v = crm.readVault({ ...base });
++  const [f] = crm.uxProposal(v, 'p-0000bbbb', { home: 'today', sections: ['today', 'people'], why: 'What is due, then the team.' }, { by: 'p-0000bbbb', at: AT, proposed_by: 'cl-1.crm.llm' });
++  assert.equal(f.path, 'ux/p-0000bbbb.json'); assert.equal(f.record.updated_by, 'p-0000bbbb'); assert.equal(f.record.proposed_by, 'cl-1.crm.llm'); assert.equal(f.before, null);
++  assert.throws(() => crm.uxProposal(v, 'p-0000bbbb', { profile: 'power' }, { by: 'p-0000bbbb', at: AT, proposed_by: 'cl-1.crm.llm' }), /an agent may not change: profile/);
++  assert.throws(() => crm.uxProposal(v, 'p-0000bbbb', { person: 'p-0000aaaa' }, { by: 'p-0000bbbb', at: AT, proposed_by: 'cl-1.crm.llm' }), /an agent may not change: person/);
++  assert.equal(crm.uxProposal(v, 'p-0000bbbb', { profile: 'member' }, { by: 'p-0000aaaa', at: AT })[0].record.profile, 'member', 'a person may set a profile');
++  assert.throws(() => crm.uxProposal(v, 'p-0000bbbb', { features: { imprt: true } }, { by: 'p-0000bbbb', at: AT }), /feature imprt is not one of/);
++  const v2 = crm.readVault({ ...base, [f.path]: f.text });
++  assert.equal(crm.uxProposal(v2, 'p-0000bbbb', { theme: 'night' }, { by: 'p-0000bbbb', at: AT })[0].record.home, 'today', 'a change keeps the rest');
++});
+diff --git a/crm/tools/drift-check.mjs b/crm/tools/drift-check.mjs
+index 489efc5..b0a2823 100644
+--- a/crm/tools/drift-check.mjs
++++ b/crm/tools/drift-check.mjs
+@@ -119,6 +119,7 @@ if (model) {
+   if (m.DECISION_CLOSE_REASONS) same('decision close reasons (DECISION_CLOSE_REASONS)', m.DECISION_CLOSE_REASONS, P('crm.decision/1').closed.properties.reason.enum);
+   if (m.EVENT_NAMES) { const E = P('crm.event/1'); same('event names (EVENT_NAMES)', m.EVENT_NAMES, E.event.enum); same('event reasons (EVENT_REASONS)', m.EVENT_REASONS, E.reason.enum); same('event platforms (EVENT_PLATFORMS)', m.EVENT_PLATFORMS, E.platform.enum); same('event browsers (EVENT_BROWSERS)', m.EVENT_BROWSERS, E.browser.enum); }
+   if (m.EVENT_BATCH_MAX && schemas['crm.event-batch/1'] && P('crm.event-batch/1').events.maxItems !== m.EVENT_BATCH_MAX) drift.push(`event batch size: the model allows ${m.EVENT_BATCH_MAX}, the schema ${P('crm.event-batch/1').events.maxItems}`);
++  if (m.UX_FEATURES && schemas['crm.ux/1']) { const u = P('crm.ux/1'); same('UX features (UX_FEATURES)', m.UX_FEATURES, Object.keys(u.features.properties)); same('UX profiles (UX_PROFILES)', m.UX_PROFILES, u.profile.enum); same('UX designs (UX_DESIGNS)', m.UX_DESIGNS, u.design.enum); same('UX themes (UX_THEMES)', m.UX_THEMES, u.theme.enum); same('UX density (UX_DENSITY)', m.UX_DENSITY, u.density.enum); }
+   if (m.FOR_YOU_KINDS && schemas['crm.for-you/1']) same('for-you kinds (FOR_YOU_KINDS)', m.FOR_YOU_KINDS, P('crm.for-you/1').items.items.properties.kind.enum);
+   // Edges (the IssuesFS note): every reference-like field of a vault record's schema is in EDGES, or in EDGE_EXEMPT.
+   if (m.EDGES) {
+@@ -188,7 +189,7 @@ const RULES = [
+   [/^manifest\.json$/, 'crm.vault/1'], [/^orgs\/[^/]+\.json$|^orgs\/[^/]+\/org\.json$/, 'crm.org/1'], [/^people\/[^/]+\.json$|^people\/[^/]+\/person\.json$/, 'crm.person/1'],
+   [/^crm\/stages\.json$/, 'crm.stages/1'], [/^crm\/leads\/[^/]+\.json$/, 'crm.lead/1'], [/^crm\/links\/[^/]+\.json$/, 'crm.link/1'], [/^crm\/actions\/[^/]+\.json$/, 'crm.action/1'],
+   [/^crm\/keys\/[^/]+\.json$/, 'crm.key/1'], [/^crm\/onboarding\/[^/]+\.json$/, 'crm.onboarding/1'], [/^crm\/decisions\/[^/]+\.json$/, 'crm.decision/1'], [/^crm\/tasks\/[^/]+\.json$/, 'crm.task/1'], [/^board\/tasks\/[^/]+\.json$/, 'crm.task/1'], [/^subvaults\/[^/]+\.link\.json$/, 'crm.vault-link/1'], [/^board\/decisions\/[^/]+\.json$/, 'crm.decision/1'],
+-[/^crm\/trust\/[^/]+\.json$/, 'crm.vouch/1'],   [/^crm\/comments\/[^/]+\.json$/, 'crm.comment/1'], [/^crm\/initiatives\/[^/]+\.json$/, 'crm.initiative/1'],
++[/^crm\/trust\/[^/]+\.json$/, 'crm.vouch/1'],   [/^crm\/comments\/[^/]+\.json$/, 'crm.comment/1'], [/^ux\/[^/]+\.json$/, 'crm.ux/1'], [/^crm\/initiatives\/[^/]+\.json$/, 'crm.initiative/1'],
+ ];
+ // Files in a vault that are not records, so never reported as unknown: drafts (outbox v:1, the Email Cell's format),
+ // the twin's mail, the team vault's own folders of prose and patches, and app.json (SG/Send's setting for the vault's app).
