@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 21:57Z UTC.
+Updated 2026-12-01 22:17Z UTC.
 
 ## Done
+
+- **Patch AP sent** (22:17 UTC, on admin-dev (6)'s 2882fb1, to land as a pair): [AP](ontology/patches/AP-2026-12-01-member-menu-walk16-on-2882fb1.mbox), a member's menu after walk 16 (no hot list; People only under More with a team). 247 of 247.
 
 - **AO landed** as 37e63f1 and a3c78d4 (org-task0044 owner pages, org-task0085 Today for members). Nothing of mine is with conductor.
 
