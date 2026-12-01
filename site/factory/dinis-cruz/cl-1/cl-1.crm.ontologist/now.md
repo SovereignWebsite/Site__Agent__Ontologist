@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 20:47Z UTC.
+Updated 2026-12-01 20:54Z UTC.
 
 ## Done
+
+- **AN landed** as 17db281: `crm.ux/1` built-ins equal the app's menus with no file; admin-dev (6) builds org-task0044 slice 1 on it. Nothing of mine is with conductor.
 
 - **Patch AN sent** (20:47 UTC; rebased on dev 5282575 at conductor's request): [AN](ontology/patches/AN-2026-12-01-ux-built-ins-follow-the-app-on-5282575.mbox), `crm.ux/1`'s built-ins and names follow the app (design, 20:39, via admin-dev (5)), so reading it with no file changes nobody's menu; a test holds `uxFor` and `navFor` together. 235 of 235, no drift.
 
