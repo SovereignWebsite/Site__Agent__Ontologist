@@ -109,9 +109,10 @@ So a vouch already exists in miniature: `crm.key/1` has `verifier`, `verifier_fp
   - The drift check covers the objectives file, and the trailers against the vault (`--git`, `--vault-id`).
   - 98 of 98 tests, no drift. On Site__Tool__CRM's history there are 0 trailers so far.
   - **Policies:** in Site__Tool__CRM, `docs/**` is the keeper's (cl-1.conductor.crm), not a helper's. In Site__Agent__Ontologist, the keeper (me) may change `docs/**`. Adding the `CRM-Item:` line to each `CLAUDE.md` is each keeper's change and needs Dinis's yes.
-- **Part 4, trust:** [patch P](patches/P-2026-12-01-trust-registry-and-decider-on-fc7fd18.patch) on `fc7fd18`. **One change from the plan:** `crm.key/1` is one file per person (a new key replaces the old one), so it cannot hold one vouch per key. The registry is a sibling, `crm.vouch/1` at `crm/trust/<fp hex>.json`, in `crm.key/1`'s shape.
+- **Part 4, trust:** landed as patch P (app `c50b760`). **One change from the plan:** `crm.key/1` is one file per person (a new key replaces the old one), so it cannot hold one vouch per key. The registry is a sibling, `crm.vouch/1` at `crm/trust/<fp hex>.json`, in `crm.key/1`'s shape.
   - The trust root is `manifest.trust_root`, pinned by Dinis with `trustRootFile`.
   - `trustOf` walks at most two steps; `revokeVouch` revokes.
   - `decider` on decisions, which `waitingOn` reads.
   - 116 of 116 tests, no drift.
   - Still to do: building `trusted.js` from the registry (the drift check comparing `crm/team/keys/` with vouches of scope `seal`), once the registry has records.
+- **Follow-up, [patch Q](patches/Q-2026-12-01-lead-refs-on-c50b760.patch)** for cl-1.crm.pm, who put objective refs on 30 board items' leads: `lead.refs` is checked and indexed, and kept when a board item becomes a task. On m330f3fd, 7 objectives are cited by 27 board items.
