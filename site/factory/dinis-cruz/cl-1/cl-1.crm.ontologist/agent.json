@@ -54,11 +54,6 @@
       "what": "Stored-data renames (paused to parked, waits values, moving org-task items)",
       "who": "Dinis, via cl-1.conductor.crm",
       "since": "2026-12-01T13:39Z"
-    },
-    {
-      "what": "crm.ios's full agent name, to confirm the historian's crm.ios@sgit.dinis",
-      "who": "crm.ios",
-      "since": "2026-12-01T14:48Z"
     }
   ],
   "read_next": [

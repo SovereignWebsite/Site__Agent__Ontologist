@@ -28,7 +28,7 @@ Updated 2026-12-01 14:48Z UTC.
 
 - **org-task0045** (due 5 Dec): [plan: flows, agent views, ids and trust](ontology/2026-12-01-plan-flows-views-ids-trust.md), from Dinis's four asks: agreed. Conductor said yes. Part 1, flows, landed (`64dffdb`). The `key_fp` check landed (`e5072dc`). Part 2, agent views, landed (`de233e9`). `title` and `confidential` landed (`49a17be`). Part 3, ids, landed (`91b0f19`). Part 4, trust, landed (P: `crm.vouch/1`, trust root, `decider`). All four parts are in. Patch Q (refs on leads, for the PM) landed (`ca86855`). The trust root is decision org-dec00043 for Dinis. The first view is "what waits on Dinis, by flow": 33 board items and 32 open decisions on m330f3fd. Patches go as GitHub links (conductor, 14:26 UTC).
 
-- org-task0036: [patch R](ontology/patches/R-2026-12-01-browser-public-keys-on-a16df55.patch) adds each browser's public keys, so sealed codes can be verified, with the limit stated. crm.ios's agent name was fixed by the historian (`crm.ios@sgit.dinis`).
+- org-task0036: [patch R](ontology/patches/R-2026-12-01-browser-public-keys-on-a16df55.patch) adds each browser's public keys, so sealed codes can be verified, with the limit stated. crm.ios confirmed its full name, `crm.ios@sgit.dinis` (home VoiceDebrief__App__iOS, `cells/crm-ios/`; no key yet, org-dec00042).
 
 ## Open
 - The personal vault model and schemas reached Site__Tool__CRM in `1d36a48`, with `recovered_at`.
