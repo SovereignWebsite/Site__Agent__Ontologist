@@ -1,31 +1,31 @@
-From e17d03233ef163e431b95a846d873dcd1dbee88e Mon Sep 17 00:00:00 2001
+From 547bc16c75ee8c79be549c0bc5468c9cffa39d27 Mon Sep 17 00:00:00 2001
 From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
-Date: Tue, 1 Dec 2026 13:30:09 +0000
+Date: Tue, 1 Dec 2026 13:36:21 +0000
 Subject: [PATCH] crm/model: crm.task/1, decisions about a task, answering
- moves only to a stage marked done (org-task0015)
+ moves only to a stage marked done (org-task0015, rebased on ee982ff)
 
 ---
- crm/model/crm.mjs        | 110 ++++++++++++++++++++++++++++++++++++---
+ crm/model/crm.mjs        | 112 ++++++++++++++++++++++++++++++++++++---
  crm/tests/crm.test.mjs   |   8 ++-
- crm/tests/tasks.test.mjs |  59 +++++++++++++++++++++
- 3 files changed, 169 insertions(+), 8 deletions(-)
+ crm/tests/tasks.test.mjs |  64 ++++++++++++++++++++++
+ 3 files changed, 176 insertions(+), 8 deletions(-)
  create mode 100644 crm/tests/tasks.test.mjs
 
 diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
-index 2080ca2..d2cb714 100644
+index 13da7bc..9bb9c1a 100644
 --- a/crm/model/crm.mjs
 +++ b/crm/model/crm.mjs
-@@ -15,7 +15,8 @@
- //   crm/actions/<id>.json          crm.action/1      a logged contact or note
- //   crm/keys/<person-id>.json      crm.key/1         a person's verified key
- //   crm/onboarding/<case-id>.json  crm.onboarding/1  an onboarding case (the hot list)
--//   crm/decisions/<org-id>.json    crm.decision/1    a question with options, beside a company
-+//   crm/tasks/<id>.json            crm.task/1        a piece of the team's work: not a company, not a lead
-+//   crm/decisions/<id>.json        crm.decision/1    a question with options, about a company or a task
- // Each record's key is its file name. Draft state, last contact and follow-ups are derived, never stored.
- // By crm.dev.a@AgentiCCells.dinis, 2026-11-23. Apache-2.0.
- 
-@@ -191,6 +192,7 @@ export function readVault(files) {
+@@ -10,7 +10,8 @@
+ //   crm/actions/<id>.json                         crm.action/1      a contact logged by hand
+ //   crm/keys/<person>.json                        crm.key/1         a person's verified public key (fingerprints)
+ //   crm/onboarding/<case>.json                    crm.onboarding/1  an owner's onboarding case
+-//   crm/decisions/<org>.json                      crm.decision/1    a decision waiting on someone
++//   crm/tasks/<id>.json                           crm.task/1        a piece of the team's work: not a company, not a lead
++//   crm/decisions/<org>.json | <task>.json        crm.decision/1    a decision about a company (org) or a task (task)
+ //   drafts/<id>.json, drafts/<id>.approved.json   outbox v:1 and its sign-off; sent/ what the Email Cell sent
+ //   mail/threads, mail/raw|clean/messages         the Email Cell's twin format v1
+ //   mail/mailroom/<rcpt>/, mail/<alias>/inbox|done|outbox/<rcpt>/   agent mail, EmailFS-lite (.eml, optional .sig)
+@@ -192,6 +193,7 @@ export function readVault(files) {
      onboarding: under(files, 'crm/onboarding/'),
      mailboxes: readMail(files),
      decisions: under(files, 'crm/decisions/'),
@@ -33,16 +33,16 @@ index 2080ca2..d2cb714 100644
    };
  }
  
-@@ -288,6 +290,8 @@ function recordWarnings(v) {
-     if (!a.by) w.push(`${at} no by`);
-     if (!String(a.summary || '').trim()) w.push(`${at} no summary`);
+@@ -279,6 +281,8 @@ function recordWarnings(v) {
+     if (blank(a?.summary)) w.push(`${who}: no summary`);
    }
+   if (v.manifest && !Object.hasOwn(VAULT_SCHEMAS, v.manifest.schema)) w.push(`manifest: schema ${v.manifest.schema} is not one this version knows`);
 +  for (const d of v.decisions || []) if (d?.org && !d.task && String(d.org).startsWith('org-task'))
 +    w.push(`decision ${d.org}: is about a task held as a company; move it with taskFromBoardItem`);
    return w;
  }
  
-@@ -297,6 +301,7 @@ export function checkCrm(v) {
+@@ -298,6 +302,7 @@ export function checkCrm(v) {
    const orgs = new Set(v.orgs.map((o) => o.id)), people = new Map(v.people.map((p) => [p.id, p])), threads = new Set(v.threads.map((t) => t.id));
    const stages = new Set(v.stages.map((s) => s.id));
    if (stages.size !== v.stages.length) errors.push('stages: duplicate id');
@@ -50,7 +50,7 @@ index 2080ca2..d2cb714 100644
    const seen = new Set();
    for (const l of v.leads) {
      if (l.schema !== 'crm.lead/1') errors.push(`lead ${l.org}: schema is not crm.lead/1`);
-@@ -349,6 +354,12 @@ export function checkCrm(v) {
+@@ -350,6 +355,12 @@ export function checkCrm(v) {
      }
    }
    for (const d of v.decisions || []) errors.push(...checkDecision(v, d));
@@ -63,7 +63,7 @@ index 2080ca2..d2cb714 100644
    return errors;
  }
  
-@@ -960,13 +971,18 @@ export function filterBoard(rows, f = {}, now = Date.now(), soon = 7) {
+@@ -963,13 +974,18 @@ export function filterBoard(rows, f = {}, now = Date.now(), soon = 7) {
  // decision"). crm/decisions/<org>.json, crm.decision/1, beside the company (the board item) it belongs to:
  //   { schema, org, question, options: [{ id, label, then }], recommendation (an option id), why, context: [lines],
  //     blocks: [person ids waiting on it], asked_by, asked_at, due (yyyy-mm-dd), answer?: { option, note, by, at } }
@@ -86,7 +86,7 @@ index 2080ca2..d2cb714 100644
    if (!String(d.question || '').trim()) e.push(`${where}: no question`);
    if (!Array.isArray(d.options) || d.options.length < 2 || d.options.length > 6) e.push(`${where}: needs 2 to 6 options`);
    else for (const o of d.options) if (!o || !DECISION_ID.test(o.id || '') || !String(o.label || '').trim()) e.push(`${where}: an option needs an id and a label`);
-@@ -982,20 +998,100 @@ export function checkDecision(v, d) {
+@@ -985,20 +1001,102 @@ export function checkDecision(v, d) {
  export function answerFiles(v, org, { option, note = '', by, at }) {
    const d = decisionFor(v, org);
    if (!d) throw new Error(`no decision for ${org}`);
@@ -94,7 +94,7 @@ index 2080ca2..d2cb714 100644
    const opt = (d.options || []).find((o) => o.id === option);
    if (!opt) throw new Error(`unknown option ${option}`);
    if (!by) throw new Error('an answer needs who gave it');
-   if (!ISO.test(at || '')) throw new Error('needs the time, as an ISO time');
+   if (!(at = wIso(at))) throw new Error('needs the time, as an ISO time');
    const rec = { ...d, answer: { option, ...(String(note).trim() ? { note: String(note).trim().slice(0, 500) } : {}), by, at } };
 -  const done = v.stages.some((s) => s.id === 'won') ? 'won' : v.stages[v.stages.length - 1].id;
 -  const lead = leadEditFile(v, org, { stage: done, owner: (v.leads.find((l) => l.org === org) || {}).owner || by, next_step: `Decided: ${opt.label}${opt.then ? ' (' + opt.then + ')' : ''}`.slice(0, 200), at });
@@ -131,7 +131,7 @@ index 2080ca2..d2cb714 100644
 +export function checkTask(v, t) {
 +  const e = [], at = `task ${t?.id ?? '?'}:`;
 +  if (!t || t.schema !== 'crm.task/1') return [`${at} schema is not crm.task/1`];
-+  if (!SAFE_ID.test(t.id || '')) e.push(`${at} id is not a plain id`);
++  if (!PLAIN_ID.test(t.id || '')) e.push(`${at} id is not a plain id`);
 +  if (!String(t.title || '').trim()) e.push(`${at} no title`);
 +  if (!TASK_STAGES.some((s) => s.id === t.stage)) e.push(`${at} unknown stage ${t.stage}`);
 +  if (typeof t.owner !== 'string' || !t.owner) e.push(`${at} no owner`);
@@ -143,6 +143,7 @@ index 2080ca2..d2cb714 100644
 +  return e;
 +}
 +export function taskFile(v, { id, title, stage = 'asked', owner, about = null, waiting_on = '', next_step = '', next_step_due = '', at, was = '' }) {
++  at = ISO.test(at || '') ? isoSeconds(at) : at;
 +  const old = (v.tasks || []).find((t) => t.id === id) || null;
 +  const t = { schema: 'crm.task/1', id, title: String(title ?? old?.title ?? '').trim(), stage, owner, ...(about ? { about } : {}),
 +    ...(stage === 'waiting' && String(waiting_on).trim() ? { waiting_on: String(waiting_on).trim() } : {}),
@@ -165,6 +166,7 @@ index 2080ca2..d2cb714 100644
 +  if (!ISO.test(at || '')) throw new Error('needs the time, as an ISO time');
 +  const t = (v.tasks || []).find((x) => x.id === d.task);
 +  if (!t) throw new Error(`no such task ${d.task}`);
++  at = isoSeconds(at);
 +  const rec = { ...d, answer: { option, ...(String(note).trim() ? { note: String(note).trim().slice(0, 500) } : {}), by, at } };
 +  const task = taskFile(v, { ...t, stage: 'done', next_step: `Decided: ${opt.label}${opt.then ? ' (' + opt.then + ')' : ''}`.slice(0, 200), next_step_due: '', at });
 +  return [{ path: `crm/decisions/${d.task}.json`, record: rec, text: JSON.stringify(rec, null, 2) + '\n' }, ...task];
@@ -190,7 +192,7 @@ index 2080ca2..d2cb714 100644
 +  return { files, remove };
 +}
 diff --git a/crm/tests/crm.test.mjs b/crm/tests/crm.test.mjs
-index 4dcf597..0c7ae3e 100644
+index 4aaf76e..a0c06aa 100644
 --- a/crm/tests/crm.test.mjs
 +++ b/crm/tests/crm.test.mjs
 @@ -612,7 +612,7 @@ test('sections: the menu from the manifest, with the old menu as the default; ab
@@ -217,10 +219,10 @@ index 4dcf597..0c7ae3e 100644
    assert.deepEqual(out[0].record.answer, { option: 'yes', note: 'go', by: 'Owner A', at });
 diff --git a/crm/tests/tasks.test.mjs b/crm/tests/tasks.test.mjs
 new file mode 100644
-index 0000000..0d7c325
+index 0000000..8ef2d51
 --- /dev/null
 +++ b/crm/tests/tasks.test.mjs
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,64 @@
 +// One vocabulary for the CRM (org-task0015): tasks apart from companies, decisions about a task, and the warning for a decision
 +// still on a task held as a company. Made-up records only. By cl-1.crm.ontologist, 1 Dec 2026.
 +import { test } from 'node:test';
@@ -279,4 +281,9 @@ index 0000000..0d7c325
 +  const v = teamVault();
 +  const w = { ...v, stages: v.stages.map((s) => (s.id === 'done' || s.id === 'parked' ? { ...s, done: true } : s)) };
 +  assert.ok(crm.checkCrm(w).includes('stages: more than one stage marked done'));
++});
++
++test('task times are written in whole seconds', () => {
++  const [f] = crm.taskFile(teamVault(), { id: 'task0100', title: 'Made up', owner: 'Owner A', at: '2026-12-01T13:00:00.123Z' });
++  assert.equal(f.record.updated_at, '2026-12-01T13:00:00Z');
 +});

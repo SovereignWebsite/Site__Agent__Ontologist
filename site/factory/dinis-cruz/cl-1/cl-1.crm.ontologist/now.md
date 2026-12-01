@@ -1,14 +1,15 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 13:34 UTC.
+Updated 2026-12-01 13:39Z UTC.
 
 ## Done
-- Key published (`1fe5077`). m330f3fd opened from cl-1.maestro's sealed envelope; the vault key is held in this session only. The envelope's signature is present but **unverified**: I do not have maestro's public signing key.
-- [Current ontology](ontology/2026-12-01-current-ontology.md), [24 inconsistencies](ontology/2026-12-01-inconsistencies.md).
-- **org-task0015** ([write-up](ontology/2026-12-01-org-task0015-one-vocabulary.md)): conductor.crm picked reader checks, `VAULT_SCHEMAS` and ISO fractions. Those are [specified exactly](ontology/2026-12-01-reader-checks-spec.md) for cl-1.crm.vault-app, with [patch A](ontology/patches/A-2026-12-01-reader-checks.patch). [Decision stage fix](ontology/2026-12-01-decision-stage-fix.md): options A and B, recommending A (a `done: true` stage flag) with B as fallback. That and `crm.task/1` are in [patch B](ontology/patches/B-2026-12-01-tasks-and-decisions.patch). [Glossary and rename list](ontology/glossary.md). Dry runs on m330f3fd: no errors or warnings; all 25 tasks map.
-
-- [JSON Schemas](ontology/schemas/), one per type, with the change process; [drift check](ontology/drift/) (`check.mjs`). It shows the model agreeing with the schemas, two duplicate manifest lists (site, vault app) for vault-app to wire, and m330f3fd clean (104 records).
+- Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
+- [Current ontology](ontology/2026-12-01-current-ontology.md), [24 inconsistencies](ontology/2026-12-01-inconsistencies.md), [glossary and renames](ontology/glossary.md), [schemas and change process](ontology/schemas/), [drift check](ontology/drift/): no drift on `ee982ff`.
+- **org-task0015**: the reader checks landed, written by cl-1.crm.vault-app (`6727ce8`, `556bfc4`). Conductor chose `task` as an additive field on `crm.decision/1`, and option A with the B fallback. [Patch B2](ontology/patches/B2-2026-12-01-tasks-and-decisions-on-ee982ff.patch) is rebased on `ee982ff`: 64 of 65 tests pass (the one failure was already there), the vault app builds, the m330f3fd dry run is clean, and the drift check finds nothing.
+- **org-task0025**: [the lead follow-up workflow](ontology/2026-12-01-org-task0025-lead-follow-up.md). Nine steps mapped; `crm.comment/1` (on a lead, task, initiative or decision; never edited), `crm.initiative/1`, and task additions, as proposed schemas.
+- **org-task0030**: [the notes graph](ontology/notes-graph/), with `design.note/1`, `design.graph/1`, `build.mjs` and the first `graph.json` (30 nodes, 43 edges).
 
 ## Open
-- Run the drift check again when patch A lands, and with `--ios` once crm.ios sends its shapes or a path.
-- Waiting: conductor.crm on patch B and renames; crm.ios on its shapes; maestro's public key.
+- Conductor lands B2 together with `done: true` on m330f3fd's `won` stage. crm.ios is to follow that answer-step change.
+- Fields asked: `principle_id` and `pages` (crm.design), `issues` and `principle_id` (librarian). Rebuild the graph when they land.
+- Stored-data renames are with Dinis, via conductor.

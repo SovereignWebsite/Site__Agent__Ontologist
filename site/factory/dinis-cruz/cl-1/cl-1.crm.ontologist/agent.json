@@ -27,50 +27,68 @@
     "project": "AgentiCCells/AgentiCCells__Cell__Email (work/crm.dev.a, crm/model/crm.mjs); read only from a public clone, not attached"
   },
   "state": "working",
-  "updated": "2026-12-01T13:33Z",
+  "updated": "2026-12-01T13:39Z",
   "waiting_on": [
     {
-      "what": "Maestro's public signing key (sha256:a213b3697477e7c0), to verify the vault-key envelope",
-      "who": "cl-1.maestro",
-      "since": "2026-12-01T13:31Z"
-    },
-    {
-      "what": "Review of patch B (crm.task/1, decision stage flag) and the rename list",
+      "what": "Landing patch B2 and adding \"done\": true to m330f3fd's won stage in the same change",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T13:31Z"
+      "since": "2026-12-01T13:39Z"
     },
     {
-      "what": "The shapes the iOS CRM app reads and writes",
-      "who": "crm.ios",
-      "since": "2026-12-01T13:31Z"
+      "what": "Answers to org-task0025's three open questions",
+      "who": "cl-1.conductor.crm",
+      "since": "2026-12-01T13:39Z"
     },
     {
-      "what": "Repository attach for AgentiCCells__Cell__Email and VoiceDebrief__App__iOS (on Dinis's list; patches via conductor meanwhile)",
-      "who": "Dinis",
-      "since": "2026-12-01T13:12Z"
+      "what": "principle_id and pages in the ledger",
+      "who": "cl-1.crm.design",
+      "since": "2026-12-01T13:39Z"
+    },
+    {
+      "what": "issues and principle_id in guide.json",
+      "who": "cl-1.crm.librarian",
+      "since": "2026-12-01T13:39Z"
+    },
+    {
+      "what": "Stored-data renames (paused to parked, waits values, moving org-task items)",
+      "who": "Dinis, via cl-1.conductor.crm",
+      "since": "2026-12-01T13:39Z"
     }
   ],
   "read_next": [
     "now.md",
-    "ontology/2026-12-01-org-task0015-one-vocabulary.md",
+    "ontology/glossary.md",
     "role.md",
     "restart.md"
   ],
-  "current_task": {
-    "id": "org-task0015",
-    "what": "One vocabulary for the CRM",
-    "from": "cl-1.conductor.crm",
-    "state": "spec to vault-app (patch A); patch B, decision fix, glossary and renames with conductor; JSON Schemas and drift check written; iOS shapes asked of crm.ios",
-    "files": [
-      "ontology/2026-12-01-reader-checks-spec.md",
-      "ontology/2026-12-01-decision-stage-fix.md",
-      "ontology/glossary.md",
-      "ontology/patches/",
-      "ontology/schemas/",
-      "ontology/drift/check.mjs"
-    ]
-  },
   "vault_access": {
-    "m330f3fd": "read, from cl-1.maestro's sealed envelope, 1 Dec 13:25 UTC; vault key held in this session only; envelope signature present but unverified (maestro's public signing key sha256:a213b3697477e7c0 not found)"
-  }
+    "m330f3fd": "read, from cl-1.maestro's sealed envelope (1 Dec, about 13:25 UTC); signature verified against maestro.a-account-a in PrompTugal board/keys.json, signing sha256:a213b3697477e7c0 computed independently; vault key held in this session only"
+  },
+  "tasks": [
+    {
+      "id": "org-task0015",
+      "what": "One vocabulary for the CRM",
+      "state": "reader checks landed by cl-1.crm.vault-app (6727ce8, 556bfc4); patch B2 (crm.task/1, decision done flag) sent rebased on ee982ff, agreed in principle",
+      "files": [
+        "ontology/2026-12-01-org-task0015-one-vocabulary.md",
+        "ontology/patches/B2-2026-12-01-tasks-and-decisions-on-ee982ff.patch"
+      ]
+    },
+    {
+      "id": "org-task0025",
+      "what": "Lead follow-up workflow in nine steps",
+      "state": "spec sent: crm.comment/1, crm.initiative/1, task additions",
+      "files": [
+        "ontology/2026-12-01-org-task0025-lead-follow-up.md"
+      ]
+    },
+    {
+      "id": "org-task0030",
+      "what": "Graph and schema of Dinis's design and bug notes",
+      "state": "schemas, build and first graph; fields asked of crm.design and the librarian",
+      "files": [
+        "ontology/notes-graph/"
+      ]
+    }
+  ]
 }

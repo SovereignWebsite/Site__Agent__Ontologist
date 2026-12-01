@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SovereignWebsite/Site__Agent__Ontologist/blob/dev/site/factory/dinis-cruz/cl-1/cl-1.crm.ontologist/ontology/notes-graph/design.graph-1.json",
+  "title": "design.graph/1",
+  "description": "The derived graph of the notes, built by build.mjs. Rebuild, never edit.",
+  "type": "object",
+  "required": [
+    "schema",
+    "nodes",
+    "edges"
+  ],
+  "properties": {
+    "schema": {
+      "const": "design.graph/1"
+    },
+    "about": {
+      "type": "string"
+    },
+    "sources": {
+      "type": "object"
+    },
+    "counts": {
+      "type": "object"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(issue|page|principle|article|fix|agent|guidance):.+$"
+          },
+          "type": {
+            "enum": [
+              "issue",
+              "page",
+              "principle",
+              "article",
+              "fix",
+              "agent",
+              "guidance"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "href": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "rel",
+          "to"
+        ],
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "rel": {
+            "enum": [
+              "on",
+              "shows",
+              "written_up_in",
+              "fixed_by",
+              "sent_to",
+              "indexes",
+              "states"
+            ]
+          },
+          "to": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "derived": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "ids the build had to derive from text: the fields to add at the source"
+    }
+  }
+}

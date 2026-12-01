@@ -1,0 +1,463 @@
+{
+  "schema": "design.graph/1",
+  "about": "The graph of Dinis Cruz's notes on the CRM, built from cl-1.crm.design's ledger and cl-1.crm.librarian's guide by cl-1.crm.ontologist. Derived: rebuild, never edit.",
+  "sources": {
+    "ledger": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json",
+    "guide": "https://github.com/SovereignWebsite/Site__Agent__Librarian/blob/dev/site/factory/dinis-cruz/cl-1/cl-1.crm.librarian/guide.json"
+  },
+  "counts": {
+    "issue": 6,
+    "page": 5,
+    "principle": 6,
+    "article": 3,
+    "fix": 3,
+    "agent": 1,
+    "guidance": 6
+  },
+  "nodes": [
+    {
+      "id": "agent:cl-1.conductor.crm",
+      "type": "agent",
+      "label": "cl-1.conductor.crm"
+    },
+    {
+      "id": "article:/designs/crm-tool/articles/a-design-is-not-a-theme.html",
+      "type": "article",
+      "label": "a-design-is-not-a-theme.html",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/articles/a-design-is-not-a-theme.html"
+    },
+    {
+      "id": "article:/designs/crm-tool/articles/a-page-answers-a-question.html",
+      "type": "article",
+      "label": "a-page-answers-a-question.html",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/articles/a-page-answers-a-question.html"
+    },
+    {
+      "id": "article:/designs/crm-tool/articles/use-the-screen-you-have.html",
+      "type": "article",
+      "label": "use-the-screen-you-have.html",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/articles/use-the-screen-you-have.html"
+    },
+    {
+      "id": "fix:/designs/crm-tool/admin-team/",
+      "type": "fix",
+      "label": "/designs/crm-tool/admin-team/",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/admin-team/"
+    },
+    {
+      "id": "fix:/designs/crm-tool/reviews/2026-12-01-cold-walk.html",
+      "type": "fix",
+      "label": "/designs/crm-tool/reviews/2026-12-01-cold-walk.html",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/reviews/2026-12-01-cold-walk.html"
+    },
+    {
+      "id": "fix:fix-crm-ux-005",
+      "type": "fix",
+      "label": "spec of five designs and five themes, with a switcher (next)"
+    },
+    {
+      "id": "guidance:G83",
+      "type": "guidance",
+      "label": "Working pages use the width; reading pages keep a reading measure",
+      "verdict": "bad, fix sent",
+      "for": [
+        "design",
+        "dev"
+      ]
+    },
+    {
+      "id": "guidance:G84",
+      "type": "guidance",
+      "label": "A page answers a question; the answer goes on the first screen",
+      "verdict": "bad, fix sent",
+      "for": [
+        "design",
+        "dev"
+      ]
+    },
+    {
+      "id": "guidance:G85",
+      "type": "guidance",
+      "label": "Show the shape, then the rows, then detail on demand",
+      "verdict": "bad, fix sent",
+      "for": [
+        "design",
+        "dev"
+      ]
+    },
+    {
+      "id": "guidance:G86",
+      "type": "guidance",
+      "label": "Grey is for what matters least; state carried by shape, colour and a word",
+      "verdict": "bad, fix sent",
+      "for": [
+        "design",
+        "dev"
+      ]
+    },
+    {
+      "id": "guidance:G87",
+      "type": "guidance",
+      "label": "A design is a point of view; a theme is colour and type on top",
+      "verdict": "decided (Dinis), fix new",
+      "for": [
+        "design",
+        "dev"
+      ]
+    },
+    {
+      "id": "guidance:G88",
+      "type": "guidance",
+      "label": "One path, one set of words, the same steps everywhere",
+      "verdict": "bad, fix sent",
+      "for": [
+        "onboarding",
+        "design",
+        "dev"
+      ]
+    },
+    {
+      "id": "issue:crm-ux-001",
+      "type": "issue",
+      "label": "crm-ux-001",
+      "kind": "design",
+      "status": "sent",
+      "date": "2026-12-01",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-001"
+    },
+    {
+      "id": "issue:crm-ux-002",
+      "type": "issue",
+      "label": "crm-ux-002",
+      "kind": "information-design",
+      "status": "sent",
+      "date": "2026-12-01",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-002"
+    },
+    {
+      "id": "issue:crm-ux-003",
+      "type": "issue",
+      "label": "crm-ux-003",
+      "kind": "information-design",
+      "status": "sent",
+      "date": "2026-12-01",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-003"
+    },
+    {
+      "id": "issue:crm-ux-004",
+      "type": "issue",
+      "label": "crm-ux-004",
+      "kind": "design",
+      "status": "sent",
+      "date": "2026-12-01",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-004"
+    },
+    {
+      "id": "issue:crm-ux-005",
+      "type": "issue",
+      "label": "crm-ux-005",
+      "kind": "principle",
+      "status": "new",
+      "date": "2026-12-01",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-005"
+    },
+    {
+      "id": "issue:crm-ux-006",
+      "type": "issue",
+      "label": "crm-ux-006",
+      "kind": "flow",
+      "status": "sent",
+      "date": "2026-12-01",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-006"
+    },
+    {
+      "id": "page:*",
+      "type": "page",
+      "label": "whole site"
+    },
+    {
+      "id": "page:/admin/team/",
+      "type": "page",
+      "label": "/admin/team/"
+    },
+    {
+      "id": "page:home",
+      "type": "page",
+      "label": "home"
+    },
+    {
+      "id": "page:vault app",
+      "type": "page",
+      "label": "vault app"
+    },
+    {
+      "id": "page:You",
+      "type": "page",
+      "label": "You"
+    },
+    {
+      "id": "principle:p-a-design-is-a-point-of-view-a-theme-is-c",
+      "type": "principle",
+      "label": "A design is a point of view; a theme is colour and type on top."
+    },
+    {
+      "id": "principle:p-a-page-answers-a-question-the-answer-goe",
+      "type": "principle",
+      "label": "A page answers a question; the answer goes on the first screen."
+    },
+    {
+      "id": "principle:p-grey-is-for-what-matters-least-state-car",
+      "type": "principle",
+      "label": "Grey is for what matters least; state carried by shape, colour and a word."
+    },
+    {
+      "id": "principle:p-one-path-one-set-of-words-the-same-steps",
+      "type": "principle",
+      "label": "One path, one set of words, the same steps everywhere."
+    },
+    {
+      "id": "principle:p-show-the-shape-then-the-rows-then-detail",
+      "type": "principle",
+      "label": "Show the shape, then the rows, then detail on demand."
+    },
+    {
+      "id": "principle:p-working-pages-use-the-width-reading-page",
+      "type": "principle",
+      "label": "Working pages use the width; reading pages keep a reading measure."
+    }
+  ],
+  "edges": [
+    {
+      "from": "guidance:G83",
+      "rel": "indexes",
+      "to": "issue:crm-ux-001"
+    },
+    {
+      "from": "guidance:G83",
+      "rel": "states",
+      "to": "principle:p-working-pages-use-the-width-reading-page"
+    },
+    {
+      "from": "guidance:G84",
+      "rel": "indexes",
+      "to": "issue:crm-ux-002"
+    },
+    {
+      "from": "guidance:G84",
+      "rel": "states",
+      "to": "principle:p-a-page-answers-a-question-the-answer-goe"
+    },
+    {
+      "from": "guidance:G85",
+      "rel": "indexes",
+      "to": "issue:crm-ux-003"
+    },
+    {
+      "from": "guidance:G85",
+      "rel": "states",
+      "to": "principle:p-show-the-shape-then-the-rows-then-detail"
+    },
+    {
+      "from": "guidance:G86",
+      "rel": "indexes",
+      "to": "issue:crm-ux-004"
+    },
+    {
+      "from": "guidance:G86",
+      "rel": "states",
+      "to": "principle:p-grey-is-for-what-matters-least-state-car"
+    },
+    {
+      "from": "guidance:G87",
+      "rel": "indexes",
+      "to": "issue:crm-ux-005"
+    },
+    {
+      "from": "guidance:G87",
+      "rel": "states",
+      "to": "principle:p-a-design-is-a-point-of-view-a-theme-is-c"
+    },
+    {
+      "from": "guidance:G88",
+      "rel": "indexes",
+      "to": "issue:crm-ux-006"
+    },
+    {
+      "from": "guidance:G88",
+      "rel": "states",
+      "to": "principle:p-one-path-one-set-of-words-the-same-steps"
+    },
+    {
+      "from": "issue:crm-ux-001",
+      "rel": "fixed_by",
+      "to": "fix:/designs/crm-tool/admin-team/"
+    },
+    {
+      "from": "issue:crm-ux-001",
+      "rel": "on",
+      "to": "page:/admin/team/"
+    },
+    {
+      "from": "issue:crm-ux-001",
+      "rel": "sent_to",
+      "to": "agent:cl-1.conductor.crm"
+    },
+    {
+      "from": "issue:crm-ux-001",
+      "rel": "shows",
+      "to": "principle:p-working-pages-use-the-width-reading-page"
+    },
+    {
+      "from": "issue:crm-ux-002",
+      "rel": "fixed_by",
+      "to": "fix:/designs/crm-tool/admin-team/"
+    },
+    {
+      "from": "issue:crm-ux-002",
+      "rel": "on",
+      "to": "page:/admin/team/"
+    },
+    {
+      "from": "issue:crm-ux-002",
+      "rel": "sent_to",
+      "to": "agent:cl-1.conductor.crm"
+    },
+    {
+      "from": "issue:crm-ux-002",
+      "rel": "shows",
+      "to": "principle:p-a-page-answers-a-question-the-answer-goe"
+    },
+    {
+      "from": "issue:crm-ux-003",
+      "rel": "fixed_by",
+      "to": "fix:/designs/crm-tool/admin-team/"
+    },
+    {
+      "from": "issue:crm-ux-003",
+      "rel": "on",
+      "to": "page:/admin/team/"
+    },
+    {
+      "from": "issue:crm-ux-003",
+      "rel": "sent_to",
+      "to": "agent:cl-1.conductor.crm"
+    },
+    {
+      "from": "issue:crm-ux-003",
+      "rel": "shows",
+      "to": "principle:p-show-the-shape-then-the-rows-then-detail"
+    },
+    {
+      "from": "issue:crm-ux-004",
+      "rel": "fixed_by",
+      "to": "fix:/designs/crm-tool/admin-team/"
+    },
+    {
+      "from": "issue:crm-ux-004",
+      "rel": "on",
+      "to": "page:/admin/team/"
+    },
+    {
+      "from": "issue:crm-ux-004",
+      "rel": "sent_to",
+      "to": "agent:cl-1.conductor.crm"
+    },
+    {
+      "from": "issue:crm-ux-004",
+      "rel": "shows",
+      "to": "principle:p-grey-is-for-what-matters-least-state-car"
+    },
+    {
+      "from": "issue:crm-ux-005",
+      "rel": "fixed_by",
+      "to": "fix:fix-crm-ux-005"
+    },
+    {
+      "from": "issue:crm-ux-005",
+      "rel": "on",
+      "to": "page:*"
+    },
+    {
+      "from": "issue:crm-ux-005",
+      "rel": "sent_to",
+      "to": "agent:cl-1.conductor.crm"
+    },
+    {
+      "from": "issue:crm-ux-005",
+      "rel": "shows",
+      "to": "principle:p-a-design-is-a-point-of-view-a-theme-is-c"
+    },
+    {
+      "from": "issue:crm-ux-006",
+      "rel": "fixed_by",
+      "to": "fix:/designs/crm-tool/reviews/2026-12-01-cold-walk.html"
+    },
+    {
+      "from": "issue:crm-ux-006",
+      "rel": "on",
+      "to": "page:home"
+    },
+    {
+      "from": "issue:crm-ux-006",
+      "rel": "on",
+      "to": "page:vault app"
+    },
+    {
+      "from": "issue:crm-ux-006",
+      "rel": "on",
+      "to": "page:You"
+    },
+    {
+      "from": "issue:crm-ux-006",
+      "rel": "sent_to",
+      "to": "agent:cl-1.conductor.crm"
+    },
+    {
+      "from": "issue:crm-ux-006",
+      "rel": "shows",
+      "to": "principle:p-one-path-one-set-of-words-the-same-steps"
+    },
+    {
+      "from": "principle:p-a-design-is-a-point-of-view-a-theme-is-c",
+      "rel": "written_up_in",
+      "to": "article:/designs/crm-tool/articles/a-design-is-not-a-theme.html"
+    },
+    {
+      "from": "principle:p-a-page-answers-a-question-the-answer-goe",
+      "rel": "written_up_in",
+      "to": "article:/designs/crm-tool/articles/a-page-answers-a-question.html"
+    },
+    {
+      "from": "principle:p-grey-is-for-what-matters-least-state-car",
+      "rel": "written_up_in",
+      "to": "article:/designs/crm-tool/articles/use-the-screen-you-have.html"
+    },
+    {
+      "from": "principle:p-show-the-shape-then-the-rows-then-detail",
+      "rel": "written_up_in",
+      "to": "article:/designs/crm-tool/articles/a-page-answers-a-question.html"
+    },
+    {
+      "from": "principle:p-working-pages-use-the-width-reading-page",
+      "rel": "written_up_in",
+      "to": "article:/designs/crm-tool/articles/use-the-screen-you-have.html"
+    }
+  ],
+  "derived": [
+    "crm-ux-001: principle has no principle_id; derived p-working-pages-use-the-width-reading-page",
+    "crm-ux-002: principle has no principle_id; derived p-a-page-answers-a-question-the-answer-goe",
+    "crm-ux-003: principle has no principle_id; derived p-show-the-shape-then-the-rows-then-detail",
+    "crm-ux-004: principle has no principle_id; derived p-grey-is-for-what-matters-least-state-car",
+    "crm-ux-005: page \"whole site\" is not a path; add pages: [paths]",
+    "crm-ux-005: principle has no principle_id; derived p-a-design-is-a-point-of-view-a-theme-is-c",
+    "crm-ux-005: fix is words, not a path; derived fix-crm-ux-005",
+    "crm-ux-006: page \"home, You, vault app\" is not a path; add pages: [paths]",
+    "crm-ux-006: principle has no principle_id; derived p-one-path-one-set-of-words-the-same-steps",
+    "G83: issues read from source text; add issues: [crm-ux-001]",
+    "G84: issues read from source text; add issues: [crm-ux-002]",
+    "G85: issues read from source text; add issues: [crm-ux-003]",
+    "G86: issues read from source text; add issues: [crm-ux-004]",
+    "G87: issues read from source text; add issues: [crm-ux-005]",
+    "G88: issues read from source text; add issues: [crm-ux-006]"
+  ]
+}
