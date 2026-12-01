@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 17:26Z UTC.
+Updated 2026-12-01 17:27Z UTC.
 
 ## Done
+
+- **Patch AK sent** (17:27 UTC, early because it unblocks cl-1.crm.pm's first task, org-task0078), on dev 0c8e4a4: [AK](ontology/patches/AK-2026-12-01-taskfile-done-when-on-0c8e4a4.mbox), `taskFile` writes `done_when` and keeps it through a move. 208 of 208, no drift, alone and with AJ.
 
 - **AI landed** on Site__Tool__CRM dev (742cfc5 and 9bc2677 among its commits; dev 0c8e4a4). The You page's record is now page id `me` (574f0e1). The notes graph is rebuilt on dev 0c8e4a4: 206 links; `me` at UX level 0, people at 3 (org-task0030).
 

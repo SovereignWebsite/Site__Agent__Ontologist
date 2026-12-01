@@ -1,0 +1,66 @@
+From 8346cfcca811cf8a04a760bd4a9b1885ae2b6d95 Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 17:27:43 +0000
+Subject: [PATCH] crm/model: taskFile writes a task's done_when and keeps it
+ through a move
+
+cl-1.crm.pm, 1 Dec 2026, 17:26 UTC (org-task0078, the first task): nextForYou lists only tasks with a
+done_when, but taskFile took none, and any move through taskFile would have dropped one added by hand.
+
+taskFile takes done_when: kept from the old record when not given, cleared by null, checked by checkTask
+(doneWhenProblems), so a bad one is refused. The path follows the layout (crm/tasks/<id>.json today,
+board/tasks/<id>.json once org-dec00051's migration runs). Test in page-workflow.test.mjs.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs                | 7 +++++--
+ crm/tests/page-workflow.test.mjs | 7 +++++++
+ 2 files changed, 12 insertions(+), 2 deletions(-)
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index bf3f039..936d7ec 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -1682,18 +1682,21 @@ const taggedErrors = (v, tagged, at) => (tagged == null ? [] : !Array.isArray(ta
+ // org-task0025 (1 Dec 2026): initiative?, owner_id? (the person who claimed it), scheduled_for? (shown as Booked), tagged?
+ // (person ids, agents included) and history (a line per new stage or owner: { stage, owner, at, by }). Fields not
+ // passed keep their old values.
+-export function taskFile(v, { id, title, stage = 'asked', owner, about = null, waiting_on = '', next_step = '', next_step_due = '', at, was = '', by = '', initiative, owner_id, scheduled_for, tagged, refs }) {
++export function taskFile(v, { id, title, stage = 'asked', owner, about = null, waiting_on = '', next_step = '', next_step_due = '', at, was = '', by = '', initiative, owner_id, scheduled_for, tagged, refs, done_when }) {
+   at = ISO.test(at || '') ? isoSeconds(at) : at;
+   const old = (v.tasks || []).find((t) => t.id === id) || null;
+   const keep = (x, k) => (x === undefined ? old?.[k] : x || undefined);
+   const ini = keep(initiative, 'initiative'), oid = keep(owner_id, 'owner_id'), when = keep(scheduled_for, 'scheduled_for'), tg = tagged === undefined ? old?.tagged : tagged, rf = refs === undefined ? old?.refs : refs;
++  // done_when (nextForYou's finish): kept from the old record unless given; null clears it (cl-1.crm.pm, 1 Dec 2026: a move
++  // through taskFile dropped it, so a task could not keep its finish).
++  const dw = done_when === undefined ? old?.done_when : done_when;
+   const moved = !old || old.stage !== stage || old.owner !== owner;
+   const history = [...(old?.history || []), ...(moved ? [{ stage, owner, at, by: by || owner }] : [])];
+   const t = { schema: 'crm.task/1', id, title: String(title ?? old?.title ?? '').trim(), stage, owner, ...(oid ? { owner_id: oid } : {}), ...(about ? { about } : {}), ...(ini ? { initiative: ini } : {}),
+     ...(stage === 'waiting' && String(waiting_on).trim() ? { waiting_on: String(waiting_on).trim() } : {}),
+     ...(String(next_step).trim() ? { next_step: String(next_step).trim() } : {}), ...(next_step_due ? { next_step_due } : {}),
+     ...(when ? { scheduled_for: when } : {}), ...(tg?.length ? { tagged: [...new Set(tg)] } : {}), ...(rf?.length ? { refs: [...new Set(rf)] } : {}),
+-    created_at: old?.created_at || at, updated_at: at, ...(was || old?.was ? { was: was || old.was } : {}), history };
++    ...(dw != null ? { done_when: dw } : {}), created_at: old?.created_at || at, updated_at: at, ...(was || old?.was ? { was: was || old.was } : {}), history };
+   const errors = checkTask(v, t);
+   if (errors.length) throw new Error(errors.join('; '));
+   return [{ path: taskPath(v, id), record: t, text: JSON.stringify(t, null, 2) + '\n' }];
+diff --git a/crm/tests/page-workflow.test.mjs b/crm/tests/page-workflow.test.mjs
+index 75d126b..3d9f4fc 100644
+--- a/crm/tests/page-workflow.test.mjs
++++ b/crm/tests/page-workflow.test.mjs
+@@ -86,6 +86,13 @@ test('Next for you shows only tasks that can finish: a browser check or Mark don
+     [{ kind: 'seen' }, /kind is not one of/], [{ kind: 'vault_created', why: 'x' }, /field why is not allowed/]]) assert.match(crm.doneWhenProblems(d).join(), re);
+   files['crm/tasks/t3.json'] = T('t3', { done_when: { kind: 'clicked' } });
+   assert.match(crm.checkCrm(crm.readVault(files)).join(), /task t3: done_when target is not a button id/);
++  // taskFile writes done_when, keeps it through a move, clears it on null, and refuses a bad one (cl-1.crm.pm, 1 Dec 2026).
++  const at = '2026-12-01T17:30:00Z', w = (x) => crm.taskFile(v, { id: 't9', title: 'Made-up first task', owner: 'Owner A', owner_id: 'p-1', at, ...x })[0].record;
++  assert.deepEqual(w({ done_when: { kind: 'mark_done' } }).done_when, { kind: 'mark_done' });
++  const v2 = crm.readVault({ ...files, 'crm/tasks/t2.json': T('t2', { done_when: { kind: 'mark_done' } }) });
++  assert.deepEqual(crm.taskFile(v2, { id: 't2', owner: 'Owner A', stage: 'working', at })[0].record.done_when, { kind: 'mark_done' }, 'kept through a move');
++  assert.equal(crm.taskFile(v2, { id: 't2', owner: 'Owner A', at, done_when: null })[0].record.done_when, undefined, 'null clears it');
++  assert.throws(() => w({ done_when: { kind: 'seen' } }), /done_when kind is not one of/);
+ });
+ 
+ test('a recipient is public keys only, with its fingerprints', () => {
