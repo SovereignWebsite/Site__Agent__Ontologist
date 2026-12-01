@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 15:31Z UTC.
+Updated 2026-12-01 15:33Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -53,7 +53,7 @@ Updated 2026-12-01 15:31Z UTC.
 
 - [IssuesFS into the CRM model](ontology/2026-12-01-issuesfs-into-the-crm-model.md), from the librarian's research. Three proposals: report files the schemas do not know, a `challenge` comment kind on decisions, and typed edges with inverses (`EDGES`, `edgesOf`). The 33 decision titles from cl-1.crm.decisions pass V's check.
 
-- **Landed:** patch V (`e79b2a1`, `535ed6d`, after D3).
+- **Landed:** patch V (`e79b2a1`, `535ed6d`, after D3) and patch W (`8d21af4`).
 - **[Patch W](ontology/patches/W-2026-12-01-join-and-for-you-handover-on-9995dae.mbox)**, rebased on dev `9995dae`, for cl-1.crm.vault-app (org-task0063, self-serve join): `crm.join/1` (`checkJoin`, `joinCode`, `joinMatches`), and For you's schemas with a `handover` item kind. The drift check validates `site/app/for/`. 148 of 148 tests.
 
 - **[Patch X](ontology/patches/X-2026-12-01-challenge-kind-after-W.mbox)**, after W: the `challenge` comment kind (conductor's first IssuesFS pick). A challenge on a decision, task or page never changes it, and stays open until resolved. The decision shows "1 open challenge". 155 of 155 tests.
@@ -61,6 +61,8 @@ Updated 2026-12-01 15:31Z UTC.
 - **[Patch Y](ontology/patches/Y-2026-12-01-unknown-vault-files-after-X.mbox)**, after X: `drift-check --vault` names JSON files that match no schema, as a warning (on m330f3fd: `pm/agent.json`). It also fixes V's clock check, which now reads only `at` and `*_at`, because a `due` date is meant to be in the future. 156 of 156 tests.
 
 - **[Patch Z](ontology/patches/Z-2026-12-01-typed-edges-after-Y.mbox)**, after Y: `EDGES` gives a verb and its inverse to each of 31 reference fields, and `vaultEdges` and `edgesOf` read them in both directions from the stored side. The drift check fails a reference field that has no verb. m330f3fd has 326 edges. 158 of 158 tests. All three IssuesFS proposals are built.
+
+- **[Patch AA](ontology/patches/AA-2026-12-01-pm-folder-and-challenge-words-after-Z.mbox)**, after Z: `pm/` is exempt from the unknown-files warning, as cl-1.crm.pm asked (it has no home repository, so this folder is its home). A challenge's errors now use cl-1.crm.design's plain words. On m330f3fd the vault check shows no warnings. The board items are org-task0058 (IssuesFS) and org-task0063 (join).
 
 ## Open
 - The personal vault model and schemas reached Site__Tool__CRM in `1d36a48`, with `recovered_at`.

@@ -1,0 +1,94 @@
+From d9888b03d8778a81cfe5fcc037017f9d24189a92 Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 15:32:54 +0000
+Subject: [PATCH] crm: pm/ is the PM's working folder; a challenge's errors in
+ plain words
+
+- drift-check --vault leaves pm/ out of the unknown-files warning: it is
+  cl-1.crm.pm's home while it has no repository (status.md, and agent.json for
+  what person.agent cannot hold), as it asked. m330f3fd then has no warnings.
+- cl-1.crm.design's words for a challenge's errors: "A challenge can only be on
+  a decision, a task or a page." and "A challenge starts its own thread; it
+  cannot be a reply to another comment." Its screen words are noted beside
+  CHALLENGE_TARGETS: "Challenge this", "What is wrong with this decision?",
+  "Post challenge", and the queue heading "Challenged since you answered".
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs            | 6 ++++--
+ crm/tests/challenge.test.mjs | 4 ++--
+ crm/tests/drift.test.mjs     | 3 ++-
+ crm/tools/drift-check.mjs    | 3 ++-
+ 4 files changed, 10 insertions(+), 6 deletions(-)
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index 5f0c011..089e12c 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -1774,6 +1774,8 @@ export const COMMENT_KINDS = ['comment', 'blocker', 'call', 'resolved', 'challen
+ // 'challenge' on a decision (answered or not), a task or a page. It never changes what it challenges. It stays open until
+ // a reply of kind 'resolved' closes it, as a blocker does. The decision's page shows "1 open challenge"; an answered
+ // decision with an open challenge is listed by challengedDecisions for the decider, who may ask it again or not.
++// Screen words (cl-1.crm.design): the button "Challenge this" under the answer, never beside the options; the form asks
++// "What is wrong with this decision?" and offers "Post challenge"; the queue heading "Challenged since you answered".
+ export const CHALLENGE_TARGETS = ['decision', 'task', 'page'];
+ export const COMMENT_TARGETS = ['lead', 'task', 'initiative', 'decision', 'page'];
+ export const INITIATIVE_STAGES = [{ id: 'open', name: 'Open' }, { id: 'done', name: 'Done' }, { id: 'parked', name: 'Parked' }];
+@@ -1798,8 +1800,8 @@ export function checkComment(v, c) {
+   if (c.reply_to != null && !parent) e.push(`${at} no comment ${c.reply_to} to reply to`);
+   if (parent && (parent.on?.type !== c.on?.type || parent.on?.id !== c.on?.id)) e.push(`${at} replies to a comment on something else`);
+   if (c.kind === 'resolved' && (!parent || !['blocker', 'call', 'challenge'].includes(parent.kind))) e.push(`${at} resolved must reply to a blocker, a call or a challenge`);
+-  if (c.kind === 'challenge' && !CHALLENGE_TARGETS.includes(c.on?.type)) e.push(`${at} a challenge is on a ${CHALLENGE_TARGETS.join(', ')} only`);
+-  if (c.kind === 'challenge' && c.reply_to != null) e.push(`${at} a challenge starts its own thread (no reply_to)`);
++  if (c.kind === 'challenge' && !CHALLENGE_TARGETS.includes(c.on?.type)) e.push(`${at} A challenge can only be on a decision, a task or a page.`);
++  if (c.kind === 'challenge' && c.reply_to != null) e.push(`${at} A challenge starts its own thread; it cannot be a reply to another comment.`);
+   if (c.kind === 'call' && !(Array.isArray(c.call?.with) && c.call.with.length)) e.push(`${at} a call needs call.with`);
+   if (c.call != null) {
+     e.push(...taggedErrors(v, c.call.with, `${at} call.with:`).map((x) => x.replace(' tagged ', ' ')));
+diff --git a/crm/tests/challenge.test.mjs b/crm/tests/challenge.test.mjs
+index e57946d..745f2d0 100644
+--- a/crm/tests/challenge.test.mjs
++++ b/crm/tests/challenge.test.mjs
+@@ -42,7 +42,7 @@ test('an open decision shows its challenges in the queue; a challenge is only on
+   files['crm/comments/c-4.json'] = j({ schema: 'crm.comment/1', id: 'c-4', on: { type: 'lead', id: 'o-1' }, kind: 'challenge', text: 'x', by: 'Pat', at: AT });
+   files['crm/comments/c-5.json'] = C('c-5', { reply_to: 'c-1' });
+   const e = crm.checkCrm(crm.readVault(files)).join('\n');
+-  assert.match(e, /c-4: a challenge is on a decision, task, page only/);
+-  assert.match(e, /c-5: a challenge starts its own thread/);
++  assert.match(e, /c-4: A challenge can only be on a decision, a task or a page\./);
++  assert.match(e, /c-5: A challenge starts its own thread; it cannot be a reply/);
+   assert.equal(crm.challengeLabel(0), '');
+ });
+diff --git a/crm/tests/drift.test.mjs b/crm/tests/drift.test.mjs
+index 7fec7df..23968c1 100644
+--- a/crm/tests/drift.test.mjs
++++ b/crm/tests/drift.test.mjs
+@@ -83,11 +83,12 @@ test('a vault file no rule knows is a warning, and only times that happened are
+   w('crm/notes/x.json', { a: 1 });
+   w('app.json', { entry: 'index.html' });
+   w('drafts/d1.json', { v: 1 });
++  w('pm/agent.json', { agent: 'x' });
+   w('crm/decisions/o-1.json', { schema: 'crm.decision/1', org: 'o-1', question: 'Q?', options: [{ id: 'y', label: 'Yes' }, { id: 'n', label: 'No' }], due: '2099-01-01T00:00:00Z', asked_at: '2099-01-01T00:00:00Z' });
+   const { notes } = await driftCheck({ vault: dir, sources: null });
+   const warn = notes.filter((n) => n.startsWith('warning:')).join('\n');
+   assert.match(warn, /crm\/notes\/x\.json matches no schema/);
+-  assert.doesNotMatch(warn, /app\.json|drafts\//);
++  assert.doesNotMatch(warn, /app\.json|drafts\/|pm\//);
+   assert.match(warn, /asked_at 2099-01-01T00:00:00Z is ahead of the clock/);
+   assert.doesNotMatch(warn, /due 2099/);
+ });
+diff --git a/crm/tools/drift-check.mjs b/crm/tools/drift-check.mjs
+index 153c3d4..20f6794 100644
+--- a/crm/tools/drift-check.mjs
++++ b/crm/tools/drift-check.mjs
+@@ -185,7 +185,8 @@ const RULES = [
+ ];
+ // Files in a vault that are not records, so never reported as unknown: drafts (outbox v:1, the Email Cell's format),
+ // the twin's mail, the team vault's own folders of prose and patches, and app.json (SG/Send's setting for the vault's app).
+-const UNKNOWN_OK = [/^app\.json$/, /^drafts\//, /^sent\//, /^mail\//, /^history\//, /^patches\//, /^notes\//, /^send\//];
++// pm/ is cl-1.crm.pm's working folder (status.md, agent.json), its home while it has no repository (it asked, 1 Dec 2026).
++const UNKNOWN_OK = [/^app\.json$/, /^drafts\//, /^sent\//, /^mail\//, /^history\//, /^patches\//, /^notes\//, /^send\//, /^pm\//];
+ if (vault) {
+   const ahead = [], unknown = [];
+   const files = walk(vault, (n) => n.endsWith('.json')).map((f) => relative(vault, f));

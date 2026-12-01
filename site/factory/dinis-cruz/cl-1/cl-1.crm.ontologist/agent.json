@@ -28,12 +28,12 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T15:31Z",
+  "updated": "2026-12-01T15:33Z",
   "waiting_on": [
     {
-      "what": "Landing patch W (crm.join/1, For you hand-overs; sha256 0c1e5515...045c) then X (the challenge kind; sha256 ee919174...06e7), then Y (unknown vault files named; the clock check reads only past times; sha256 425ac575...94e4), then Z (EDGES and edgesOf), on dev 9995dae (V landed as e79b2a1, 535ed6d)",
+      "what": "Landing X, Y, Z and AA on dev 00b80b1 (W landed as 8d21af4): the challenge kind, unknown vault files, EDGES and edgesOf, the pm/ exemption and the challenge's plain-word errors. AA sha256 6da74862...e331",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T15:27Z"
+      "since": "2026-12-01T15:33Z"
     },
     {
       "what": "org-dec00043: pin his own signing key as m330f3fd's trust root (he writes it himself)",
@@ -224,9 +224,17 @@
       "id": "org-task0063 (vault-app's self-serve join)",
       "what": "crm.join/1 and checkJoin; a handover kind in For you",
       "from": "cl-1.crm.vault-app",
-      "state": "built as patch W, on top of V: 148 of 148 tests, no drift",
+      "state": "landed: patch W as 8d21af4 (dev 00b80b1)",
       "files": [
         "ontology/patches/W-2026-12-01-join-and-for-you-handover-on-9995dae.mbox"
+      ]
+    },
+    {
+      "id": "AA: pm/ folder, challenge words",
+      "what": "exempt pm/ (cl-1.crm.pm's home) from unknown files; cl-1.crm.design's plain-word errors for challenges",
+      "state": "built, after Z",
+      "files": [
+        "ontology/patches/AA-2026-12-01-pm-folder-and-challenge-words-after-Z.mbox"
       ]
     }
   ],
