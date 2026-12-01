@@ -54,7 +54,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?Z$/;
 const DAYISH = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d{1,9})?Z)?$/;
 ```
 - **Read:** fractions accepted everywhere `ISO` or `DAYISH` is used. That covers JavaScript's `toISOString()`, Swift's `ISO8601DateFormatter` with `.withFractionalSeconds`, and the Gmail tool's twin `date`.
-- **Write:** whole seconds. Every writer in the model takes `at` from its caller, so callers should pass `new Date().toISOString().replace(/\.\d+Z$/, 'Z')`. The site already does this in places (`leadBoard`). No writer rewrites a caller's time.
+- **Write:** whole seconds. As landed (cl-1.crm.vault-app, `556bfc4`), the writers rewrite the caller's time with `isoSeconds`, so no caller has to be audited. That is better than this spec's first version, which trusted callers.
 - Offsets other than `Z` stay refused.
 
 ## 4. Header comment

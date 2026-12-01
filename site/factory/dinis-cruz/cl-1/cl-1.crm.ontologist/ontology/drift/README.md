@@ -13,4 +13,9 @@ Results on 1 Dec 2026, about 13:32 UTC, against `work/crm.dev.a` at `67a4038`, w
 - The model's vocabularies all agree with the schemas.
 - Two findings: `crm/site/vault.js` and `crm/vault-app/app.html` each keep their own manifest schema list (with cl-1.crm.vault-app to wire to `VAULT_SCHEMAS`).
 - CRM team vault m330f3fd: 104 records, no findings.
-- iOS: not checked (shapes asked of crm.ios).
+- iOS (crm.ios, `VoiceDebrief__App__iOS` `work/crm` `b8658e4`, from its own account, not read by me):
+  - It reads `manifest.json` and `crm/`, `orgs/`, `people/` with the folder rule. It writes only what `answerFiles` and `leadEditFile` write, byte for byte, in whole seconds.
+  - Its only vocabulary copy is the default `STAGES`, and that matches.
+  - It ports `answerFiles`'s "won, else the last stage", so it must follow patch B2's `done` flag when B2 lands (told).
+
+Run on `ee982ff` (reader checks landed) and with patch B2: no drift.
