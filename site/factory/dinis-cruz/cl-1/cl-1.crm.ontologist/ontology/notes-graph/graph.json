@@ -6,11 +6,11 @@
     "guide": "https://github.com/SovereignWebsite/Site__Agent__Librarian/blob/dev/site/factory/dinis-cruz/cl-1/cl-1.crm.librarian/guide.json"
   },
   "counts": {
-    "issue": 21,
+    "issue": 22,
     "page": 8,
-    "principle": 20,
+    "principle": 21,
     "article": 3,
-    "fix": 12,
+    "fix": 13,
     "agent": 1,
     "guidance": 19
   },
@@ -100,6 +100,11 @@
       "id": "fix:fix-crm-ux-019",
       "type": "fix",
       "label": "step 2 leads with 'Tap the link Dinis sent you, on this phone', then Paste the l"
+    },
+    {
+      "id": "fix:fix-crm-ux-022",
+      "type": "fix",
+      "label": "Mark a decision past its needed-by date with the overdue tag (shape, word and co"
     },
     {
       "id": "guidance:G74",
@@ -409,7 +414,7 @@
       "type": "issue",
       "label": "crm-ux-012",
       "kind": "information-design",
-      "status": "new",
+      "status": "verified",
       "date": "2026-12-01",
       "from": "cl-1.crm.sherpa, walks 01 and 02 (Site__Agent__Sherpa)",
       "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-012"
@@ -419,7 +424,7 @@
       "type": "issue",
       "label": "crm-ux-013",
       "kind": "flow",
-      "status": "new",
+      "status": "verified",
       "date": "2026-12-01",
       "from": "cl-1.crm.sherpa, walks 01 and 02 (Site__Agent__Sherpa)",
       "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-013"
@@ -429,7 +434,7 @@
       "type": "issue",
       "label": "crm-ux-014",
       "kind": "information-design",
-      "status": "new",
+      "status": "verified",
       "date": "2026-12-01",
       "from": "cl-1.crm.sherpa, walks 01 and 02 (Site__Agent__Sherpa)",
       "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-014"
@@ -439,7 +444,7 @@
       "type": "issue",
       "label": "crm-ux-015",
       "kind": "design",
-      "status": "new",
+      "status": "verified",
       "date": "2026-12-01",
       "from": "cl-1.crm.sherpa, walks 01 and 02 (Site__Agent__Sherpa)",
       "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-015"
@@ -503,6 +508,16 @@
       "date": "2026-12-01",
       "from": "cl-1.crm.sherpa, recheck 01 on v0.1.92 (Site__Agent__Sherpa)",
       "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-021"
+    },
+    {
+      "id": "issue:crm-ux-022",
+      "type": "issue",
+      "label": "crm-ux-022",
+      "kind": "information-design",
+      "status": "new",
+      "date": "2026-12-01",
+      "from": "cl-1.crm.sherpa, recheck 02 on v0.1.96 (Site__Agent__Sherpa)",
+      "href": "https://github.com/SovereignWebsite/Site__Agent__Design/blob/dev/site/designs/crm-tool/issues/issues.json#crm-ux-022"
     },
     {
       "id": "page:*",
@@ -613,6 +628,11 @@
       "id": "principle:p-proof-in-proportion-to-risk",
       "type": "principle",
       "label": "Ask for proof in proportion to the risk: once per session, or at a sensitive step, never on every page load."
+    },
+    {
+      "id": "principle:p-same-state-same-look",
+      "type": "principle",
+      "label": "The same state looks the same everywhere: overdue is overdue, whatever the item."
     },
     {
       "id": "principle:p-say-who-and-why",
@@ -1287,6 +1307,31 @@
       "to": "principle:p-say-who-and-why"
     },
     {
+      "from": "issue:crm-ux-022",
+      "rel": "fixed_by",
+      "to": "fix:fix-crm-ux-022"
+    },
+    {
+      "from": "issue:crm-ux-022",
+      "rel": "on",
+      "to": "page:/app/#/board"
+    },
+    {
+      "from": "issue:crm-ux-022",
+      "rel": "on",
+      "to": "page:/app/#/today"
+    },
+    {
+      "from": "issue:crm-ux-022",
+      "rel": "sent_to",
+      "to": "agent:cl-1.conductor.crm"
+    },
+    {
+      "from": "issue:crm-ux-022",
+      "rel": "shows",
+      "to": "principle:p-same-state-same-look"
+    },
+    {
       "from": "principle:p-design-is-not-a-theme",
       "rel": "written_up_in",
       "to": "article:/designs/crm-tool/articles/a-design-is-not-a-theme.html"
@@ -1312,12 +1357,5 @@
       "to": "article:/designs/crm-tool/articles/use-the-screen-you-have.html"
     }
   ],
-  "derived": [
-    "crm-ux-007: fix_kind is page but fix is not a path; give the page's path, or fix_kind words",
-    "crm-ux-012: fix_kind is page but fix is not a path; give the page's path, or fix_kind words",
-    "crm-ux-013: fix_kind is page but fix is not a path; give the page's path, or fix_kind words",
-    "crm-ux-014: fix_kind is page but fix is not a path; give the page's path, or fix_kind words",
-    "crm-ux-015: fix_kind is page but fix is not a path; give the page's path, or fix_kind words",
-    "crm-ux-019: fix_kind is page but fix is not a path; give the page's path, or fix_kind words"
-  ]
+  "derived": []
 }

@@ -19,5 +19,4 @@ Updated 2026-12-01 13:51Z UTC.
 
 ## Open
 - Conductor lands E. The screens go to admin-dev with the glossary names.
-- crm.design: six entries say `fix_kind: page` with a fix in words.
 - Stored-data renames are with Dinis, via conductor.

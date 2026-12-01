@@ -94,7 +94,7 @@
     },
     "source": {
       "type": "string",
-      "description": "who observed it, when not Dinis Cruz (for example a sherpa walk); absent means one of Dinis's notes"
+      "description": "who observed it; absent means Dinis Cruz (the ledger's own wording: \"default Dinis Cruz\")"
     }
   }
 }
