@@ -27,12 +27,12 @@
     "project": "AgentiCCells/AgentiCCells__Cell__Email (work/crm.dev.a, crm/model/crm.mjs); read only from a public clone, not attached"
   },
   "state": "working",
-  "updated": "2026-12-01T13:39Z",
+  "updated": "2026-12-01T13:42Z",
   "waiting_on": [
     {
-      "what": "Landing patch B2 and adding \"done\": true to m330f3fd's won stage in the same change",
+      "what": "Landing patch C (drift check and CI step)",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T13:39Z"
+      "since": "2026-12-01T13:42Z"
     },
     {
       "what": "Answers to org-task0025's three open questions",
@@ -68,10 +68,10 @@
     {
       "id": "org-task0015",
       "what": "One vocabulary for the CRM",
-      "state": "reader checks landed by cl-1.crm.vault-app (6727ce8, 556bfc4); patch B2 (crm.task/1, decision done flag) sent rebased on ee982ff, agreed in principle",
+      "state": "landed: reader checks (556bfc4, by cl-1.crm.vault-app), patch B2 as 2c1613e; m330f3fd marks won done. Patch C (schemas beside the model, drift check, test, CI step) sent on bf2a599",
       "files": [
         "ontology/2026-12-01-org-task0015-one-vocabulary.md",
-        "ontology/patches/B2-2026-12-01-tasks-and-decisions-on-ee982ff.patch"
+        "ontology/patches/C-2026-12-01-drift-check-and-ci-on-bf2a599.patch"
       ]
     },
     {

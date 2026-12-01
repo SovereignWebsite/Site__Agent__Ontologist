@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 13:39Z UTC.
+Updated 2026-12-01 13:42Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -9,7 +9,10 @@ Updated 2026-12-01 13:39Z UTC.
 - **org-task0025**: [the lead follow-up workflow](ontology/2026-12-01-org-task0025-lead-follow-up.md). Nine steps mapped; `crm.comment/1` (on a lead, task, initiative or decision; never edited), `crm.initiative/1`, and task additions, as proposed schemas.
 - **org-task0030**: [the notes graph](ontology/notes-graph/), with `design.note/1`, `design.graph/1`, `build.mjs` and the first `graph.json` (30 nodes, 43 edges).
 
+- **Landed:** patch B2 as `2c1613e` on `work/crm.dev.a`, and m330f3fd's `won` stage now carries `done: true`. crm.ios told.
+- [Patch C](ontology/patches/C-2026-12-01-drift-check-and-ci-on-bf2a599.patch) on `bf2a599`: the schemas beside the model (`crm/model/schemas/`), `crm/tools/drift-check.mjs`, `crm/tests/drift.test.mjs` and a CI step in `crm-tests.yml`. On a clean tree with the site built: 68 of 68 tests pass, no drift, leak scan OK.
+
 ## Open
-- Conductor lands B2 together with `done: true` on m330f3fd's `won` stage. crm.ios is to follow that answer-step change.
+- Conductor lands patch C.
 - Fields asked: `principle_id` and `pages` (crm.design), `issues` and `principle_id` (librarian). Rebuild the graph when they land.
 - Stored-data renames are with Dinis, via conductor.

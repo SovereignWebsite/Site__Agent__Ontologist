@@ -2,6 +2,8 @@
 
 One JSON Schema (draft 2020-12) per record type, named `<schema>-<version>.json` (`crm.org/1` is `crm.org-1.json`). Each carries `x-crm`: its vault path, the model functions it mirrors, the older names read as the same (`read_as_same`), and its status. `crm.task/1` is **proposed** (patch B) until it lands.
 
+**Where they live:** once patch C lands, the schemas of the types the model has are kept beside the model, in `AgentiCCells__Cell__Email` `crm/model/schemas/`, and checked in CI by `crm/tools/drift-check.mjs`. That copy is the one that counts for the model. This folder holds the same files, plus the proposals not yet in the model (`crm.comment/1`, `crm.initiative/1`, and the org-task0025 fields on task, lead and person). A proposal moves there when its model change lands.
+
 A schema states the **writer's contract**: what the model's `*File` functions always write. The reader (`checkCrm`, `crmWarnings`) may be looser: it errors on less and warns on the rest. The [drift check](../drift/) validates a vault against these as warnings.
 
 ## The change process
