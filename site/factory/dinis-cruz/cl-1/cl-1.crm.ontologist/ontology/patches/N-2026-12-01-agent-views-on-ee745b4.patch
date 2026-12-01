@@ -1,120 +1,37 @@
-From a7e8a38610d05da5ee0267b4f9463598dbc577a5 Mon Sep 17 00:00:00 2001
-From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
-Date: Tue, 1 Dec 2026 14:26:49 +0000
-Subject: [PATCH 1/2] crm/tools/drift-check: an agent's key_fp must be a
- signing fingerprint
-
-cl-1.crm.historian, 1 Dec 2026: writing an encryption fingerprint as key_fp is
-an easy mistake. With --vault, each person.agent.key_fp is checked against the
-published bundles (crm/team/keys/, plus any --keys files such as
-SovereignWebsite__IaC team/keys.json); one that is a bundle's encryption
-fingerprint is reported with the signing fingerprint to use instead. Unknown
-fingerprints are not flagged.
-
-Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
-Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
----
- crm/tests/drift.test.mjs  | 14 ++++++++++++++
- crm/tools/drift-check.mjs | 18 ++++++++++++++++--
- 2 files changed, 30 insertions(+), 2 deletions(-)
-
-diff --git a/crm/tests/drift.test.mjs b/crm/tests/drift.test.mjs
-index 8787c50..9470aeb 100644
---- a/crm/tests/drift.test.mjs
-+++ b/crm/tests/drift.test.mjs
-@@ -61,3 +61,17 @@ test('a personal vault the model writes validates against its schemas (org-task0
-   assert.match(notes.join('\n'), /1 crm\.personal\/1/);
-   assert.equal(JSON.parse(files['keys/vaults.json']).vaults[1].role, 'crm', "a personal CRM vault's old role is written as crm");
- });
-+
-+test("an agent's key_fp that is an encryption fingerprint is reported, with the signing one to use (cl-1.crm.historian)", async () => {
-+  const keysDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'team', 'keys');
-+  const { readdirSync } = await import('node:fs');
-+  const k = JSON.parse(readFileSync(join(keysDir, readdirSync(keysDir).filter((n) => n.endsWith('.json'))[0]), 'utf8'));
-+  const dir = mkdtempSync(join(tmpdir(), 'keyfp-'));
-+  mkdirSync(join(dir, 'people', 'p-a'), { recursive: true }); mkdirSync(join(dir, 'people', 'p-b'), { recursive: true });
-+  const rec = (fp) => JSON.stringify({ schema: 'crm.person/1', id: 'x', name: 'made.up', emails: [], org: 'o', type: 'agent', agent: { name: 'made.up@Example.owner', key_fp: fp } });
-+  writeFileSync(join(dir, 'people', 'p-a', 'person.json'), rec(k.fingerprint));
-+  writeFileSync(join(dir, 'people', 'p-b', 'person.json'), rec(k.signing_fingerprint));
-+  const { found } = await driftCheck({ model: null, sources: null, vault: dir });
-+  assert.ok(found.some((f) => f.startsWith('people/p-a/person.json: agent.key_fp') && f.includes('ENCRYPTION') && f.includes(k.signing_fingerprint)), found.join('\n'));
-+  assert.ok(!found.some((f) => f.startsWith('people/p-b/person.json: agent.key_fp')));
-+});
-diff --git a/crm/tools/drift-check.mjs b/crm/tools/drift-check.mjs
-index 8bc7c1f..2e88557 100644
---- a/crm/tools/drift-check.mjs
-+++ b/crm/tools/drift-check.mjs
-@@ -20,7 +20,7 @@ const schemas = Object.fromEntries(readdirSync(SCHEMAS).filter((n) => n.endsWith
- const KNOWN_OUTSIDE = ['crm.agent/1', 'crm.admin.team/1', 'crm.vault-app.demo/1', 'crm.proposal/1', 'demo.twin/1'];
- const known = new Set([...Object.keys(schemas), ...Object.values(schemas).flatMap((s) => s['x-crm'].read_as_same), ...KNOWN_OUTSIDE]);
- 
--export async function driftCheck({ model = join(ROOT, 'crm', 'model', 'crm.mjs'), sources = ROOT, gmail = null, ios = null, vault = null } = {}) {
-+export async function driftCheck({ model = join(ROOT, 'crm', 'model', 'crm.mjs'), sources = ROOT, gmail = null, ios = null, vault = null, keys = [] } = {}) {
- const drift = [], notes = [], found = [];
- 
- // ---------- 1. model ----------
-@@ -123,6 +123,20 @@ if (vault) {
-     for (const e of validate(s, rec)) found.push(`${p} (${rule[1]}): ${e}`);
-   }
-   notes.push(`vault ${vault}: ${Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(', ') || 'no records'}`);
-+  // An agent's key_fp must be its SIGNING fingerprint (cl-1.crm.historian, 1 Dec 2026: an encryption fingerprint is an easy
-+  // mistake). Checked against the published bundles: crm/team/keys/*.json, plus any keys files passed (--keys, a JSON with
-+  // keys: [...] such as SovereignWebsite__IaC team/keys.json). A fingerprint found in none of them is not flagged.
-+  const bundles = [];
-+  const teamKeys = join(ROOT, 'crm', 'team', 'keys');
-+  if (existsSync(teamKeys)) for (const n of readdirSync(teamKeys).filter((n) => n.endsWith('.json'))) { try { bundles.push(JSON.parse(readFileSync(join(teamKeys, n), 'utf8'))); } catch {} }
-+  for (const k of [].concat(keys || [])) { try { const j = JSON.parse(readFileSync(k, 'utf8')); bundles.push(...(Array.isArray(j) ? j : Array.isArray(j.keys) ? j.keys : [j])); } catch { notes.push(`keys file ${k} could not be read`); } }
-+  const signing = new Set(bundles.map((b) => b.signing_fingerprint || b.bundle?.signing_fingerprint).filter(Boolean));
-+  const encOf = new Map(bundles.flatMap((b) => { const e = b.fingerprint || b.bundle?.fingerprint, sfp = b.signing_fingerprint || b.bundle?.signing_fingerprint; return e && sfp ? [[e, { sfp, who: b.agent || b.label || b.id || '' }]] : []; }));
-+  for (const p of files.filter((p) => /^people\/[^/]+(\.json|\/person\.json)$/.test(p))) {
-+    let rec; try { rec = JSON.parse(readFileSync(join(vault, p), 'utf8')); } catch { continue; }
-+    const fp = rec?.agent?.key_fp;
-+    if (fp && !signing.has(fp) && encOf.has(fp)) found.push(`${p}: agent.key_fp ${fp} is the ENCRYPTION fingerprint of ${encOf.get(fp).who || 'a published key'}; its signing fingerprint is ${encOf.get(fp).sfp}`);
-+  }
- }
- 
- return { drift, notes, found };
-@@ -130,7 +144,7 @@ return { drift, notes, found };
- 
- if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-   const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
--  const { drift, notes, found } = await driftCheck({ model: arg('--model'), sources: arg('--sources'), gmail: arg('--gmail') ?? null, ios: arg('--ios') ?? null, vault: arg('--vault') ?? null });
-+  const { drift, notes, found } = await driftCheck({ model: arg('--model'), sources: arg('--sources'), gmail: arg('--gmail') ?? null, ios: arg('--ios') ?? null, vault: arg('--vault') ?? null, keys: process.argv.flatMap((x, i, all) => (x === '--keys' && all[i + 1] ? [all[i + 1]] : [])) });
-   for (const n of notes) console.log(`note: ${n}`);
-   for (const f of found) console.log(`vault: ${f}`);
-   for (const d of drift) console.log(`DRIFT: ${d}`);
-
-From 717b3d1b874b21fd2f6b6d929718f14d1d596e70 Mon Sep 17 00:00:00 2001
+From f44c47098e688601f705a3cb05bca3a639fb2be4 Mon Sep 17 00:00:00 2001
 From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
 Date: Tue, 1 Dec 2026 14:29:27 +0000
-Subject: [PATCH 2/2] crm/model: agent views, crm.view/1, first "what waits on
+Subject: [PATCH] crm/model: agent views, crm.view/1, first "what waits on
  Dinis, by flow" (org-task0045, part 2)
 
 waitingOn(v, { name, person, waits }) collects, by flow, what waits on one
 person: leads in a "Waiting on <name>" stage, their open decisions, tasks at
 waiting on them, onboarding cases by waits, open blockers and calls tagging
 them (cl-1.conductor.crm: the first agent view). pageView(v, page, opts) gives
-crm.view/1 for every page in VIEW_PAGES, its data the page's own model output
-so the two views cannot drift; viewMarkdown renders the same rows. VIEW_EXEMPT
-names the menu sections with no view and why; the drift check wants every
-section in one or the other. Schema crm.view-1.json; tests.
+crm.view/1 { schema, page, title, vault, confidential, at, filters, data,
+flows, links } for every page in VIEW_PAGES, its data the page's own model
+output so the two views cannot drift; confidential tells a caller to redact
+before sending a view anywhere (cl-1.crm.llm, cl-1.crm.vault-app).
+viewMarkdown renders the same rows. VIEW_EXEMPT names the menu sections with
+no view and why; the drift check wants every section in one or the other.
+Schema crm.view-1.json; tests.
 
 Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
 Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
 ---
- crm/model/crm.mjs                 | 64 +++++++++++++++++++++++++++++++
- crm/model/schemas/crm.view-1.json | 64 +++++++++++++++++++++++++++++++
- crm/tests/views.test.mjs          | 51 ++++++++++++++++++++++++
+ crm/model/crm.mjs                 | 67 ++++++++++++++++++++++++++++
+ crm/model/schemas/crm.view-1.json | 74 +++++++++++++++++++++++++++++++
+ crm/tests/views.test.mjs          | 59 ++++++++++++++++++++++++
  crm/tools/drift-check.mjs         |  2 +
- 4 files changed, 181 insertions(+)
+ 4 files changed, 202 insertions(+)
  create mode 100644 crm/model/schemas/crm.view-1.json
  create mode 100644 crm/tests/views.test.mjs
 
 diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
-index b917abe..7a58fdd 100644
+index b917abe..16db4e1 100644
 --- a/crm/model/crm.mjs
 +++ b/crm/model/crm.mjs
-@@ -1516,3 +1516,67 @@ export function flowCounts(v) {
+@@ -1516,3 +1516,70 @@ export function flowCounts(v) {
      agent: count(['active', 'ended'], v.people.filter((p) => p.type === 'agent' && p.agent).map((p) => p.agent.status || 'active')),
    };
  }
@@ -144,7 +61,7 @@ index b917abe..7a58fdd 100644
 +  return { who: { name: who.name || null, person: who.person || null }, flows, counts: Object.fromEntries(Object.entries(flows).map(([k, x]) => [k, x.length])), total: Object.values(flows).reduce((n, x) => n + x.length, 0) };
 +}
 +
-+// The agent view of a page (org-task0045 part 2): crm.view/1 = { schema, page, vault, at, filters, data, flows, links }.
++// The agent view of a page (org-task0045 part 2): crm.view/1 = { schema, page, title, vault, confidential, at, filters, data, flows, links }.
 +// data is the page's own model output as it is, so the human and agent views cannot drift. pageView(v, page, opts) for
 +// the pages in VIEW_PAGES; viewMarkdown(view) renders the same rows as Markdown.
 +export const VIEW_PAGES = ['waiting', 'flows', 'today', 'board', 'hot', 'follow-ups', 'contacts', 'people', 'outbox', 'threads', 'tasks'];
@@ -152,7 +69,10 @@ index b917abe..7a58fdd 100644
 +export const VIEW_EXEMPT = { import: 'a form that writes; nothing to read', inbox: 'no model data yet (agent mail is read by emailThreads)', calendar: 'no model data yet', drive: 'no model data yet', files: 'no model data yet' };
 +export function pageView(v, page, { now = Date.now(), filters = {}, me = '', who = null } = {}) {
 +  const at = new Date(now).toISOString().replace(/\.\d+Z$/, 'Z');
-+  const make = (data, flows, human) => ({ schema: 'crm.view/1', page, vault: v.vault_id || null, at, filters, data, flows, links: { human } });
++  // title: the page's name on screen. confidential: the vault says so; a caller that sends a view on (to a model, an agent
++  // outside the browser) must redact first (cl-1.crm.llm and cl-1.crm.vault-app, 1 Dec 2026).
++  const title = SECTIONS.find((x) => x.id === page)?.title || { waiting: 'Waiting on you', flows: 'Flows', tasks: 'Tasks' }[page] || page;
++  const make = (data, flows, human) => ({ schema: 'crm.view/1', page, title, vault: v.vault_id || null, confidential: v.manifest?.confidential === true, at, filters, data, flows, links: { human } });
 +  switch (page) {
 +    case 'waiting': return make(waitingOn(v, who || {}), ['lead', 'decision', 'task', 'onboarding', 'blocker', 'call'], '#/today');
 +    case 'flows': return make({ flows: FLOWS.map((f) => ({ id: f.id, record: f.record, states: f.states })), counts: flowCounts(v) }, FLOWS.map((f) => f.id), '#/flows');
@@ -180,14 +100,14 @@ index b917abe..7a58fdd 100644
 +  const lists = [];
 +  const walk = (name, x) => { if (Array.isArray(x)) { if (x.every((r) => r && typeof r === 'object' && !Array.isArray(r))) lists.push([name, x]); } else if (x && typeof x === 'object') for (const [k, y] of Object.entries(x)) walk(name ? `${name} / ${k}` : k, y); };
 +  walk('', view.data);
-+  return `## ${view.page}\n\nVault ${view.vault || '(none)'}, at ${view.at}.${Object.keys(view.filters || {}).length ? ' Filters: ' + cell(view.filters) + '.' : ''} Human view: ${view.links?.human || ''}\n\n` + lists.map(([n, r]) => table(n || view.page, r)).join('\n');
++  return `## ${view.title || view.page}\n\nVault ${view.vault || '(none)'}${view.confidential ? ' (confidential: redact before sending this anywhere)' : ''}, at ${view.at}.${Object.keys(view.filters || {}).length ? ' Filters: ' + cell(view.filters) + '.' : ''} Human view: ${view.links?.human || ''}\n\n` + lists.map(([n, r]) => table(n || view.page, r)).join('\n');
 +}
 diff --git a/crm/model/schemas/crm.view-1.json b/crm/model/schemas/crm.view-1.json
 new file mode 100644
-index 0000000..75df5a7
+index 0000000..a0af4ec
 --- /dev/null
 +++ b/crm/model/schemas/crm.view-1.json
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,74 @@
 +{
 +  "$schema": "https://json-schema.org/draft/2020-12/schema",
 +  "$id": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/model/schemas/crm.view-1.json",
@@ -204,6 +124,8 @@ index 0000000..75df5a7
 +  "required": [
 +    "schema",
 +    "page",
++    "title",
++    "confidential",
 +    "at",
 +    "data",
 +    "flows",
@@ -249,15 +171,23 @@ index 0000000..75df5a7
 +          "type": "string"
 +        }
 +      }
++    },
++    "title": {
++      "type": "string",
++      "description": "the page's name on screen"
++    },
++    "confidential": {
++      "type": "boolean",
++      "description": "the vault's manifest says confidential: a caller that sends the view anywhere (a model, an outside agent) redacts first"
 +    }
 +  }
 +}
 diff --git a/crm/tests/views.test.mjs b/crm/tests/views.test.mjs
 new file mode 100644
-index 0000000..f8345c6
+index 0000000..3f14371
 --- /dev/null
 +++ b/crm/tests/views.test.mjs
-@@ -0,0 +1,51 @@
+@@ -0,0 +1,59 @@
 +// Agent views (org-task0045 part 2): what waits on a person, by flow; every page's view is its model output; Markdown
 +// carries the same rows. Made-up records only. By cl-1.crm.ontologist, 1 Dec 2026.
 +import { test } from 'node:test';
@@ -294,6 +224,7 @@ index 0000000..f8345c6
 +    const view = crm.pageView(v, p, { now: NOW, who: { name: 'Pat Example', person: 'p-pat' } });
 +    assert.equal(view.schema, 'crm.view/1'); assert.equal(view.page, p); assert.equal(view.vault, 'abcd1234'); assert.equal(view.at, AT);
 +    assert.ok(Array.isArray(view.flows) && view.links.human.startsWith('#/'), p);
++    assert.equal(typeof view.title, 'string'); assert.equal(view.confidential, false);
 +  }
 +  assert.deepEqual(crm.pageView(v, 'board', { now: NOW, filters: { stage: 'new' } }).data, crm.filterBoard(crm.leadBoard(v, NOW), { stage: 'new' }, NOW));
 +  assert.deepEqual(crm.pageView(v, 'flows', { now: NOW }).data.counts, crm.flowCounts(v));
@@ -304,10 +235,17 @@ index 0000000..f8345c6
 +test('the Markdown view carries the same rows', () => {
 +  const v = crm.readVault(files(), { vault_id: 'abcd1234' });
 +  const md = crm.viewMarkdown(crm.pageView(v, 'waiting', { now: NOW, who: { name: 'Pat Example', person: 'p-pat', waits: 'dinis' } }));
-+  assert.match(md, /^## waiting/);
++  assert.match(md, /^## Waiting on you/);
 +  assert.match(md, /### flows \/ decision \(1\)/);
 +  assert.match(md, /\| o-1 \| Go ahead\? \|/);
 +  assert.match(md, /### flows \/ call\n\nNone\./);
++});
++
++test('a confidential vault says so in every view, and in the Markdown', () => {
++  const f = files(); f['manifest.json'] = j({ schema: 'crm.vault/1', owner: 'Pat Example', confidential: true });
++  const view = crm.pageView(crm.readVault(f), 'board', { now: NOW });
++  assert.equal(view.confidential, true); assert.equal(view.title, 'Lead board');
++  assert.match(crm.viewMarkdown(view), /confidential: redact before sending this anywhere/);
 +});
 diff --git a/crm/tools/drift-check.mjs b/crm/tools/drift-check.mjs
 index 2e88557..f9f64a0 100644
