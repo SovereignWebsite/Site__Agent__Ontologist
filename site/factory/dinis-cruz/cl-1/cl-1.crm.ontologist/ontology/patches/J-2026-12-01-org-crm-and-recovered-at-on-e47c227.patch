@@ -1,149 +1,8 @@
-From 659069e8d2f85926986b4eb23bfc76cc1c182c0c Mon Sep 17 00:00:00 2001
-From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
-Date: Tue, 1 Dec 2026 14:11:01 +0000
-Subject: [PATCH 1/2] crm/model: person.agent, an agent's own record, checked
- as warnings
-
-For cl-1.crm.pm (who works on what): an optional agent object on crm.person/1
-with type agent: name (its identity), role, account, home, area, key_fp,
-status, reports_to (a person id) and session (the current link only).
-Warnings when it points nowhere or has the wrong shape; schema and tests.
-
-Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
-Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
----
- crm/model/crm.mjs                   | 15 ++++++++++
- crm/model/schemas/crm.person-1.json | 45 +++++++++++++++++++++++++++++
- crm/tests/agents.test.mjs           | 33 +++++++++++++++++++++
- 3 files changed, 93 insertions(+)
- create mode 100644 crm/tests/agents.test.mjs
-
-diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
-index 78fdbb2..e564446 100644
---- a/crm/model/crm.mjs
-+++ b/crm/model/crm.mjs
-@@ -291,6 +291,21 @@ function recordWarnings(v) {
-     if (l?.owner_id != null && !people.has(l.owner_id)) w.push(`lead ${l.org}: owner_id ${l.owner_id} is no person here`);
-   }
-   for (const p of v.people || []) if (p?.alias != null && !ALIAS.test(p.alias)) w.push(`person ${p.id}: alias is not a mailbox name (role.team or name.human)`);
-+  // An agent's own record (cl-1.crm.ontologist for cl-1.crm.pm, 1 Dec 2026): person.agent, only with type 'agent'. The
-+  // agent's name is its identity; session is the current link only. Copied from the agent's own agent.json.
-+  for (const p of v.people || []) {
-+    const ag = p?.agent;
-+    if (ag == null) continue;
-+    const who = `person ${p.id}: agent`;
-+    if (p.type !== 'agent') w.push(`${who} is set but type is not agent`);
-+    if (typeof ag !== 'object' || Array.isArray(ag)) { w.push(`${who} is not an object`); continue; }
-+    if (!/^[a-z0-9][a-z0-9.-]*@[A-Za-z0-9.-]+$/.test(ag.name || '')) w.push(`${who}.name is not an agent name (role@Project.owner)`);
-+    if (ag.status != null && !['active', 'ended'].includes(ag.status)) w.push(`${who}.status is not active or ended`);
-+    if (ag.reports_to != null && !people.has(ag.reports_to)) w.push(`${who}.reports_to ${ag.reports_to} is no person here`);
-+    if (ag.reports_to === p.id) w.push(`${who}.reports_to is itself`);
-+    if (ag.key_fp != null && !/^sha256:[0-9a-f]{16}$/.test(ag.key_fp)) w.push(`${who}.key_fp is not a fingerprint`);
-+    if (ag.session != null && !/^https:\/\/claude\.ai\/code\/session_[A-Za-z0-9]+$/.test(ag.session)) w.push(`${who}.session is not a session link`);
-+  }
-   for (const d of v.decisions || []) if (d?.org && !d.task && String(d.org).startsWith('org-task'))
-     w.push(`decision ${d.org}: is about a task held as a company; move it with taskFromBoardItem`);
-   return w;
-diff --git a/crm/model/schemas/crm.person-1.json b/crm/model/schemas/crm.person-1.json
-index ccca512..1151140 100644
---- a/crm/model/schemas/crm.person-1.json
-+++ b/crm/model/schemas/crm.person-1.json
-@@ -76,6 +76,51 @@
-       "type": "string",
-       "pattern": "^[a-z0-9][a-z0-9-]*\\.[a-z0-9][a-z0-9.-]*$",
-       "description": "EmailFS mailbox alias (role.team or name.human)"
-+    },
-+    "agent": {
-+      "type": "object",
-+      "description": "only with type agent: the agent's own record, copied from its agent.json. The name is its identity; session is the current link only.",
-+      "required": [
-+        "name"
-+      ],
-+      "properties": {
-+        "name": {
-+          "type": "string",
-+          "pattern": "^[a-z0-9][a-z0-9.-]*@[A-Za-z0-9.-]+$"
-+        },
-+        "role": {
-+          "type": "string"
-+        },
-+        "account": {
-+          "type": "string"
-+        },
-+        "home": {
-+          "type": "string",
-+          "description": "owner/repository"
-+        },
-+        "area": {
-+          "type": "string"
-+        },
-+        "key_fp": {
-+          "type": "string",
-+          "pattern": "^sha256:[0-9a-f]{16}$"
-+        },
-+        "status": {
-+          "enum": [
-+            "active",
-+            "ended"
-+          ]
-+        },
-+        "reports_to": {
-+          "type": "string",
-+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
-+          "description": "a person id"
-+        },
-+        "session": {
-+          "type": "string",
-+          "pattern": "^https://claude\\.ai/code/session_[A-Za-z0-9]+$"
-+        }
-+      }
-     }
-   }
- }
-diff --git a/crm/tests/agents.test.mjs b/crm/tests/agents.test.mjs
-new file mode 100644
-index 0000000..ed7e6a1
---- /dev/null
-+++ b/crm/tests/agents.test.mjs
-@@ -0,0 +1,33 @@
-+// Agents as records (cl-1.crm.ontologist for cl-1.crm.pm, 1 Dec 2026): person.agent is checked as warnings, and a vault's
-+// agent records validate against crm.person/1. Made-up agents and sessions only.
-+import { test } from 'node:test';
-+import assert from 'node:assert/strict';
-+import * as crm from '../model/crm.mjs';
-+
-+const AT = '2026-12-01T14:30:00Z', j = (x) => JSON.stringify(x);
-+const files = () => ({
-+  'manifest.json': j({ schema: 'crm.vault/1', owner: 'Owner A' }),
-+  'orgs/o-team/org.json': j({ schema: 'crm.org/1', id: 'o-team', name: 'Example team', kind: 'community', added_by: 'Owner A', added_at: AT }),
-+  'people/p-lead/person.json': j({ schema: 'crm.person/1', id: 'p-lead', name: 'Lee Example', emails: ['lee@example.com'], org: 'o-team', type: 'team', added_by: 'Owner A', added_at: AT }),
-+  'people/p-bot/person.json': j({ schema: 'crm.person/1', id: 'p-bot', name: 'x.helper', emails: [], org: 'o-team', type: 'agent', alias: 'helper.crm',
-+    agent: { name: 'x.helper@Example.owner', role: 'helper', account: 'x', home: 'example/Site__Agent__Helper', key_fp: 'sha256:' + '0'.repeat(16), status: 'active', reports_to: 'p-lead', session: 'https://claude.ai/code/session_0123456789abcdef' },
-+    added_by: 'Owner A', added_at: AT }),
-+});
-+
-+test('an agent record with its agent fields reads clean', () => {
-+  const v = crm.readVault(files());
-+  assert.deepEqual(crm.checkCrm(v), []);
-+  assert.deepEqual(crm.crmWarnings(v), []);
-+});
-+
-+test('agent fields that point nowhere or have the wrong shape warn, and never stop the vault opening', () => {
-+  const f = files(), p = JSON.parse(f['people/p-bot/person.json']);
-+  f['people/p-bot/person.json'] = j({ ...p, agent: { ...p.agent, name: 'no at sign', status: 'busy', reports_to: 'p-nobody', key_fp: 'nope', session: 'https://example.com/x' } });
-+  f['people/p-lead/person.json'] = j({ ...JSON.parse(f['people/p-lead/person.json']), agent: { name: 'lee@Example.owner', reports_to: 'p-lead' } });
-+  const v = crm.readVault(f);
-+  assert.deepEqual(crm.checkCrm(v), []);
-+  const w = crm.crmWarnings(v).join('\n');
-+  for (const x of ['person p-bot: agent.name is not an agent name', 'person p-bot: agent.status is not active or ended', 'person p-bot: agent.reports_to p-nobody is no person here',
-+    'person p-bot: agent.key_fp is not a fingerprint', 'person p-bot: agent.session is not a session link', 'person p-lead: agent is set but type is not agent', 'person p-lead: agent.reports_to is itself'])
-+    assert.ok(w.includes(x), x);
-+});
-From 78b8797b4070fd5e396da44d4ba17e9626ede216 Mon Sep 17 00:00:00 2001
+From bf787f78eb969bce3bde58a7a84d0168c682047c Mon Sep 17 00:00:00 2001
 From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
 Date: Tue, 1 Dec 2026 14:13:32 +0000
-Subject: [PATCH 2/2] crm/model: a company can open into another CRM (crm
- field); browsers schema takes recovered_at
+Subject: [PATCH] crm/model: a company can open into another CRM (crm field);
+ browsers schema takes recovered_at
 
 Fractal CRMs (Dinis Cruz, 1 Dec 2026), agreed with cl-1.conductor.crm: an
 optional crm: { vault, name?, public_read? } on crm.org/1, opened lazily.
@@ -228,12 +87,12 @@ index e564446..866e18d 100644
  export function companyFiles(v, { id, name, domain = '', kind = 'prospect', owner, at, stage = 'new', next_step = '' }) {
    name = String(name || '').trim(); domain = String(domain || '').trim().toLowerCase();
 diff --git a/crm/model/schemas/crm.browsers-1.json b/crm/model/schemas/crm.browsers-1.json
-index 78d29a3..ce63e5c 100644
+index 4ba90d5..a8ea361 100644
 --- a/crm/model/schemas/crm.browsers-1.json
 +++ b/crm/model/schemas/crm.browsers-1.json
 @@ -2,7 +2,7 @@
    "$schema": "https://json-schema.org/draft/2020-12/schema",
-   "$id": "https://github.com/AgentiCCells/AgentiCCells__Cell__Email/blob/work/crm.dev.a/crm/model/schemas/crm.browsers-1.json",
+   "$id": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/model/schemas/crm.browsers-1.json",
    "title": "crm.browsers/1",
 -  "description": "The browsers that hold this personal vault: public fingerprints only. A revoked browser drops its cache.",
 +  "description": "The browsers that hold this personal vault: public fingerprints only. A revoked browser drops its cache. A browser opened with the recovery key may add itself (recovered_at), never revoke.",

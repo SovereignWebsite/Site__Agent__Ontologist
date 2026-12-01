@@ -28,12 +28,12 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T14:14Z",
+  "updated": "2026-12-01T14:15Z",
   "waiting_on": [
     {
-      "what": "Landing patches I and J; then telling cl-1.crm.pm and cl-1.crm.historian it is merged",
+      "what": "Landing patch J (org.crm, recovered_at)",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T14:14Z"
+      "since": "2026-12-01T14:15Z"
     },
     {
       "what": "Two answers on the personal vault: one per person or more; recovery key alone or split",
@@ -104,9 +104,9 @@
     },
     {
       "id": "schemas after the move",
-      "state": "G landed (a07cbd2); I and J (person.agent, org.crm, recovered_at) sent on 387c86e",
+      "state": "G and I landed (a07cbd2, 1f8d71c, e47c227); J (org.crm, recovered_at) sent on e47c227",
       "files": [
-        "ontology/patches/IJ-2026-12-01-person-agent-and-org-crm-on-387c86e.patch"
+        "ontology/patches/J-2026-12-01-org-crm-and-recovered-at-on-e47c227.patch"
       ]
     },
     {

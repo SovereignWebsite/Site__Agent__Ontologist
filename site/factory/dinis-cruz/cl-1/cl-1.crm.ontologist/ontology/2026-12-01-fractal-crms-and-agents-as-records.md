@@ -59,5 +59,5 @@ So "which agents exist" has three answers that drift apart.
 - **Agreed:** both proposals, sessions out of the record (only the current link in `agent.session`).
 - **Public read keys:** one may be stored only in a vault whose manifest is not `confidential`, and only for the vault it names. A private key never. The model refuses the rest, both in `orgCrmFile` and in `checkCrm`.
 - **The sync:** the historian writes `person.agent` from each agent's `agent.json`, and the PM reads it.
-- **Model:** [patches I and J](patches/IJ-2026-12-01-person-agent-and-org-crm-on-387c86e.patch) on Site__Tool__CRM `387c86e`, 80 of 80 tests, no drift. I adds `person.agent` with warnings. J adds `org.crm` (`orgCrmFile`, `crmOf`) and `recovered_at` in `crm.browsers/1`.
+- **Model:** `person.agent` landed on Site__Tool__CRM as `e47c227`. [Patch J](patches/J-2026-12-01-org-crm-and-recovered-at-on-e47c227.patch) adds `org.crm` (`orgCrmFile`, `crmOf`) and `recovered_at` in `crm.browsers/1`; 80 of 80 tests, no drift.
 - **Open:** the check "not the vault the record is in" needs the vault's own id, which `readVault` does not have. It is left until the site passes it in.
