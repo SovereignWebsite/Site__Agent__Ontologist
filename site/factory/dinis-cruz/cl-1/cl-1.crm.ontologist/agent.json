@@ -28,27 +28,17 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T15:04Z",
+  "updated": "2026-12-01T15:08Z",
   "waiting_on": [
     {
-      "what": "Landing D2 (cl-1.crm.decisions' own), then patch U (U1 decision schema and decisionBlocks; U2 events, browser message, decisions page, person.keys)",
+      "what": "Landing patch U on dev ed2c8ee (D2, R and T are in): U1 decision schema and decisionBlocks, U2 events, browser message, decisions page, person.keys, U3 device-key QR",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T15:04Z"
-    },
-    {
-      "what": "Landing patch T (admin views)",
-      "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T14:59Z"
+      "since": "2026-12-01T15:08Z"
     },
     {
       "what": "org-dec00043: pin his own signing key as m330f3fd's trust root (he writes it himself)",
       "who": "Dinis, via cl-1.crm.pm",
       "since": "2026-12-01T14:48Z"
-    },
-    {
-      "what": "Landing patch R (browsers' public keys)",
-      "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T14:47Z"
     },
     {
       "what": "The agent-view shape and what the admin pages draw from",
@@ -161,7 +151,7 @@
       "from": "cl-1.crm.decisions for cl-1.conductor.crm",
       "state": "built: U1 (schema: if_you_wait, one_way, checked_on, answer.source, closed; decisionBlocks in decisionQueue) on top of D2; reviewed proposal 6's delegated record",
       "files": [
-        "ontology/patches/U-2026-12-01-decision-schema-events-keys-after-D2.patch"
+        "ontology/patches/U-2026-12-01-decision-schema-events-device-keys-on-ed2c8ee.patch"
       ]
     },
     {
@@ -178,7 +168,15 @@
       "from": "cl-1.conductor.crm and cl-1.crm.pm",
       "state": "built as U2: 130 of 130 tests, no drift (m330f3fd too), leak scan OK, tools/check.sh passes",
       "files": [
-        "ontology/patches/U-2026-12-01-decision-schema-events-keys-after-D2.patch"
+        "ontology/patches/U-2026-12-01-decision-schema-events-device-keys-on-ed2c8ee.patch"
+      ]
+    },
+    {
+      "id": "device-key QR (cl-1.crm.design, crm.ios, via cl-1.crm.pm)",
+      "what": "crm/device-key/v1: the iOS app's QR for 'add a device key' in the browser",
+      "state": "built as U3: parseDeviceKeyQr, fingerprintOfDigest, deviceKeyFile; crm.ios's test vector passes. admin-dev wires the reader",
+      "files": [
+        "ontology/patches/U-2026-12-01-decision-schema-events-device-keys-on-ed2c8ee.patch"
       ]
     }
   ],

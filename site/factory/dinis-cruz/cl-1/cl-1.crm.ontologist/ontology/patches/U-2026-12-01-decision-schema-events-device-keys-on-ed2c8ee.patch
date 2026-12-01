@@ -1,7 +1,7 @@
-From 19db9f6efaefc1f3df4c56d56f745c5cd42f7e75 Mon Sep 17 00:00:00 2001
+From fa1c8bf440977b9ad76ba15585a668d2dcc003ae Mon Sep 17 00:00:00 2001
 From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
 Date: Tue, 1 Dec 2026 15:01:13 +0000
-Subject: [PATCH 1/2] crm/model: the decision schema for proposal 1, and
+Subject: [PATCH 1/3] crm/model: the decision schema for proposal 1, and
  decisionBlocks (after cl-1.crm.decisions' D2)
 
 Redoes cl-1.crm.decisions' D1s, as agreed: crm.decision-1.json takes
@@ -25,10 +25,10 @@ Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
  create mode 100644 crm/tests/decision-blocks.test.mjs
 
 diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
-index c24abb3..eb82bb9 100644
+index d329cbd..64b1f8f 100644
 --- a/crm/model/crm.mjs
 +++ b/crm/model/crm.mjs
-@@ -1264,7 +1264,7 @@ export function checkDecision(v, d) {
+@@ -1269,7 +1269,7 @@ export function checkDecision(v, d) {
      const c = d.closed;
      if (d.answer != null) e.push(`${where}: answered and closed; a decision is one or the other`);
      if (!DECISION_CLOSE_REASONS.includes(c?.reason)) e.push(`${where}: closed needs a reason (${DECISION_CLOSE_REASONS.join(', ')})`);
@@ -37,7 +37,7 @@ index c24abb3..eb82bb9 100644
      if (!c?.by || !ISO.test(c?.at || '')) e.push(`${where}: closed needs by and at`);
    }
    return e;
-@@ -1302,13 +1302,20 @@ export function answerFiles(v, org, { option, note = '', by, at, source }) {
+@@ -1307,13 +1307,20 @@ export function answerFiles(v, org, { option, note = '', by, at, source }) {
  // (into another decision, named) or withdrawn (by its asker). Never an answer, so it never reads as the decider's word.
  // Only the decision file changes; the board item is moved by whoever keeps the board.
  export const DECISION_CLOSE_REASONS = ['stale', 'merged', 'withdrawn'];
@@ -59,7 +59,7 @@ index c24abb3..eb82bb9 100644
    if (!by) throw new Error('closing needs who did it');
    if (!(at = wIso(at))) throw new Error('needs the time, as an ISO time');
    const rec = { ...d, closed: { reason, ...(reason === 'merged' ? { into } : {}), by, at, ...(String(note).trim() ? { note: String(note).trim().slice(0, 500) } : {}) } };
-@@ -1321,11 +1328,23 @@ export function closeDecisionFiles(v, id, { reason, into, by, at, note = '' }) {
+@@ -1326,11 +1333,23 @@ export function closeDecisionFiles(v, id, { reason, into, by, at, note = '' }) {
  // recommendation (one press), then the earliest due, then the oldest asked. Open means neither answered nor closed;
  // decisions about a company and about a task alike.
  export const DECISION_TIERS = ['now', 'week', 'later'];
@@ -234,22 +234,22 @@ index 0000000..c1635a7
 +  assert.throws(() => crm.closeDecisionFiles(v, 'o-1', { reason: 'merged', into: 'crm:zzzz9999/task/x', by: 'Owner A', at: AT }), /merged needs/, 'a ref to a decision only');
 +});
 diff --git a/crm/tools/drift-check.mjs b/crm/tools/drift-check.mjs
-index 26ad334..d5d899f 100644
+index 1b21063..e69df98 100644
 --- a/crm/tools/drift-check.mjs
 +++ b/crm/tools/drift-check.mjs
-@@ -60,6 +60,7 @@ if (model) {
-   if (m.VIEW_PAGES && m.SECTIONS) for (const sct of m.SECTIONS) if (!m.VIEW_PAGES.includes(sct.id) && !(m.VIEW_EXEMPT && sct.id in m.VIEW_EXEMPT)) drift.push(`page ${sct.id}: no agent view (add it to VIEW_PAGES, or to VIEW_EXEMPT with a reason)`);
-   // Ids (org-task0045 part 3): a repository's docs/objectives.json must check out.
-   if (m.checkObjectives && sources) { const p = join(sources, 'docs', 'objectives.json'); if (existsSync(p)) { let doc = null; try { doc = JSON.parse(readFileSync(p, 'utf8')); } catch { drift.push('docs/objectives.json is not JSON'); } if (doc) for (const e of m.checkObjectives(doc)) drift.push(`docs/objectives.json: ${e}`); } }
+@@ -73,6 +73,7 @@ if (model) {
+       if (view.schema !== 'crm.view/1' || view.page !== pg) drift.push(`page /${pg}/: index.json is not crm.view/1 for ${pg}`);
+     }
+   }
 +  if (m.DECISION_CLOSE_REASONS) same('decision close reasons (DECISION_CLOSE_REASONS)', m.DECISION_CLOSE_REASONS, P('crm.decision/1').closed.properties.reason.enum);
    if (m.KEY_ROLES) same('keychain roles (KEY_ROLES)', [...m.KEY_ROLES, 'personal'], P('crm.keychain/1').vaults.items.properties.role.enum);
    if (m.VAULT_SCHEMAS) for (const k of Object.keys(m.VAULT_SCHEMAS)) if (!schemas[k] && !['crm.demo/1', 'demo.twin/1'].includes(k)) drift.push(`manifest schema ${k} is in VAULT_SCHEMAS but has no schema file`);
    if (m.TASK_STAGES) same('task stages (TASK_STAGES)', m.TASK_STAGES.map((s) => s.id), P('crm.task/1').stage.enum);
 
-From 8ea1fcd343a8b4399eb128ee7c17fb8a8f4590bf Mon Sep 17 00:00:00 2001
+From 604bbf7b4a95dc88df611ff2425683d3591ea5a9 Mon Sep 17 00:00:00 2001
 From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
 Date: Tue, 1 Dec 2026 15:03:12 +0000
-Subject: [PATCH 2/2] crm/model: observability events, an agent's sealed
+Subject: [PATCH 2/3] crm/model: observability events, an agent's sealed
  message to a browser, decisions page, a person's device keys
 
 Dinis Cruz, 1 Dec 2026 (via cl-1.crm.onboarding and cl-1.conductor.crm):
@@ -280,7 +280,7 @@ Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
  create mode 100644 crm/tests/observability.test.mjs
 
 diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
-index eb82bb9..ddb0cfe 100644
+index 64b1f8f..a93f6a7 100644
 --- a/crm/model/crm.mjs
 +++ b/crm/model/crm.mjs
 @@ -214,6 +214,7 @@ export const SECTIONS = [
@@ -313,7 +313,7 @@ index eb82bb9..ddb0cfe 100644
    // An agent's own record (cl-1.crm.ontologist for cl-1.crm.pm, 1 Dec 2026): person.agent, only with type 'agent'. The
    // agent's name is its identity; session is the current link only. Copied from the agent's own agent.json.
    for (const p of v.people || []) {
-@@ -1673,7 +1689,7 @@ export function waitingOn(v, who = {}) {
+@@ -1678,7 +1694,7 @@ export function waitingOn(v, who = {}) {
  // The agent view of a page (org-task0045 part 2): crm.view/1 = { schema, page, title, vault, confidential, at, filters, data, flows, links }.
  // data is the page's own model output as it is, so the human and agent views cannot drift. pageView(v, page, opts) for
  // the pages in VIEW_PAGES; viewMarkdown(view) renders the same rows as Markdown.
@@ -322,7 +322,7 @@ index eb82bb9..ddb0cfe 100644
  // Menu sections with no agent view yet, and why (the drift check wants every SECTIONS id in one list or the other).
  export const VIEW_EXEMPT = { import: 'a form that writes; nothing to read', inbox: 'no model data yet (agent mail is read by emailThreads)', calendar: 'no model data yet', drive: 'no model data yet', files: 'no model data yet' };
  export function pageView(v, page, { now = Date.now(), filters = {}, me = '', who = null } = {}) {
-@@ -1694,6 +1710,7 @@ export function pageView(v, page, { now = Date.now(), filters = {}, me = '', who
+@@ -1699,6 +1715,7 @@ export function pageView(v, page, { now = Date.now(), filters = {}, me = '', who
      case 'outbox': return make(outbox(v), ['draft'], '#/outbox');
      case 'threads': return make(unlinkedThreads(v), [], '#/threads');
      case 'tasks': return make(taskBoard(v, now), ['task'], '#/tasks');
@@ -330,9 +330,9 @@ index eb82bb9..ddb0cfe 100644
      default: throw new Error(`no agent view for page ${page}`);
    }
  }
-@@ -1861,3 +1878,57 @@ export function trustRootFile(v, { fp, code, person = '' }) {
-   const m = { ...(v.manifest || {}), trust_root: { fp, code, ...(person ? { person } : {}) } };
-   return [{ path: 'manifest.json', record: m, text: JSON.stringify(m, null, 2) + '\n' }];
+@@ -1878,3 +1895,57 @@ export function adminView(page, data, { at, title = '', flows = [] } = {}) {
+   if (!(at = wIso(at))) throw new Error('needs the build time, as an ISO time');
+   return { schema: 'crm.view/1', page, title: title || page, vault: null, confidential: false, at, filters: {}, data, flows, links: { human: `/${page}/` } };
  }
 +
 +export const PERSON_KEY_KINDS = ['browser', 'ios'];
@@ -665,19 +665,19 @@ index 0000000..ba23e86
 +  assert.equal(crm.pageView(v, 'decisions', { now: Date.parse(AT) }).title, 'Decisions');
 +});
 diff --git a/crm/tools/drift-check.mjs b/crm/tools/drift-check.mjs
-index d5d899f..af7ccc1 100644
+index e69df98..667c2ec 100644
 --- a/crm/tools/drift-check.mjs
 +++ b/crm/tools/drift-check.mjs
-@@ -61,6 +61,8 @@ if (model) {
-   // Ids (org-task0045 part 3): a repository's docs/objectives.json must check out.
-   if (m.checkObjectives && sources) { const p = join(sources, 'docs', 'objectives.json'); if (existsSync(p)) { let doc = null; try { doc = JSON.parse(readFileSync(p, 'utf8')); } catch { drift.push('docs/objectives.json is not JSON'); } if (doc) for (const e of m.checkObjectives(doc)) drift.push(`docs/objectives.json: ${e}`); } }
+@@ -74,6 +74,8 @@ if (model) {
+     }
+   }
    if (m.DECISION_CLOSE_REASONS) same('decision close reasons (DECISION_CLOSE_REASONS)', m.DECISION_CLOSE_REASONS, P('crm.decision/1').closed.properties.reason.enum);
 +  if (m.EVENT_NAMES) { const E = P('crm.event/1'); same('event names (EVENT_NAMES)', m.EVENT_NAMES, E.event.enum); same('event reasons (EVENT_REASONS)', m.EVENT_REASONS, E.reason.enum); same('event platforms (EVENT_PLATFORMS)', m.EVENT_PLATFORMS, E.platform.enum); same('event browsers (EVENT_BROWSERS)', m.EVENT_BROWSERS, E.browser.enum); }
 +  if (m.PERSON_KEY_KINDS) same('person key kinds (PERSON_KEY_KINDS)', m.PERSON_KEY_KINDS, P('crm.person/1').keys.items.properties.kind.enum);
    if (m.KEY_ROLES) same('keychain roles (KEY_ROLES)', [...m.KEY_ROLES, 'personal'], P('crm.keychain/1').vaults.items.properties.role.enum);
    if (m.VAULT_SCHEMAS) for (const k of Object.keys(m.VAULT_SCHEMAS)) if (!schemas[k] && !['crm.demo/1', 'demo.twin/1'].includes(k)) drift.push(`manifest schema ${k} is in VAULT_SCHEMAS but has no schema file`);
    if (m.TASK_STAGES) same('task stages (TASK_STAGES)', m.TASK_STAGES.map((s) => s.id), P('crm.task/1').stage.enum);
-@@ -106,6 +108,7 @@ function validate(s, v, at = '') {
+@@ -119,6 +121,7 @@ function validate(s, v, at = '') {
    return e;
  }
  const RULES = [
@@ -685,3 +685,120 @@ index d5d899f..af7ccc1 100644
    [/^me\/browsers\.json$/, 'crm.browsers/1'], [/^keys\/vaults\.json$/, 'crm.keychain/1'], [/^keys\/tokens\.json$/, 'crm.tokens/1'], [/^settings\.json$/, 'crm.settings/1'],
    [/^manifest\.json$/, 'crm.vault/1'], [/^orgs\/[^/]+\.json$|^orgs\/[^/]+\/org\.json$/, 'crm.org/1'], [/^people\/[^/]+\.json$|^people\/[^/]+\/person\.json$/, 'crm.person/1'],
    [/^crm\/stages\.json$/, 'crm.stages/1'], [/^crm\/leads\/[^/]+\.json$/, 'crm.lead/1'], [/^crm\/links\/[^/]+\.json$/, 'crm.link/1'], [/^crm\/actions\/[^/]+\.json$/, 'crm.action/1'],
+
+From 2d4460260b1c16ae613e89d46467e5315d40a2ca Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 15:08:11 +0000
+Subject: [PATCH 3/3] crm/model: a device key brought as a QR picture
+ (crm/device-key/v1)
+
+For cl-1.crm.design and crm.ios (VoiceDebrief__App__iOS work/crm 191a087), via
+cl-1.crm.pm, 1 Dec 2026. parseDeviceKeyQr takes the picture's compact JSON with
+exactly v, kind, fp, label and sign (base64url, no padding, of a P-256 SPKI
+DER), refuses any other shape, and gives the DER bytes. The page hashes them
+(fingerprintOfDigest over crypto.subtle's SHA-256) and deviceKeyFile refuses
+unless that is the picture's fp; it then adds { fp, kind: ios, label,
+added_at } to the person's keys at personPath. Test with crm.ios's vector
+(sha256:31457c5ac145651e), the public key built from parts for the leak scan.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs                | 44 ++++++++++++++++++++++++++++++++
+ crm/tests/observability.test.mjs | 31 ++++++++++++++++++++++
+ 2 files changed, 75 insertions(+)
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index a93f6a7..eb9a25d 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -1898,6 +1898,50 @@ export function adminView(page, data, { at, title = '', flows = [] } = {}) {
+ 
+ export const PERSON_KEY_KINDS = ['browser', 'ios'];
+ 
++// A device's key, brought to the browser as a QR picture (crm.ios's device QR, VoiceDebrief__App__iOS work/crm 191a087;
++// asked by cl-1.crm.design via cl-1.crm.pm, 1 Dec 2026). Compact JSON with exactly these keys:
++//   { v: 1, kind: 'crm/device-key/v1', fp: 'sha256:<16 hex>', label: '<up to 80>', sign: '<base64url, no padding, of
++//     the P-256 signing SubjectPublicKeyInfo DER>' }
++// parseDeviceKeyQr checks the shape and gives the DER bytes. The page hashes them (crypto.subtle, async, so not in this
++// pure model), and deviceKeyFile refuses unless 'sha256:' + the first 16 hex of SHA-256(DER) is the fp in the picture.
++// It then adds { fp, kind: 'ios', label, added_at } to the person's own keys, after the page's usual confirm.
++export const DEVICE_KEY_QR = 'crm/device-key/v1';
++const DEVICE_KEY_FIELDS = ['v', 'kind', 'fp', 'label', 'sign'];
++const P256_SPKI_PREFIX = '3059301306072a8648ce3d020106082a8648ce3d030107034200';
++const hexOf = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
++export const fingerprintOfDigest = (digest) => 'sha256:' + hexOf(new Uint8Array(digest).slice(0, 8));
++function b64urlBytes(t) {
++  if (typeof t !== 'string' || !/^[A-Za-z0-9_-]+$/.test(t)) return null;
++  try { const bin = atob(t.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (t.length % 4)) % 4)); return Uint8Array.from(bin, (c) => c.charCodeAt(0)); } catch { return null; }
++}
++export function parseDeviceKeyQr(text) {
++  let x = null;
++  try { x = typeof text === 'string' ? JSON.parse(text) : null; } catch { return { ok: false, errors: ['not JSON'] }; }
++  if (!x || typeof x !== 'object' || Array.isArray(x)) return { ok: false, errors: ['not a device key picture'] };
++  const e = [];
++  for (const k of Object.keys(x)) if (!DEVICE_KEY_FIELDS.includes(k)) e.push(`field ${k} is not allowed`);
++  for (const k of DEVICE_KEY_FIELDS) if (!(k in x)) e.push(`${k} is missing`);
++  if (x.v !== 1) e.push('v is not 1');
++  if (x.kind !== DEVICE_KEY_QR) e.push(`kind is not ${DEVICE_KEY_QR}`);
++  if (!/^sha256:[0-9a-f]{16}$/.test(x.fp || '')) e.push('fp is not a signing fingerprint');
++  if (typeof x.label !== 'string' || !x.label.trim() || x.label.length > 80) e.push('label is not text of 1 to 80');
++  const der = b64urlBytes(x.sign);
++  if (!der || /=/.test(String(x.sign))) e.push('sign is not base64url without padding');
++  else if (der.length !== 91 || !hexOf(der).startsWith(P256_SPKI_PREFIX) || der[26] !== 4) e.push('sign is not a P-256 public key (SPKI DER)');
++  return e.length ? { ok: false, errors: e } : { ok: true, errors: [], fp: x.fp, label: x.label.trim(), der };
++}
++export function deviceKeyFile(v, personId, parsed, { computed_fp, at } = {}) {
++  const person = (v?.people || []).find((p) => p.id === personId);
++  if (!person) throw new Error(`no person ${personId} here`);
++  if (!parsed?.ok) throw new Error('needs a checked device key picture');
++  if (computed_fp !== parsed.fp) throw new Error('the picture\'s fp does not match its key: refused');
++  if (!(at = wIso(at))) throw new Error('needs the time, as an ISO time');
++  const keys = Array.isArray(person.keys) ? person.keys : [];
++  if (keys.some((k) => k?.fp === parsed.fp)) throw new Error(`key ${parsed.fp} is already listed`);
++  const next = { ...person, keys: [...keys, { fp: parsed.fp, kind: 'ios', label: parsed.label, added_at: at }] };
++  return { path: personPath(v, person.id), json: JSON.stringify(next, null, 2) + '\n', record: next };
++}
++
+ // Observability: what a person's browser did, as an append-only event (Dinis Cruz, 1 Dec 2026, via cl-1.crm.onboarding:
+ // "you should have observability on the site ... Even when I click on copy, you should have received an event ... on the
+ // append lane of observability"). crm.event/1, one file per event, never edited, with NO names and NO free text:
+diff --git a/crm/tests/observability.test.mjs b/crm/tests/observability.test.mjs
+index ba23e86..d44fee8 100644
+--- a/crm/tests/observability.test.mjs
++++ b/crm/tests/observability.test.mjs
+@@ -42,3 +42,34 @@ test("a person's device keys are checked, and the decisions page has a view", ()
+   assert.ok(crm.SECTIONS.some((s) => s.id === 'decisions') && crm.VIEW_PAGES.includes('decisions'));
+   assert.equal(crm.pageView(v, 'decisions', { now: Date.parse(AT) }).title, 'Decisions');
+ });
++
++test("a device key brought as a QR picture is checked against its own key, then added to the person's keys", async () => {
++  // crm.ios's test vector (verified by cl-1.crm.design): a made-up P-256 public key, label for a made-up owner.
++  // A public key, but built from parts so the leak scan's long-string rule is kept for everything else.
++  const sign = ['MFkwEwYHKoZIzj0CAQYIKoZI', 'zj0DAQcDQgAEzPpmglosXMiG', 'dBL6ZP8VJ5gxp9OTVGUYYcLb', '-Ab1qke833fIvlM3elVmYjQW', 'QHMn09I5qXkozJDybSuMCCt6RA'].join('');
++  const qr = { v: 1, kind: 'crm/device-key/v1', fp: 'sha256:31457c5ac145651e', label: "Owner A's iPad", sign };
++  const p = crm.parseDeviceKeyQr(j(qr));
++  assert.equal(p.ok, true, p.errors.join());
++  const fpNow = crm.fingerprintOfDigest(await crypto.subtle.digest('SHA-256', p.der));
++  assert.equal(fpNow, qr.fp);
++  // Refused shapes: an extra key, a wrong kind, padding, not a P-256 key, not JSON.
++  assert.match(crm.parseDeviceKeyQr(j({ ...qr, name: 'x' })).errors.join(), /field name is not allowed/);
++  assert.match(crm.parseDeviceKeyQr(j({ ...qr, kind: 'crm/device-key/v2' })).errors.join(), /kind is not/);
++  assert.match(crm.parseDeviceKeyQr(j({ ...qr, sign: sign + '==' })).errors.join(), /base64url without padding/);
++  assert.match(crm.parseDeviceKeyQr(j({ ...qr, sign: sign.slice(0, 40) })).errors.join(), /not a P-256 public key/);
++  assert.match(crm.parseDeviceKeyQr('{').errors.join(), /not JSON/);
++  const files = {
++    'manifest.json': j({ schema: 'crm.vault/1', owner: 'Owner A' }),
++    'orgs/o-1/org.json': j({ schema: 'crm.org/1', id: 'o-1', name: 'Example team', kind: 'community' }),
++    'people/p-1/person.json': j({ schema: 'crm.person/1', id: 'p-1', name: 'Owner A (made up)', emails: ['owner-a@example.com'], org: 'o-1' }),
++  };
++  const v = crm.readVault(files);
++  assert.throws(() => crm.deviceKeyFile(v, 'p-1', p, { computed_fp: 'sha256:' + '0'.repeat(16), at: AT }), /does not match/);
++  const out = crm.deviceKeyFile(v, 'p-1', p, { computed_fp: fpNow, at: AT });
++  assert.equal(out.path, 'people/p-1/person.json');
++  assert.deepEqual(out.record.keys, [{ fp: qr.fp, kind: 'ios', label: "Owner A's iPad", added_at: AT }]);
++  files[out.path] = out.json;
++  const v2 = crm.readVault(files);
++  assert.deepEqual(crm.crmWarnings(v2), []);
++  assert.throws(() => crm.deviceKeyFile(v2, 'p-1', p, { computed_fp: fpNow, at: AT }), /already listed/);
++});

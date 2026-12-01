@@ -22,6 +22,7 @@ The words users see, what each means, and where it lives in the model. Kept by c
 | **Initiative** | A piece of work several leads and tasks serve | `crm.initiative/1`, `crm/initiatives/<id>`; `lead.initiatives`, `task.initiative` |
 | **Event** | One thing that happened on a page (viewed, logged in, pasted a code, opened a vault), with no names and no free text | `crm.event/1`, `events/<day>/...` |
 | **Message to a browser** | An agent's message sealed to one browser's key; only who, to whom and when can be read | `crm.browser-message/1`, `inbox/` or `for/<fp>/` |
+| **Add a device** | Scan a device's QR picture (`crm/device-key/v1`) to add its key to your own record, after checking the key matches its fingerprint | `parseDeviceKeyQr`, `deviceKeyFile` |
 | **Your devices** | The browsers and iOS apps whose keys a person has, on their person record | `person.keys` (`kind` browser or ios) |
 | **Comment** | Discussion on a lead, task, initiative or decision; never edited | `crm.comment/1`, `crm/comments/<id>` |
 | **Blocker** | A comment saying something stops progress; open until a reply resolves it | `comment.kind: blocker` |
