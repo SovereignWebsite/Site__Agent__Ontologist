@@ -1,0 +1,111 @@
+From 8c556691f974bd1a45506608e9dad10e4b9672a4 Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 22:06:43 +0000
+Subject: [PATCH] crm/model: a member's menu after walk 16: no hot list; People
+ only under More, when the vault has a team
+
+cl-1.crm.design's calls after cl-1.crm.sherpa's walk 16, relayed by cl-1.crm.admin-dev (6), 1 Dec 2026,
+22:05 UTC; lands on top of admin-dev's navFor/menuFor change (crm-ux-035's member built-in), as a pair.
+
+For a member, file or not: the hot list never appears, in sections or under More; People is never in
+sections, and goes last under More (the app titles it "The team") only when the vault has a person of type
+team or agent (peopleByType; synthetic users alone do not count). More is otherwise import and threads, in the
+menu's order; Today first when missing is unchanged. A member's file that lists hot or people gets a note.
+Owner, power and invitee are unchanged. Tests in ux.test.mjs.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs     | 15 +++++++++++++--
+ crm/tests/ux.test.mjs | 24 ++++++++++++++++++++----
+ 2 files changed, 33 insertions(+), 6 deletions(-)
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index cc3145b..5df20bb 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -293,12 +293,14 @@ const UX_FIELDS = ['schema', 'person', 'profile', ...UX_AGENT_FIELDS, 'updated_a
+ // Built-in profiles, used with no file. They say what the app's menus say today (crm-ux-035, crm/site/firstvisit.mjs
+ // navFor), so reading crm.ux/1 with no file changes nobody's menu (a test holds uxFor and navFor together):
+ //   owner: decisions, today, board, people (fixed, as navFor's OWNER_NAV), nothing under More;
+-//   member: the vault's menu, with import, threads and hot under More (navFor's MORE_IDS);
++//   member: the vault's menu, with import and threads under More; never the hot list; People only under More, as "The
++//   team", when the vault has a team member or agent to show (cl-1.crm.design after the sherpa's walk 16, via
++//   cl-1.crm.admin-dev (6), 1 Dec 2026, 22:05 UTC);
+ //   invitee: no menu yet; power: the whole menu.
+ // home, design, theme and density are null with no file: the app keeps its own (the design's home, the saved theme).
+ export const UX_BUILT_IN = {
+   invitee: { sections: [], more: [], off: ['ask', 'board_filters', 'add_company', 'import', 'requests', 'open_with_key', 'personal_vault'] },
+-  member: { sections: null, more: ['import', 'threads', 'hot'], off: ['import'] },
++  member: { sections: null, more: ['import', 'threads'], off: ['import'] },
+   owner: { sections: ['decisions', 'today', 'board', 'people'], more: [], off: [] },
+   power: { sections: null, more: [], off: [] },
+ };
+@@ -349,6 +351,15 @@ export function uxFor(v, personId, { profile = 'member' } = {}) {
+   // no file, a member or power user whose vault's menu has no today gets it first; with a file that leaves it out, it is
+   // added at the end. A vault that lists today keeps it where it is.
+   if (!sections.includes('today') && (file ? Array.isArray(file.sections) : base.sections === null)) { if (file) sections.push('today'); else sections.unshift('today'); more = more.filter((x) => x !== 'today'); }
++  // A member's role decides what may appear at all, file or not (design after walk 16): never the hot list; People never in
++  // sections, and under More, last, only when the vault has someone of type team or agent (synthetic users alone do not).
++  if (prof === 'member') {
++    for (const x of ['hot', 'people']) if (file && (file.sections || []).includes(x)) notes.push(`section ${x} is not shown to a member${x === 'people' ? '; under More when the vault has a team' : ''}`);
++    const g = peopleByType(v), team = g.team.length + g.agent.length > 0;
++    sections = sections.filter((x) => x !== 'hot' && x !== 'people');
++    more = more.filter((x) => x !== 'hot' && x !== 'people');
++    if (team && menu.includes('people')) more.push('people');
++  }
+   const features = Object.fromEntries(UX_FEATURES.map((k) => [k, !base.off.includes(k)]));
+   for (const [k, b] of Object.entries(file?.features || {})) if (UX_FEATURES.includes(k) && typeof b === 'boolean') features[k] = b; else notes.push(`feature ${k} ignored`);
+   // Read leniently: a value outside the lists falls back to the app's own default (null), with a note.
+diff --git a/crm/tests/ux.test.mjs b/crm/tests/ux.test.mjs
+index 55aa531..fc24060 100644
+--- a/crm/tests/ux.test.mjs
++++ b/crm/tests/ux.test.mjs
+@@ -51,7 +51,7 @@ test('uxFor narrows the vault menu, never widens it, and falls back to the built
+   assert.equal(b.from, 'built-in invitee'); assert.equal(b.home, null); assert.deepEqual(b.sections, []);
+   assert.equal(b.features.add_company, false);
+   const m = crm.uxFor(v, 'p-0000bbbb');
+-  assert.deepEqual(m.sections, ['today', 'board', 'people', 'decisions']); assert.equal(m.features.import, false);
++  assert.deepEqual(m.sections, ['today', 'board', 'decisions']); assert.deepEqual(m.more, [], 'no team or agent in this vault: no People'); assert.equal(m.features.import, false);
+   assert.equal(m.home, null, 'no file: the app keeps its own home'); assert.equal(m.design, null); assert.equal(m.theme, null);
+ });
+ 
+@@ -74,7 +74,7 @@ test("with no file, uxFor gives the same menu as the app's navFor, for every bui
+     [{ id: 'board' }, { id: 'people' }, { id: 'hot' }]]; // no today (org-task0085: Today first for a member)
+   for (const sections of menus) for (const profile of ['owner', 'member', 'invitee']) {
+     const v = crm.readVault({ ...base, 'manifest.json': j({ schema: 'crm.vault/1', owner: 'Owner A', ...(sections ? { sections } : {}) }) });
+-    const u = crm.uxFor(v, 'p-0000bbbb', { profile }), n = navFor(profile, crm.sectionsFor(v.manifest));
++    const u = crm.uxFor(v, 'p-0000bbbb', { profile }), g = crm.peopleByType(v), n = navFor(profile, crm.sectionsFor(v.manifest), { team: g.team.length + g.agent.length > 0 });
+     assert.deepEqual(u.sections, n.items.map((x) => x.id).filter((x) => x !== 'me'), `${profile} ${JSON.stringify(sections)}: sections`);
+     assert.deepEqual(u.more, n.more.map((x) => x.id), `${profile} ${JSON.stringify(sections)}: more`);
+   }
+@@ -105,11 +105,27 @@ test("an owner's file keeps the four owner pages: listed ones shown even if the
+ test('Today is always there: first for a member with no file when the menu lacks it, last when a file leaves it out', () => {
+   const files = { ...base, 'manifest.json': j({ schema: 'crm.vault/1', owner: 'Owner A', sections: [{ id: 'board' }, { id: 'people' }, { id: 'hot' }] }) };
+   const m = crm.uxFor(crm.readVault(files), 'p-0000bbbb');
+-  assert.deepEqual(m.sections, ['today', 'board', 'people']); assert.deepEqual(m.more, ['hot']);
++  assert.deepEqual(m.sections, ['today', 'board']); assert.deepEqual(m.more, [], 'a member never sees the hot list, and People only with a team');
+   assert.equal(crm.uxFor(crm.readVault(files), 'p-0000bbbb', { profile: 'power' }).sections[0], 'today');
+   const f = crm.uxFor(crm.readVault({ ...files, 'ux/p-0000bbbb.json': j({ ...invitee, profile: 'member', sections: ['people', 'board'] }) }), 'p-0000bbbb');
+-  assert.deepEqual(f.sections, ['people', 'board', 'today']); assert.ok(!f.more.includes('today'));
++  assert.deepEqual(f.sections, ['board', 'today']); assert.ok(!f.more.includes('today')); assert.match(f.notes.join(), /section people is not shown to a member/);
+   const listed = crm.uxFor(crm.readVault({ ...base, 'manifest.json': j({ schema: 'crm.vault/1', owner: 'Owner A', sections: [{ id: 'board' }, { id: 'today' }] }) }), 'p-0000bbbb');
+   assert.deepEqual(listed.sections, ['board', 'today'], 'a vault that lists today keeps its place');
+   assert.deepEqual(crm.uxFor(crm.readVault(files), 'p-0000bbbb', { profile: 'invitee' }).sections, [], 'an invitee has no menu yet');
+ });
++
++// cl-1.crm.design after the sherpa's walk 16 (via cl-1.crm.admin-dev (6), 1 Dec 2026, 22:05 UTC): a member's menu.
++test("a member never sees the hot list; People only under More, last, when the vault has a team member or agent", () => {
++  const man = j({ schema: 'crm.vault/1', owner: 'Owner A', sections: [{ id: 'today' }, { id: 'hot' }, { id: 'board' }, { id: 'import' }, { id: 'people' }, { id: 'threads' }] });
++  const none = crm.uxFor(crm.readVault({ ...base, 'manifest.json': man }), 'p-0000bbbb');
++  assert.deepEqual(none.sections, ['today', 'board']); assert.deepEqual(none.more, ['import', 'threads']);
++  const synth = crm.uxFor(crm.readVault({ ...base, 'manifest.json': man, 'people/p-0000cccc.json': j({ schema: 'crm.person/1', id: 'p-0000cccc', name: 'Made-up synthetic', type: 'synthetic', org: 'o-1' }) }), 'p-0000bbbb');
++  assert.deepEqual(synth.more, ['import', 'threads'], 'synthetic users alone do not count');
++  const team = crm.uxFor(crm.readVault({ ...base, 'manifest.json': man, 'people/p-0000dddd.json': j({ schema: 'crm.person/1', id: 'p-0000dddd', name: 'Made-up teammate', type: 'team', org: 'o-1' }) }), 'p-0000bbbb');
++  assert.deepEqual(team.sections, ['today', 'board']); assert.deepEqual(team.more, ['import', 'threads', 'people']);
++  const file = crm.uxFor(crm.readVault({ ...base, 'manifest.json': man, 'ux/p-0000bbbb.json': j({ ...invitee, profile: 'member', sections: ['hot', 'people', 'board'] }) }), 'p-0000bbbb');
++  assert.deepEqual(file.sections, ['board', 'today']); assert.ok(!file.more.includes('hot') && !file.more.includes('people'));
++  assert.match(file.notes.join('; '), /section hot is not shown to a member/);
++  const owner = crm.uxFor(crm.readVault({ ...base, 'manifest.json': man }), 'p-0000aaaa', { profile: 'power' });
++  assert.ok(owner.sections.includes('hot') && owner.sections.includes('people'), 'power is unchanged');
++});
