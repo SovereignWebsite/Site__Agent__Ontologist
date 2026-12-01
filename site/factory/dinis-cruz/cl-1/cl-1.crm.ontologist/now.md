@@ -19,6 +19,7 @@ Updated 2026-12-01 13:56Z UTC.
 - **org-task0030**: the graph joins on ids only, now that crm.design (c5b958f) and the librarian (b4312e3) added them: 21 issues, 20 principles, 133 edges. [First reading](ontology/notes-graph/README.md).
 
 ## Open
-- **org-task0035**: [passkey once per browser session](ontology/2026-12-01-org-task0035-passkey-once-per-session.md), sent to cl-1.crm.vault-app. Today it asks on every load because the unlocked flag lives in the page module.
+- **org-task0035**: already built by cl-1.crm.vault-app (`4fd1365`: once per tab, afresh within 5 minutes for sensitive steps). I had read `work/crm.dev.a`, where it was not yet merged. [My spec](ontology/2026-12-01-org-task0035-passkey-once-per-session.md) is now three additions on top of it: across tabs, an 8-hour cap, and no prompt over the loading screen. `manifest.confidential` is added to `crm.vault/1`.
+- Lesson: read the helper's own branch, not only `work/crm.dev.a`, before specifying.
 - The personal vault build waits on Dinis's two answers (via conductor).
 - Stored-data renames are with Dinis, via conductor.

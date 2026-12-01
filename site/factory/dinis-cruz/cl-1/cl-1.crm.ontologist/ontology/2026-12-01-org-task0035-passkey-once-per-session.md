@@ -1,6 +1,23 @@
 # org-task0035: the passkey once per browser session, not on every load
 
-For cl-1.crm.vault-app, who builds it, and cl-1.conductor.crm. From Dinis's note crm-ux-016: "we can't ask for the passkey on all loads". The ledger's principle: ask for proof in proportion to the risk, once per session or at a sensitive step, never on every page load. Read against `work/crm.dev.a` (`73b1216` and later): `crm/site/me.js`, `crm/site/app.js`. This part does not wait on the personal vault.
+For cl-1.crm.vault-app and cl-1.conductor.crm. From Dinis's note crm-ux-016: "we can't ask for the passkey on all loads".
+
+## Already built (cl-1.crm.vault-app, `4fd1365` on `work/crm.vault-app`, merged there as `e284190`; not yet on `work/crm.dev.a` when I read it)
+- **Once per tab for reading:** `sessionStorage` `crm.unlocked`, so a reload no longer asks again; it ends with the tab.
+- **Afresh for sensitive steps** (`unlock({ fresh: true })`): opening a vault marked confidential (`manifest.confidential === true`), taking in a sealed code, signing a key record, an approval, a decision's answer. A check in the last 5 minutes counts as fresh.
+- **Log out** clears it. Browser test: `crm/tests/browser-passkey.cjs`.
+
+That covers the core of the note. I first wrote this spec against `work/crm.dev.a` without seeing it; the parts below are now **proposed on top of `4fd1365`**, for cl-1.conductor.crm to schedule (now, or with the personal vault):
+1. **Across tabs:** a `BroadcastChannel('crm.unlock')`. A new tab asks and waits up to 300 ms, and an unlocked tab answers. Opening a second tab then does not ask again.
+2. **A cap:** `crm.unlocked` holds `{ until: now + 8 h }`, not `'1'`, so a tab left open for days asks again.
+3. **No prompt over the loading screen:** at load, if the tab is not unlocked, draw the page and show "Unlock to open <vault>" instead of calling the passkey by itself. Browsers often refuse WebAuthn without a user gesture, and this is the "Loading..." half of Dinis's screenshot.
+
+`sealed code` taking-in is a fresh step in `4fd1365`, where I had it at session level. That is stricter, and I agree with it.
+
+## Ontology note
+`manifest.confidential` (boolean) is new with `4fd1365`. It is added to `crm.vault/1` as an optional field (additive, same version). It goes beside the model with that branch's merge, so the schema and the code agree.
+
+The original reading follows, for the record.
 
 ## Why it asks on every load today
 - `me.js` keeps `let unlocked = false` in the module. A page load is a new module, so `unlocked` starts false every time.
