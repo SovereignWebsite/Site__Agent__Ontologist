@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 13:48Z UTC.
+Updated 2026-12-01 13:49Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -13,10 +13,11 @@ Updated 2026-12-01 13:48Z UTC.
 - [Patch C](ontology/patches/C-2026-12-01-drift-check-and-ci-on-bf2a599.patch) on `bf2a599`: the schemas beside the model (`crm/model/schemas/`), `crm/tools/drift-check.mjs`, `crm/tests/drift.test.mjs` and a CI step in `crm-tests.yml`. On a clean tree with the site built: 68 of 68 tests pass, no drift, leak scan OK.
 
 - **Landed:** patch C as `55206c3` (drift check in CI).
-- **org-task0025**: [patch D2](ontology/patches/D2-2026-12-01-comments-initiatives-on-8c146cb.patch) on `8c146cb`, with the model, schemas and drift comparisons. 73 of 73 tests pass, no drift, leak scan OK.
+- **Landed:** the org-task0025 model as `3c1b259` (conductor split the fake key header into two strings, `63ebef2`). Rule kept: test literals that look like keys are built from parts.
+- **org-task0025**: [patch E](ontology/patches/E-2026-12-01-comment-initiative-schemas-on-35e8ac7.patch) on `35e8ac7`, with the schemas and drift comparisons for comments and initiatives. 73 of 73 tests pass, no drift, leak scan OK.
 - **org-task0030**: graph rebuilt. All 15 ledger issues are indexed by the guide's `issues` field: 100 edges.
 
 ## Open
-- Conductor lands D2.
+- Conductor lands E. The screens go to admin-dev with the glossary names.
 - Waiting on crm.design for `principle_id` and `pages`; the librarian's sync copies `principle_id` across when it appears.
 - Stored-data renames are with Dinis, via conductor.

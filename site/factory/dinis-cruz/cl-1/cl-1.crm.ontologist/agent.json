@@ -27,12 +27,12 @@
     "project": "AgentiCCells/AgentiCCells__Cell__Email (work/crm.dev.a, crm/model/crm.mjs); read only from a public clone, not attached"
   },
   "state": "working",
-  "updated": "2026-12-01T13:48Z",
+  "updated": "2026-12-01T13:49Z",
   "waiting_on": [
     {
-      "what": "Landing patch D2 (comments and initiatives)",
+      "what": "Landing patch E (comment and initiative schemas, drift comparisons)",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T13:48Z"
+      "since": "2026-12-01T13:49Z"
     },
     {
       "what": "principle_id and pages in the ledger",
@@ -67,10 +67,10 @@
     {
       "id": "org-task0025",
       "what": "Lead follow-up workflow in nine steps",
-      "state": "patch D2 (model, schemas, drift checks, tests) sent on 8c146cb; screens next via admin-dev",
+      "state": "model landed as 3c1b259 (fix 63ebef2, 35e8ac7); patch E (schemas and drift comparisons) sent on 35e8ac7; screens with admin-dev",
       "files": [
         "ontology/2026-12-01-org-task0025-lead-follow-up.md",
-        "ontology/patches/D2-2026-12-01-comments-initiatives-on-8c146cb.patch"
+        "ontology/patches/E-2026-12-01-comment-initiative-schemas-on-35e8ac7.patch"
       ]
     },
     {
