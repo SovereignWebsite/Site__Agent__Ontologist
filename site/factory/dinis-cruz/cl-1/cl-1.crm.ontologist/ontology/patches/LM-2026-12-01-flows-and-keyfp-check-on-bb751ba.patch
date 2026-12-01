@@ -1,8 +1,8 @@
-From f57710f450ad705e1f2ed61c8ba15b68da89592e Mon Sep 17 00:00:00 2001
+From 4ece0400968e685b7da382082dec1203328dcc25 Mon Sep 17 00:00:00 2001
 From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
 Date: Tue, 1 Dec 2026 14:24:40 +0000
-Subject: [PATCH] crm/model: state machines as data, crm.flow/1 (org-task0045,
- part 1)
+Subject: [PATCH 1/2] crm/model: state machines as data, crm.flow/1
+ (org-task0045, part 1)
 
 Dinis Cruz, 1 Dec 2026: "the state flows here are exactly what's super
 critical ... connect the dots". FLOWS in crm.mjs: eleven machines (lead, task,
@@ -915,3 +915,89 @@ index cfb1a34..8bc7c1f 100644
    if (m.KEY_ROLES) same('keychain roles (KEY_ROLES)', [...m.KEY_ROLES, 'personal'], P('crm.keychain/1').vaults.items.properties.role.enum);
    if (m.VAULT_SCHEMAS) for (const k of Object.keys(m.VAULT_SCHEMAS)) if (!schemas[k] && !['crm.demo/1', 'demo.twin/1'].includes(k)) drift.push(`manifest schema ${k} is in VAULT_SCHEMAS but has no schema file`);
    if (m.TASK_STAGES) same('task stages (TASK_STAGES)', m.TASK_STAGES.map((s) => s.id), P('crm.task/1').stage.enum);
+
+From 8d517d896159ae7de74768dd890d6263bdbdcc56 Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 14:26:49 +0000
+Subject: [PATCH 2/2] crm/tools/drift-check: an agent's key_fp must be a
+ signing fingerprint
+
+cl-1.crm.historian, 1 Dec 2026: writing an encryption fingerprint as key_fp is
+an easy mistake. With --vault, each person.agent.key_fp is checked against the
+published bundles (crm/team/keys/, plus any --keys files such as
+SovereignWebsite__IaC team/keys.json); one that is a bundle's encryption
+fingerprint is reported with the signing fingerprint to use instead. Unknown
+fingerprints are not flagged.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/tests/drift.test.mjs  | 14 ++++++++++++++
+ crm/tools/drift-check.mjs | 18 ++++++++++++++++--
+ 2 files changed, 30 insertions(+), 2 deletions(-)
+
+diff --git a/crm/tests/drift.test.mjs b/crm/tests/drift.test.mjs
+index 8787c50..9470aeb 100644
+--- a/crm/tests/drift.test.mjs
++++ b/crm/tests/drift.test.mjs
+@@ -61,3 +61,17 @@ test('a personal vault the model writes validates against its schemas (org-task0
+   assert.match(notes.join('\n'), /1 crm\.personal\/1/);
+   assert.equal(JSON.parse(files['keys/vaults.json']).vaults[1].role, 'crm', "a personal CRM vault's old role is written as crm");
+ });
++
++test("an agent's key_fp that is an encryption fingerprint is reported, with the signing one to use (cl-1.crm.historian)", async () => {
++  const keysDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'team', 'keys');
++  const { readdirSync } = await import('node:fs');
++  const k = JSON.parse(readFileSync(join(keysDir, readdirSync(keysDir).filter((n) => n.endsWith('.json'))[0]), 'utf8'));
++  const dir = mkdtempSync(join(tmpdir(), 'keyfp-'));
++  mkdirSync(join(dir, 'people', 'p-a'), { recursive: true }); mkdirSync(join(dir, 'people', 'p-b'), { recursive: true });
++  const rec = (fp) => JSON.stringify({ schema: 'crm.person/1', id: 'x', name: 'made.up', emails: [], org: 'o', type: 'agent', agent: { name: 'made.up@Example.owner', key_fp: fp } });
++  writeFileSync(join(dir, 'people', 'p-a', 'person.json'), rec(k.fingerprint));
++  writeFileSync(join(dir, 'people', 'p-b', 'person.json'), rec(k.signing_fingerprint));
++  const { found } = await driftCheck({ model: null, sources: null, vault: dir });
++  assert.ok(found.some((f) => f.startsWith('people/p-a/person.json: agent.key_fp') && f.includes('ENCRYPTION') && f.includes(k.signing_fingerprint)), found.join('\n'));
++  assert.ok(!found.some((f) => f.startsWith('people/p-b/person.json: agent.key_fp')));
++});
+diff --git a/crm/tools/drift-check.mjs b/crm/tools/drift-check.mjs
+index 8bc7c1f..2e88557 100644
+--- a/crm/tools/drift-check.mjs
++++ b/crm/tools/drift-check.mjs
+@@ -20,7 +20,7 @@ const schemas = Object.fromEntries(readdirSync(SCHEMAS).filter((n) => n.endsWith
+ const KNOWN_OUTSIDE = ['crm.agent/1', 'crm.admin.team/1', 'crm.vault-app.demo/1', 'crm.proposal/1', 'demo.twin/1'];
+ const known = new Set([...Object.keys(schemas), ...Object.values(schemas).flatMap((s) => s['x-crm'].read_as_same), ...KNOWN_OUTSIDE]);
+ 
+-export async function driftCheck({ model = join(ROOT, 'crm', 'model', 'crm.mjs'), sources = ROOT, gmail = null, ios = null, vault = null } = {}) {
++export async function driftCheck({ model = join(ROOT, 'crm', 'model', 'crm.mjs'), sources = ROOT, gmail = null, ios = null, vault = null, keys = [] } = {}) {
+ const drift = [], notes = [], found = [];
+ 
+ // ---------- 1. model ----------
+@@ -123,6 +123,20 @@ if (vault) {
+     for (const e of validate(s, rec)) found.push(`${p} (${rule[1]}): ${e}`);
+   }
+   notes.push(`vault ${vault}: ${Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(', ') || 'no records'}`);
++  // An agent's key_fp must be its SIGNING fingerprint (cl-1.crm.historian, 1 Dec 2026: an encryption fingerprint is an easy
++  // mistake). Checked against the published bundles: crm/team/keys/*.json, plus any keys files passed (--keys, a JSON with
++  // keys: [...] such as SovereignWebsite__IaC team/keys.json). A fingerprint found in none of them is not flagged.
++  const bundles = [];
++  const teamKeys = join(ROOT, 'crm', 'team', 'keys');
++  if (existsSync(teamKeys)) for (const n of readdirSync(teamKeys).filter((n) => n.endsWith('.json'))) { try { bundles.push(JSON.parse(readFileSync(join(teamKeys, n), 'utf8'))); } catch {} }
++  for (const k of [].concat(keys || [])) { try { const j = JSON.parse(readFileSync(k, 'utf8')); bundles.push(...(Array.isArray(j) ? j : Array.isArray(j.keys) ? j.keys : [j])); } catch { notes.push(`keys file ${k} could not be read`); } }
++  const signing = new Set(bundles.map((b) => b.signing_fingerprint || b.bundle?.signing_fingerprint).filter(Boolean));
++  const encOf = new Map(bundles.flatMap((b) => { const e = b.fingerprint || b.bundle?.fingerprint, sfp = b.signing_fingerprint || b.bundle?.signing_fingerprint; return e && sfp ? [[e, { sfp, who: b.agent || b.label || b.id || '' }]] : []; }));
++  for (const p of files.filter((p) => /^people\/[^/]+(\.json|\/person\.json)$/.test(p))) {
++    let rec; try { rec = JSON.parse(readFileSync(join(vault, p), 'utf8')); } catch { continue; }
++    const fp = rec?.agent?.key_fp;
++    if (fp && !signing.has(fp) && encOf.has(fp)) found.push(`${p}: agent.key_fp ${fp} is the ENCRYPTION fingerprint of ${encOf.get(fp).who || 'a published key'}; its signing fingerprint is ${encOf.get(fp).sfp}`);
++  }
+ }
+ 
+ return { drift, notes, found };
+@@ -130,7 +144,7 @@ return { drift, notes, found };
+ 
+ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+   const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
+-  const { drift, notes, found } = await driftCheck({ model: arg('--model'), sources: arg('--sources'), gmail: arg('--gmail') ?? null, ios: arg('--ios') ?? null, vault: arg('--vault') ?? null });
++  const { drift, notes, found } = await driftCheck({ model: arg('--model'), sources: arg('--sources'), gmail: arg('--gmail') ?? null, ios: arg('--ios') ?? null, vault: arg('--vault') ?? null, keys: process.argv.flatMap((x, i, all) => (x === '--keys' && all[i + 1] ? [all[i + 1]] : [])) });
+   for (const n of notes) console.log(`note: ${n}`);
+   for (const f of found) console.log(`vault: ${f}`);
+   for (const d of drift) console.log(`DRIFT: ${d}`);

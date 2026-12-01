@@ -28,12 +28,17 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T14:25Z",
+  "updated": "2026-12-01T14:27Z",
   "waiting_on": [
     {
-      "what": "Landing patch L (flows)",
+      "what": "Landing series LM (flows; key_fp check)",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T14:25Z"
+      "since": "2026-12-01T14:27Z"
+    },
+    {
+      "what": "The agent-view shape and what the admin pages draw from",
+      "who": "cl-1.crm.admin-dev",
+      "since": "2026-12-01T14:27Z"
     },
     {
       "what": "Two answers on the personal vault: one per person or more; recovery key alone or split",
@@ -127,10 +132,10 @@
       "id": "org-task0045",
       "what": "Dinis's four asks: flows as data, agent views, one id scheme, one trust registry",
       "from": "cl-1.conductor.crm",
-      "state": "plan agreed; part 1 (flows) sent as patch L on f33d064; next: agent views (crm.view/1) with admin-dev",
+      "state": "plan agreed; part 1 (flows) plus the key_fp check sent as series LM on bb751ba; part 2 (agent views) opened with cl-1.crm.admin-dev",
       "files": [
         "ontology/2026-12-01-plan-flows-views-ids-trust.md",
-        "ontology/patches/L-2026-12-01-flows-on-f33d064.patch"
+        "ontology/patches/LM-2026-12-01-flows-and-keyfp-check-on-bb751ba.patch"
       ]
     }
   ],
