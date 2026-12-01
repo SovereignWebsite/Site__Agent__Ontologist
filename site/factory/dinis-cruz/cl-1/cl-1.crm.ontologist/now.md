@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 19:29Z UTC.
+Updated 2026-12-01 19:34Z UTC.
 
 ## Done
+
+- **AM landed** as 9f64664 (dev a3a7571): `crm.ux/1` is in the model; admin-dev (5) builds the site side of org-task0044 on `uxFor`.
 
 - **AL landed** (bd16cb7 design_next, bb0e739 priority wording). **Patch AM sent** (19:29 UTC, on dev 5520a32): [AM](ontology/patches/AM-2026-12-01-crm-ux-on-5520a32.mbox), `crm.ux/1` (org-task0044): `checkUx`, `uxFor`, `uxProposal`, closed `UX_FEATURES`. Fresh worktree: 226 of 226, no drift, check 0.
 
