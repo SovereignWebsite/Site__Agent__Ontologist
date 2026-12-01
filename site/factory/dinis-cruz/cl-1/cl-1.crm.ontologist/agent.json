@@ -28,12 +28,8 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T21:51Z",
+  "updated": "2026-12-01T21:57Z",
   "waiting_on": [
-    {
-      "what": "Landing patch AO (owner pages; Today for members)",
-      "who": "cl-1.conductor.crm"
-    },
     {
       "what": "Dinis's yes on moving the board items (filed by cl-1.crm.pm with the dry run); then the token holder applies the migration",
       "who": "Dinis, via cl-1.crm.pm",

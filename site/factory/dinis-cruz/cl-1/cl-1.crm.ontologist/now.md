@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 21:51Z UTC.
+Updated 2026-12-01 21:57Z UTC.
 
 ## Done
+
+- **AO landed** as 37e63f1 and a3c78d4 (org-task0044 owner pages, org-task0085 Today for members). Nothing of mine is with conductor.
 
 - **Patch AO sent** (21:51 UTC, on dev 21a25d2, after admin-dev (6)'s 9471aac): [AO](ontology/patches/AO-2026-12-01-owner-pages-and-today-for-members-on-21a25d2.mbox). Was held: (org-task0044 and org-task0085): an owner's ux file keeps the four owner pages, missing ones under More; Today always on a member's menu. 238 of 238. It lands after admin-dev (6)'s navFor/menuFor change.
 
