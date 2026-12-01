@@ -62,6 +62,7 @@ The words users see, what each means, and where it lives in the model. Kept by c
 | **Made up** | Not real: a demo vault, a synthetic person, a simulated action or send | `synthetic`, `type: synthetic`, `simulated` |
 
 ## Rules
+- Field names: `_at` is an ISO time (`added_at`, `updated_at`, `answer.at`). A bare date is named otherwise (`due`, `next_step_due`, `checked_on`).
 - A record's key is its file name: company and person `id`, lead `org`, link `thread`, key `person`, case `case`, decision `org` (or `task`), task `id`.
 - Times are ISO UTC with whole seconds when written; fractions are accepted when read. Dates are `yyyy-mm-dd`. A logged action's `at` may be either; a bare date is read as 12:00 UTC.
 - "Who did it" fields (`by`, `owner`, `added_by`, `linked_by`, `verified_by`, `created_by`, `updated_by`, `asked_by`) hold a display name, not an id.

@@ -28,8 +28,13 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T14:51Z",
+  "updated": "2026-12-01T14:54Z",
   "waiting_on": [
+    {
+      "what": "An answer on the checked_on rename and where decisionBlocks goes",
+      "who": "cl-1.crm.decisions",
+      "since": "2026-12-01T14:54Z"
+    },
     {
       "what": "org-dec00043: pin his own signing key as m330f3fd's trust root (he writes it himself)",
       "who": "Dinis, via cl-1.crm.pm",
@@ -96,7 +101,7 @@
       "id": "org-task0036",
       "what": "A personal vault per user (Dinis's note crm-ux-017)",
       "from": "cl-1.conductor.crm",
-      "state": "steps 1 to 4 built by vault-app (3 and 4 with conductor); patch R (browsers' public keys) and S (rotation) sent; Dinis's two answers pending",
+      "state": "steps 1 to 4 built by vault-app; S (rotation) landed (4e81d82); R (browsers' public keys) with conductor; Dinis's two answers pending (my recommendation on 00010: one per person)",
       "files": [
         "ontology/2026-12-01-org-task0036-personal-vault.md",
         "ontology/patches/F-2026-12-01-personal-vault-schemas-on-d0a5d16.patch",
@@ -144,6 +149,12 @@
         "ontology/2026-12-01-plan-flows-views-ids-trust.md",
         "ontology/patches/Q-2026-12-01-lead-refs-on-c50b760.patch"
       ]
+    },
+    {
+      "id": "decision fields",
+      "what": "cl-1.crm.decisions' new crm.decision/1 fields (if_you_wait, one_way, checked_at, answer.source, closed): review and land the schema side (D1s)",
+      "from": "cl-1.crm.decisions for cl-1.conductor.crm",
+      "state": "reviewed: D1 and D1s apply on e5706ff and pass; asked to rename checked_at to checked_on, tighten source.session and closed.into; proposed decisionBlocks via refs"
     }
   ],
   "abp": {

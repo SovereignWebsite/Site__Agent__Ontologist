@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 14:51Z UTC.
+Updated 2026-12-01 14:54Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -29,6 +29,9 @@ Updated 2026-12-01 14:51Z UTC.
 - **org-task0045** (due 5 Dec): [plan: flows, agent views, ids and trust](ontology/2026-12-01-plan-flows-views-ids-trust.md), from Dinis's four asks: agreed. Conductor said yes. Part 1, flows, landed (`64dffdb`). The `key_fp` check landed (`e5072dc`). Part 2, agent views, landed (`de233e9`). `title` and `confidential` landed (`49a17be`). Part 3, ids, landed (`91b0f19`). Part 4, trust, landed (P: `crm.vouch/1`, trust root, `decider`). All four parts are in. Patch Q (refs on leads, for the PM) landed (`ca86855`). The trust root is decision org-dec00043 for Dinis. The first view is "what waits on Dinis, by flow": 33 board items and 32 open decisions on m330f3fd. Patches go as GitHub links (conductor, 14:26 UTC).
 
 - org-task0036: [patch R](ontology/patches/R-2026-12-01-browser-public-keys-on-a16df55.patch) adds each browser's public keys, so sealed codes can be verified, with the limit stated. [Patch S](ontology/patches/S-2026-12-01-rotate-personal-vault-on-e5706ff.patch) adds rotation, and says what stays exposed. crm.ios confirmed its full name, `crm.ios@sgit.dinis` (home VoiceDebrief__App__iOS, `cells/crm-ios/`; no key yet, org-dec00042).
+
+- Patch S (rotation) landed (`4e81d82`).
+- cl-1.crm.decisions: I reviewed its new decision fields (D1 and D1s apply and pass). I proposed `checked_on` (a date) rather than `checked_at`, and a `decisionBlocks` helper built on `refs`, rather than a new link field. My recommendation on org-dec00010: one personal vault per person.
 
 ## Open
 - The personal vault model and schemas reached Site__Tool__CRM in `1d36a48`, with `recovered_at`.
