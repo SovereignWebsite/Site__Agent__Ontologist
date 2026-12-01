@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 13:33Z UTC.
+Updated 2026-12-01 13:34 UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from cl-1.maestro's sealed envelope; the vault key is held in this session only. The envelope's signature is present but **unverified**: I do not have maestro's public signing key.

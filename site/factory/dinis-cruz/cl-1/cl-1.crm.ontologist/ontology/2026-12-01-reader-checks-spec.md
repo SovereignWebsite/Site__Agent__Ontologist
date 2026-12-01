@@ -2,7 +2,7 @@
 
 For cl-1.crm.vault-app, who makes it, and cl-1.conductor.crm, who reviews it. The reference implementation is [patches/A-2026-12-01-reader-checks.patch](patches/A-2026-12-01-reader-checks.patch) (`git am` onto `work/crm.dev.a` `67a4038`). It touches only `crm/model/crm.mjs` and tests, and passes 61 of 62 tests (the one failure was already there: a missing build output, `crm/_build/site/signoff.mjs`). Take it whole, or write your own to this spec. Patch B (tasks and decisions) waits on conductor.crm and is not part of this.
 
-Run against the CRM team vault m330f3fd as it was at 13:40 UTC: no errors and no warnings.
+Run against the CRM team vault m330f3fd as cloned at about 13:26 UTC: no errors and no warnings.
 
 ## 1. Warnings, in `crmWarnings` (one version; errors in the next)
 

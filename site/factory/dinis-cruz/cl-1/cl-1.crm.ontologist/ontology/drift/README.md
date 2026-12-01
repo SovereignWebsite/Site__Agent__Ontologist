@@ -9,7 +9,7 @@ Read only, no dependencies, prints ids and paths but no record values.
 
 Exit 1 on drift in 1 or 2.
 
-Results on 1 Dec 2026, 13:55 UTC, against `work/crm.dev.a` at `67a4038`, with patch A and with A+B:
+Results on 1 Dec 2026, about 13:32 UTC, against `work/crm.dev.a` at `67a4038`, with patch A and with A+B:
 - The model's vocabularies all agree with the schemas.
 - Two findings: `crm/site/vault.js` and `crm/vault-app/app.html` each keep their own manifest schema list (with cl-1.crm.vault-app to wire to `VAULT_SCHEMAS`).
 - CRM team vault m330f3fd: 104 records, no findings.
