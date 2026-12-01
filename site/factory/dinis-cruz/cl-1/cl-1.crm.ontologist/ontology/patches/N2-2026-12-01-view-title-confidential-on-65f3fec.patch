@@ -1,0 +1,109 @@
+From 9a579d4756e3a2b0aa365e953f1a74662508b013 Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 14:32:45 +0000
+Subject: [PATCH] crm/model: crm.view/1 gains title and confidential
+ (org-task0045, part 2)
+
+For cl-1.crm.llm's in-browser agent (page_view) and cl-1.crm.vault-app's
+redacted view: title is the page's name on screen; confidential is true when
+the vault's manifest says so, and tells a caller to redact before sending a
+view anywhere (the Markdown says so too). Redaction stays with the caller.
+The earlier version of patch N landed without these.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs                 |  9 ++++++---
+ crm/model/schemas/crm.view-1.json | 10 ++++++++++
+ crm/tests/views.test.mjs          | 10 +++++++++-
+ 3 files changed, 25 insertions(+), 4 deletions(-)
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index 7a58fdd..16db4e1 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -1542,7 +1542,7 @@ export function waitingOn(v, who = {}) {
+   return { who: { name: who.name || null, person: who.person || null }, flows, counts: Object.fromEntries(Object.entries(flows).map(([k, x]) => [k, x.length])), total: Object.values(flows).reduce((n, x) => n + x.length, 0) };
+ }
+ 
+-// The agent view of a page (org-task0045 part 2): crm.view/1 = { schema, page, vault, at, filters, data, flows, links }.
++// The agent view of a page (org-task0045 part 2): crm.view/1 = { schema, page, title, vault, confidential, at, filters, data, flows, links }.
+ // data is the page's own model output as it is, so the human and agent views cannot drift. pageView(v, page, opts) for
+ // the pages in VIEW_PAGES; viewMarkdown(view) renders the same rows as Markdown.
+ export const VIEW_PAGES = ['waiting', 'flows', 'today', 'board', 'hot', 'follow-ups', 'contacts', 'people', 'outbox', 'threads', 'tasks'];
+@@ -1550,7 +1550,10 @@ export const VIEW_PAGES = ['waiting', 'flows', 'today', 'board', 'hot', 'follow-
+ export const VIEW_EXEMPT = { import: 'a form that writes; nothing to read', inbox: 'no model data yet (agent mail is read by emailThreads)', calendar: 'no model data yet', drive: 'no model data yet', files: 'no model data yet' };
+ export function pageView(v, page, { now = Date.now(), filters = {}, me = '', who = null } = {}) {
+   const at = new Date(now).toISOString().replace(/\.\d+Z$/, 'Z');
+-  const make = (data, flows, human) => ({ schema: 'crm.view/1', page, vault: v.vault_id || null, at, filters, data, flows, links: { human } });
++  // title: the page's name on screen. confidential: the vault says so; a caller that sends a view on (to a model, an agent
++  // outside the browser) must redact first (cl-1.crm.llm and cl-1.crm.vault-app, 1 Dec 2026).
++  const title = SECTIONS.find((x) => x.id === page)?.title || { waiting: 'Waiting on you', flows: 'Flows', tasks: 'Tasks' }[page] || page;
++  const make = (data, flows, human) => ({ schema: 'crm.view/1', page, title, vault: v.vault_id || null, confidential: v.manifest?.confidential === true, at, filters, data, flows, links: { human } });
+   switch (page) {
+     case 'waiting': return make(waitingOn(v, who || {}), ['lead', 'decision', 'task', 'onboarding', 'blocker', 'call'], '#/today');
+     case 'flows': return make({ flows: FLOWS.map((f) => ({ id: f.id, record: f.record, states: f.states })), counts: flowCounts(v) }, FLOWS.map((f) => f.id), '#/flows');
+@@ -1578,5 +1581,5 @@ export function viewMarkdown(view) {
+   const lists = [];
+   const walk = (name, x) => { if (Array.isArray(x)) { if (x.every((r) => r && typeof r === 'object' && !Array.isArray(r))) lists.push([name, x]); } else if (x && typeof x === 'object') for (const [k, y] of Object.entries(x)) walk(name ? `${name} / ${k}` : k, y); };
+   walk('', view.data);
+-  return `## ${view.page}\n\nVault ${view.vault || '(none)'}, at ${view.at}.${Object.keys(view.filters || {}).length ? ' Filters: ' + cell(view.filters) + '.' : ''} Human view: ${view.links?.human || ''}\n\n` + lists.map(([n, r]) => table(n || view.page, r)).join('\n');
++  return `## ${view.title || view.page}\n\nVault ${view.vault || '(none)'}${view.confidential ? ' (confidential: redact before sending this anywhere)' : ''}, at ${view.at}.${Object.keys(view.filters || {}).length ? ' Filters: ' + cell(view.filters) + '.' : ''} Human view: ${view.links?.human || ''}\n\n` + lists.map(([n, r]) => table(n || view.page, r)).join('\n');
+ }
+diff --git a/crm/model/schemas/crm.view-1.json b/crm/model/schemas/crm.view-1.json
+index 75df5a7..a0af4ec 100644
+--- a/crm/model/schemas/crm.view-1.json
++++ b/crm/model/schemas/crm.view-1.json
+@@ -14,6 +14,8 @@
+   "required": [
+     "schema",
+     "page",
++    "title",
++    "confidential",
+     "at",
+     "data",
+     "flows",
+@@ -59,6 +61,14 @@
+           "type": "string"
+         }
+       }
++    },
++    "title": {
++      "type": "string",
++      "description": "the page's name on screen"
++    },
++    "confidential": {
++      "type": "boolean",
++      "description": "the vault's manifest says confidential: a caller that sends the view anywhere (a model, an outside agent) redacts first"
+     }
+   }
+ }
+diff --git a/crm/tests/views.test.mjs b/crm/tests/views.test.mjs
+index f8345c6..3f14371 100644
+--- a/crm/tests/views.test.mjs
++++ b/crm/tests/views.test.mjs
+@@ -34,6 +34,7 @@ test('every page gives a crm.view/1 whose data is the page function output', ()
+     const view = crm.pageView(v, p, { now: NOW, who: { name: 'Pat Example', person: 'p-pat' } });
+     assert.equal(view.schema, 'crm.view/1'); assert.equal(view.page, p); assert.equal(view.vault, 'abcd1234'); assert.equal(view.at, AT);
+     assert.ok(Array.isArray(view.flows) && view.links.human.startsWith('#/'), p);
++    assert.equal(typeof view.title, 'string'); assert.equal(view.confidential, false);
+   }
+   assert.deepEqual(crm.pageView(v, 'board', { now: NOW, filters: { stage: 'new' } }).data, crm.filterBoard(crm.leadBoard(v, NOW), { stage: 'new' }, NOW));
+   assert.deepEqual(crm.pageView(v, 'flows', { now: NOW }).data.counts, crm.flowCounts(v));
+@@ -44,8 +45,15 @@ test('every page gives a crm.view/1 whose data is the page function output', ()
+ test('the Markdown view carries the same rows', () => {
+   const v = crm.readVault(files(), { vault_id: 'abcd1234' });
+   const md = crm.viewMarkdown(crm.pageView(v, 'waiting', { now: NOW, who: { name: 'Pat Example', person: 'p-pat', waits: 'dinis' } }));
+-  assert.match(md, /^## waiting/);
++  assert.match(md, /^## Waiting on you/);
+   assert.match(md, /### flows \/ decision \(1\)/);
+   assert.match(md, /\| o-1 \| Go ahead\? \|/);
+   assert.match(md, /### flows \/ call\n\nNone\./);
+ });
++
++test('a confidential vault says so in every view, and in the Markdown', () => {
++  const f = files(); f['manifest.json'] = j({ schema: 'crm.vault/1', owner: 'Pat Example', confidential: true });
++  const view = crm.pageView(crm.readVault(f), 'board', { now: NOW });
++  assert.equal(view.confidential, true); assert.equal(view.title, 'Lead board');
++  assert.match(crm.viewMarkdown(view), /confidential: redact before sending this anywhere/);
++});
