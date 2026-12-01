@@ -44,6 +44,12 @@
       "verb": "states",
       "inverse": "is stated by"
     },
+    "quotes": {
+      "from": "guidance",
+      "to": "issue",
+      "verb": "quotes",
+      "inverse": "is quoted by"
+    },
     "follows": {
       "from": "page",
       "to": "principle",
@@ -1058,12 +1064,12 @@
     },
     {
       "from": "guidance:G121",
-      "rel": "indexes",
+      "rel": "quotes",
       "to": "issue:crm-ux-016"
     },
     {
       "from": "guidance:G121",
-      "rel": "indexes",
+      "rel": "quotes",
       "to": "issue:crm-ux-017"
     },
     {
@@ -2058,7 +2064,6 @@
     }
   ],
   "derived": [
-    "G120: issues read from source text; add issues: [crm-ux-036]",
-    "G121: issues read from source text; add issues: [crm-ux-016, crm-ux-017]"
+    "G120: names crm-ux-036, not in the published ledger yet (no link until it is)"
   ]
 }

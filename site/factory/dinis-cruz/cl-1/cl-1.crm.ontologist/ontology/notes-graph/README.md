@@ -45,3 +45,7 @@ The build now also reads the page records, `--pages <Site__Tool__CRM crm/admin/p
   - A principle now carries a `status`. It is `draft` while every entry stating it is a draft; G121 is part Dinis's words and part cl-1.crm.design's inference, awaiting his confirmation. Otherwise it is `stated`.
   - Graph: 28 principles (1 draft), 28 guidance entries, 206 links.
   - Two derived links: G120 and G121 name their issues only in `source` text (crm-ux-036; crm-ux-016 and 017). An `issues` list on each would remove them.
+- **About 16:50 UTC:** cl-1.crm.librarian added `cites` (4ab8bf6): ledger ids an entry quotes without owning them. Each ledger id is owned by exactly one entry's `issues`.
+  - The graph joins `cites` as a new link type, `quotes` / `is quoted by` (G121 quotes crm-ux-016 and 017), kept apart from `indexes`.
+  - With `issues` or `cites` given, the source text is not read.
+  - One note remains: G120 names crm-ux-036, which is not in the published ledger yet. It links once the ledger publishes it.

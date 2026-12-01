@@ -28,6 +28,7 @@ export const GRAPH_EDGES = {
   sent_to: { from: 'issue', to: 'agent', verb: 'was sent to', inverse: 'was given' },
   indexes: { from: 'guidance', to: 'issue', verb: 'indexes', inverse: 'is indexed by' },
   states: { from: 'guidance', to: 'principle', verb: 'states', inverse: 'is stated by' },
+  quotes: { from: 'guidance', to: 'issue', verb: 'quotes', inverse: 'is quoted by' },
   follows: { from: 'page', to: 'principle', verb: 'follows', inverse: 'is followed by' },
   built_from: { from: 'page', to: 'component', verb: 'is built from', inverse: 'builds' },
   kept_by: { from: 'page', to: 'agent', verb: 'is kept by', inverse: 'keeps' },
@@ -94,13 +95,21 @@ for (const pw of pageRecords) {
 // field (`issues`) and a principle id (`principle_id`) are asked for, so the join stops parsing text.
 const entries = guide ? (guide.themes || []).flatMap((t) => t.entries || []) : [];
 for (const g of entries) {
-  const ids = Array.isArray(g.issues) ? g.issues : (String(g.source || '').match(/crm-ux-\d{3}/g) || []);
+  // issues: the ledger ids an entry owns (each in one entry only); cites: ids it quotes without owning (cl-1.crm.librarian,
+  // 4ab8bf6). With either list given, the source text is not read.
+  const cites = Array.isArray(g.cites) ? g.cites : [];
+  const ids = Array.isArray(g.issues) ? g.issues : cites.length ? [] : (String(g.source || '').match(/crm-ux-\d{3}/g) || []);
   const own = Array.isArray(g.principle_ids) ? g.principle_ids : g.principle_id ? [g.principle_id] : [];
   // An entry with no issue but its own principle ids (Dinis's principles, G102 to G105) still states them.
-  if (!ids.length && !own.length) continue;
-  if (ids.length && !Array.isArray(g.issues)) derived.push(`${g.id}: issues read from source text; add issues: [${ids.join(', ')}]`);
+  if (!ids.length && !own.length && !cites.length) continue;
+  if (ids.length && !Array.isArray(g.issues)) {
+    const known = ids.filter((x) => nodes.has(`issue:${x}`)), later = ids.filter((x) => !nodes.has(`issue:${x}`));
+    if (known.length) derived.push(`${g.id}: issues read from source text; add issues: [${known.join(', ')}]`);
+    if (later.length) derived.push(`${g.id}: names ${later.join(', ')}, not in the published ledger yet (no link until it is)`);
+  }
   const gid = node(`guidance:${g.id}`, 'guidance', g.guidance, { verdict: g.verdict, for: g.for });
   for (const x of ids) if (nodes.has(`issue:${x}`)) edge(gid, 'indexes', `issue:${x}`);
+  for (const x of cites) if (nodes.has(`issue:${x}`)) edge(gid, 'quotes', `issue:${x}`);
   // An entry may name several issues: it states each principle they show (or its own principle_id, once given).
   const prs = Array.isArray(g.principle_ids) ? g.principle_ids : g.principle_id ? [g.principle_id] : edges.filter((e) => e.rel === 'shows' && ids.includes(e.from.slice(6))).map((e) => e.to.slice(10));
   for (const pr of new Set(prs)) edge(gid, 'states', node(`principle:${pr}`, 'principle', pr));
