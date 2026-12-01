@@ -76,3 +76,12 @@ The team never holds a copy: no maestro, no conductor, no Dinis. It is **not a C
 ## Open questions for Dinis (via cl-1.conductor.crm)
 1. **One personal vault per person, or more** (work and home)? I recommend one per person.
 2. **The recovery key:** kept by the person alone (recommended), or split with a trusted second person? It decides who can ever open a person's data.
+
+## Built so far (1 Dec 2026)
+- **Model:** cl-1.crm.vault-app, `d0a5d16` on `work/crm.vault-app`. It adds `personalVaultFiles`, `readPersonal`, `checkPersonal`, `keychainFile`, `browserFile`, `browserActive`, `acceptsSealedFrom` and `keyRole`, with `VAULT_SCHEMAS['crm.personal/1'] = { writable: false }`. It goes beyond this spec in four ways, and I agree with all four:
+  1. The last active browser cannot be revoked.
+  2. Only a listed, unrevoked browser may change the list.
+  3. Settings outside `last_vault`, `design`, `theme` and `today` are dropped.
+  4. A keychain role of `personal` is written as `crm`.
+- **Schemas:** [patch F](patches/F-2026-12-01-personal-vault-schemas-on-d0a5d16.patch) puts the five schemas and `manifest.confidential` beside the model. The drift check covers `KEY_ROLES` (now exported) and picks a manifest's schema by its own kind. 77 of 77 tests pass, no drift, leak scan OK.
+- **Gap found:** recovery when every browser is lost. Rule 2 means a fresh browser opened with the recovery key cannot add itself: it is not on the list. The model's "recovery" test adds the new browser from a browser still on the list. **Proposed fix:** `browserFile(p, { add, recovery: true, at })` may add the browser doing it when the page opened the vault with the recovery key, writing `added_by_fp: null` and `recovered_at`. The page asks for the passkey first. Holding the vault key is the proof: anyone who has it can already write the vault.

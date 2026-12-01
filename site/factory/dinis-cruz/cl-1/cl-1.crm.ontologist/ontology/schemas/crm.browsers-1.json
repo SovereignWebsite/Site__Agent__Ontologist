@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/SovereignWebsite/Site__Agent__Ontologist/blob/dev/site/factory/dinis-cruz/cl-1/cl-1.crm.ontologist/ontology/schemas/crm.browsers-1.json",
+  "$id": "https://github.com/AgentiCCells/AgentiCCells__Cell__Email/blob/work/crm.dev.a/crm/model/schemas/crm.browsers-1.json",
   "title": "crm.browsers/1",
   "description": "The browsers that hold this personal vault: public fingerprints only. A revoked browser drops its cache.",
   "x-crm": {
     "path": "me/browsers.json",
-    "status": "proposed (org-task0036, personal vault)",
-    "model": "personalVaultFiles, checkPersonal, keychainFile, browserFile (to be written by cl-1.crm.vault-app)",
+    "status": "model built by cl-1.crm.vault-app (d0a5d16); schema beside it in patch F",
+    "model": "browserFile, browserActive, acceptsSealedFrom",
     "read_as_same": [],
     "key": "the file name",
     "vault": "the person's personal vault only"
@@ -42,6 +42,7 @@
           },
           "label": {
             "type": "string",
+            "minLength": 1,
             "maxLength": 80
           },
           "added_at": {

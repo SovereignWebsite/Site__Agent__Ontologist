@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 13:56Z UTC.
+Updated 2026-12-01 14:03Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -21,5 +21,5 @@ Updated 2026-12-01 13:56Z UTC.
 ## Open
 - **org-task0035**: already built by cl-1.crm.vault-app (`4fd1365`: once per tab, afresh within 5 minutes for sensitive steps). I had read `work/crm.dev.a`, where it was not yet merged. [My spec](ontology/2026-12-01-org-task0035-passkey-once-per-session.md) is now three additions on top of it: across tabs, an 8-hour cap, and no prompt over the loading screen. `manifest.confidential` is added to `crm.vault/1`.
 - Lesson: read the helper's own branch, not only `work/crm.dev.a`, before specifying.
-- The personal vault build waits on Dinis's two answers (via conductor).
+- **org-task0036**: vault-app built the model (`d0a5d16`). [Patch F](ontology/patches/F-2026-12-01-personal-vault-schemas-on-d0a5d16.patch) puts the schemas beside it (77 of 77 tests, no drift). I found a gap: a browser opened with the recovery key cannot add itself; a fix is proposed. Dinis's two answers are still pending.
 - Stored-data renames are with Dinis, via conductor.
