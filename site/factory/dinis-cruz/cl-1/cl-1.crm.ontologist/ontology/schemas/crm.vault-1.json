@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/SovereignWebsite/Site__Agent__Ontologist/blob/dev/site/factory/dinis-cruz/cl-1/cl-1.crm.ontologist/ontology/schemas/crm.vault-1.json",
+  "$id": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/model/schemas/crm.vault-1.json",
   "title": "crm.vault/1",
   "description": "The vault manifest. Marks a CRM vault and sets its menu. Unknown section ids are skipped with a warning.",
   "x-crm": {
     "path": "manifest.json",
     "status": "current",
-    "model": "AgentiCCells__Cell__Email work/crm.dev.a crm/model/crm.mjs newVaultFiles, sectionsFor, VAULT_SCHEMAS",
+    "model": "Site__Tool__CRM crm/model/crm.mjs newVaultFiles, sectionsFor, VAULT_SCHEMAS",
     "read_as_same": [
       "crm.demo/1"
     ],
@@ -85,7 +85,28 @@
     },
     "confidential": {
       "type": "boolean",
-      "description": "the vault holds confidential data: opening it asks for the passkey afresh (org-task0035, 4fd1365)"
+      "description": "the vault holds confidential data: opening it asks for the passkey afresh (org-task0035)"
+    },
+    "trust_root": {
+      "type": "object",
+      "required": [
+        "fp",
+        "code"
+      ],
+      "description": "the trust root: Dinis's key, pinned by Dinis himself",
+      "properties": {
+        "fp": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{16}$"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^k1\\.[A-Za-z0-9_-]{100,1200}\\.[A-Za-z0-9_-]{60,200}\\.[A-Za-z0-9_-]{0,200}$"
+        },
+        "person": {
+          "type": "string"
+        }
+      }
     }
   }
 }

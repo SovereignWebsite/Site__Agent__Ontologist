@@ -28,12 +28,17 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T14:38Z",
+  "updated": "2026-12-01T14:43Z",
   "waiting_on": [
     {
-      "what": "Landing patch O (ids, refs, objectives)",
+      "what": "Landing patch P (trust registry, decider)",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T14:38Z"
+      "since": "2026-12-01T14:43Z"
+    },
+    {
+      "what": "Pinning the trust root (his own key) in m330f3fd's manifest: a decision for Dinis via cl-1.crm.pm, once P lands",
+      "who": "Dinis",
+      "since": "2026-12-01T14:43Z"
     },
     {
       "what": "The agent-view shape and what the admin pages draw from",
@@ -132,10 +137,10 @@
       "id": "org-task0045",
       "what": "Dinis's four asks: flows as data, agent views, one id scheme, one trust registry",
       "from": "cl-1.conductor.crm",
-      "state": "parts 1 and 2 landed (64dffdb, e5072dc, de233e9, 49a17be); part 3 ids sent as patch O on 49d8d19; next part 4 trust (with decider)",
+      "state": "parts 1 to 3 landed (64dffdb, de233e9, 49a17be, 91b0f19); part 4 trust and decider sent as patch P on fc7fd18; then the trust_root decision to Dinis via cl-1.crm.pm",
       "files": [
         "ontology/2026-12-01-plan-flows-views-ids-trust.md",
-        "ontology/patches/O-2026-12-01-ids-refs-objectives-on-49d8d19.patch"
+        "ontology/patches/P-2026-12-01-trust-registry-and-decider-on-fc7fd18.patch"
       ]
     }
   ],
