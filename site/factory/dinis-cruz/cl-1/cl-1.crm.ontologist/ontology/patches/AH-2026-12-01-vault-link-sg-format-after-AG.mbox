@@ -1,0 +1,144 @@
+From 1d1d58b97aa3fee6a7e136936b79cd9abe961cfd Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 16:10:39 +0000
+Subject: [PATCH] crm/model: crm.vault-link/1 is SG/Vault's own sub-vault link,
+ in full
+
+cl-1.crm.vault-app (1 Dec 2026): the shape is SG/Vault's, read by the vault UI
+and the SG/App host (SGraph-AI__App__Send dev,
+library/guides/vault-html/SUB-VAULTS-AND-LINKS.md, section 1), and is now
+named as such. Only vault_id and ref_id are required; ref_id is any unique id
+(lk-<12 hex> by convention); label, description and public_id (a
+Public-Preview id) are optional; pin is { mode: latest } or { mode: commit,
+commit }, so a UI release can be pinned and reviewed before a data vault takes
+it. Still no key, ever: any other field, or anything key-shaped in the text,
+is refused. The length limits are the CRM's own.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs                       | 30 ++++++++++++++++---------
+ crm/model/schemas/crm.vault-link-1.json | 21 ++++++++++++-----
+ crm/tests/page-workflow.test.mjs        |  5 ++++-
+ 3 files changed, 38 insertions(+), 18 deletions(-)
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index 338a287..e62042d 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -1552,22 +1552,30 @@ export function checkForYou(list) {
+   return e;
+ }
+ 
+-// A linked vault (Vault of Vaults, cl-1.crm.vault-app, 1 Dec 2026): subvaults/<name>.link.json in a vault says another
+-// vault is linked here read-only, e.g. the CRM's screens in their own vault. SG/Send's shape, named crm.vault-link/1 here:
+-//   { vault_id, ref_id: 'lk-<12 hex>', label, pin: { mode: 'latest' }, description }
+-// It never holds a key: the read key is kept by sgit under .vault/owner/ (ro-links.json), outside the records. Any other
+-// field, or anything key-shaped in its text, is refused (cl-1.conductor.crm: "never holds anything but a read key", and
+-// that key not even here).
+-export const VAULT_LINK_PIN_MODES = ['latest'];
++// A linked vault (Vault of Vaults, cl-1.crm.vault-app, 1 Dec 2026): subvaults/<name>.link.json says another vault is linked
++// here read-only, e.g. the CRM's screens in their own vault. The format is SG/Vault's own sub-vault link, read by the vault
++// UI and the SG/App host (SGraph-AI__App__Send dev, library/guides/vault-html/SUB-VAULTS-AND-LINKS.md, section 1), named
++// crm.vault-link/1 here:
++//   { vault_id (the child's public id), ref_id (unique; by convention lk-<12 hex>, matching sgit's .vault/owner/ro-links.json
++//     record), label?, description?, public_id? (a published Public-Preview id), pin?: { mode: 'latest' } | { mode: 'commit',
++//     commit: <commit id> } }
++// It never holds a key: the read key is kept by sgit under .vault/owner/, outside the records. Any other field, or anything
++// key-shaped in its text, is refused. The length limits are the CRM's own; SG/Vault sets none. A commit pin is how a UI
++// release can be reviewed before a data vault takes it (vault-app). External-resource links (type, url) are not used here.
++export const VAULT_LINK_PIN_MODES = ['latest', 'commit'];
+ export function checkVaultLink(x) {
+   const e = [], at = `vault link ${x?.ref_id ?? '?'}:`;
+   if (!x || typeof x !== 'object' || Array.isArray(x)) return [`${at} not an object`];
+-  for (const k of Object.keys(x)) if (!['vault_id', 'ref_id', 'label', 'pin', 'description'].includes(k)) e.push(`${at} field ${k} is not allowed (a link holds no key)`);
++  for (const k of Object.keys(x)) if (!['vault_id', 'ref_id', 'label', 'pin', 'description', 'public_id'].includes(k)) e.push(`${at} field ${k} is not allowed (a link holds no key)`);
+   if (!/^[a-z0-9]{4,32}$/.test(x.vault_id || '')) e.push(`${at} vault_id is not a vault id`);
+-  if (!/^lk-[0-9a-f]{12}$/.test(x.ref_id || '')) e.push(`${at} ref_id is not lk-<12 hex>`);
+-  if (typeof x.label !== 'string' || !x.label.trim() || x.label.length > 80) e.push(`${at} label is not text of 1 to 80`);
++  if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(x.ref_id || '')) e.push(`${at} ref_id is not an id (by convention lk-<12 hex>)`);
++  if (x.label != null && (typeof x.label !== 'string' || !x.label.trim() || x.label.length > 80)) e.push(`${at} label is not text of 1 to 80`);
+   if (x.description != null && (typeof x.description !== 'string' || x.description.length > 400)) e.push(`${at} description is not text of up to 400`);
+-  if (!x.pin || typeof x.pin !== 'object' || Object.keys(x.pin).some((k) => k !== 'mode') || !VAULT_LINK_PIN_MODES.includes(x.pin.mode)) e.push(`${at} pin is not { mode: ${VAULT_LINK_PIN_MODES.join(' | ')} }`);
++  if (x.public_id != null && !/^[A-Za-z0-9_-]{1,64}$/.test(x.public_id)) e.push(`${at} public_id is not an id`);
++  if (x.pin != null) {
++    const p = x.pin, ok = p && typeof p === 'object' && (p.mode === 'latest' ? Object.keys(p).length === 1 : p.mode === 'commit' && Object.keys(p).length === 2 && /^[0-9a-f]{7,64}$/.test(p.commit || ''));
++    if (!ok) e.push(`${at} pin is not { mode: latest } or { mode: commit, commit: <commit id> }`);
++  }
+   if (/sgit_|PRIVATE|[A-Za-z0-9_-]{32,}/.test(`${x.label ?? ''} ${x.description ?? ''}`)) e.push(`${at} its text holds something key-shaped: refused`);
+   return e;
+ }
+diff --git a/crm/model/schemas/crm.vault-link-1.json b/crm/model/schemas/crm.vault-link-1.json
+index 6a1268d..ab23508 100644
+--- a/crm/model/schemas/crm.vault-link-1.json
++++ b/crm/model/schemas/crm.vault-link-1.json
+@@ -2,7 +2,7 @@
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "$id": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/model/schemas/crm.vault-link-1.json",
+   "title": "crm.vault-link/1",
+-  "description": "Another vault linked here read-only (Vault of Vaults, cl-1.crm.vault-app). SG/Send's shape. It holds no key: the read key stays with sgit under .vault/owner/.",
++  "description": "SG/Vault's own sub-vault link format (SGraph-AI__App__Send dev, library/guides/vault-html/SUB-VAULTS-AND-LINKS.md, section 1), read by the vault UI and the SG/App host: another vault linked here read-only. It holds no key: the read key stays with sgit under .vault/owner/. Length limits are the CRM's own.",
+   "x-crm": {
+     "path": "subvaults/<name>.link.json",
+     "status": "current",
+@@ -14,9 +14,7 @@
+   "additionalProperties": false,
+   "required": [
+     "vault_id",
+-    "ref_id",
+-    "label",
+-    "pin"
++    "ref_id"
+   ],
+   "properties": {
+     "vault_id": {
+@@ -25,7 +23,8 @@
+     },
+     "ref_id": {
+       "type": "string",
+-      "pattern": "^lk-[0-9a-f]{12}$"
++      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
++      "description": "unique; by convention lk-<12 hex>, matching .vault/owner/ro-links.json"
+     },
+     "label": {
+       "type": "string",
+@@ -41,14 +40,24 @@
+       "properties": {
+         "mode": {
+           "enum": [
+-            "latest"
++            "latest",
++            "commit"
+           ]
++        },
++        "commit": {
++          "type": "string",
++          "pattern": "^[0-9a-f]{7,64}$"
+         }
+       }
+     },
+     "description": {
+       "type": "string",
+       "maxLength": 400
++    },
++    "public_id": {
++      "type": "string",
++      "pattern": "^[A-Za-z0-9_-]{1,64}$",
++      "description": "a published Public-Preview id"
+     }
+   }
+ }
+diff --git a/crm/tests/page-workflow.test.mjs b/crm/tests/page-workflow.test.mjs
+index 3bf0bf3..75d126b 100644
+--- a/crm/tests/page-workflow.test.mjs
++++ b/crm/tests/page-workflow.test.mjs
+@@ -158,5 +158,8 @@ test('a vault link holds no key', () => {
+   assert.match(crm.checkVaultLink({ ...link, read_key: 'x' }).join(), /field read_key is not allowed/);
+   assert.match(crm.checkVaultLink({ ...link, description: 'key ' + 'A1b2'.repeat(10) }).join(), /key-shaped: refused/);
+   assert.match(crm.checkVaultLink({ ...link, pin: { mode: 'latest', commit: 'x' } }).join(), /pin is not/);
+-  assert.match(crm.checkVaultLink({ ...link, ref_id: 'lk-x' }).join(), /ref_id is not/);
++  assert.deepEqual(crm.checkVaultLink({ ...link, pin: { mode: 'commit', commit: '01c960ab717c' }, public_id: 'pub-1' }), [], 'a commit pin and a public id');
++  assert.match(crm.checkVaultLink({ ...link, pin: { mode: 'commit' } }).join(), /pin is not/);
++  assert.deepEqual(crm.checkVaultLink({ vault_id: 'abcd1234', ref_id: 'lk-0123456789ab' }), [], 'only vault_id and ref_id are required');
++  assert.match(crm.checkVaultLink({ ...link, ref_id: '' }).join(), /ref_id is not an id/);
+ });
