@@ -28,13 +28,8 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T14:21Z",
+  "updated": "2026-12-01T14:22Z",
   "waiting_on": [
-    {
-      "what": "Landing patch K (readVault vault_id, no self-pointing CRM)",
-      "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T14:19Z"
-    },
     {
       "what": "A yes on the plan (flows, agent views, ids, trust), and where repository objectives live",
       "who": "cl-1.conductor.crm",
@@ -109,7 +104,7 @@
     },
     {
       "id": "schemas after the move",
-      "state": "G, I, J landed (a07cbd2, e47c227, 2ac7d2d); K (readVault vault_id) sent on 99a7f9d",
+      "state": "G, I, J, K all landed (a07cbd2, e47c227, 2ac7d2d, bc73ce2)",
       "files": [
         "ontology/patches/K-2026-12-01-readvault-vault-id-on-99a7f9d.patch"
       ]
@@ -129,10 +124,10 @@
       "state": "answered: all inside (22 commits, Site__Agent__Ontologist only)"
     },
     {
-      "id": "plan",
+      "id": "org-task0045",
       "what": "Dinis's four asks: flows as data, agent views, one id scheme, one trust registry",
       "from": "cl-1.conductor.crm",
-      "state": "short plan sent; waiting for conductor's yes before building",
+      "state": "plan sent to conductor (4addf74); due 5 Dec; waiting for its yes",
       "files": [
         "ontology/2026-12-01-plan-flows-views-ids-trust.md"
       ]
@@ -144,5 +139,8 @@
     "role": "keeper: site/**, docs/**, README.md on dev; site/policy/**, .github/** and CLAUDE.md need Dinis's yes in this session first",
     "checked": "all 20 commits to that point: only site/**, all signed, Agent and Claude-Session trailers, dev only",
     "elsewhere": "Site__Tool__CRM and AgentiCCells__Cell__Email: patches only, through their keepers; nothing pushed there"
-  }
+  },
+  "rules": [
+    "Dinis (1 Dec, via cl-1.conductor.crm and cl-1.crm.pm): read my board items in m330f3fd at each wake and post status there, or to cl-1.crm.pm when I do not write the vault myself; every action registered in the flow."
+  ]
 }

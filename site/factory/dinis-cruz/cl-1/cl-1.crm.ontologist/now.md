@@ -1,6 +1,6 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 14:21Z UTC.
+Updated 2026-12-01 14:22Z UTC.
 
 ## Done
 - Key published (`1fe5077`). m330f3fd opened from maestro's envelope. The signature is **verified** against `maestro.a-account-a` in PrompTugal's board/keys.json (signing `sha256:a213b3697477e7c0`, computed myself).
@@ -18,7 +18,7 @@ Updated 2026-12-01 14:21Z UTC.
 - **org-task0036**: [the personal vault spec](ontology/2026-12-01-org-task0036-personal-vault.md). It covers what lives there (keychain, token, browsers, settings, notes), creation with a recovery key shown once, finding it again on a new browser by a sealed code from an old one, revocation, and the passkey once per browser session (org-task0035). Five proposed schemas.
 - **org-task0030**: the graph joins on ids only, now that crm.design (c5b958f) and the librarian (b4312e3) added them: 21 issues, 20 principles, 133 edges. [First reading](ontology/notes-graph/README.md).
 
-- **The CRM moved** to `SovereignWebsite/Site__Tool__CRM`. G, I and J landed (`person.agent` `e47c227`, `org.crm` and `recovered_at` `2ac7d2d`). The PM's 12 agent records check clean. [Patch K](ontology/patches/K-2026-12-01-readvault-vault-id-on-99a7f9d.patch) on `99a7f9d`: `readVault(files, { vault_id })`, and a company cannot point at its own vault. 81 of 81 tests, no drift.
+- **The CRM moved** to `SovereignWebsite/Site__Tool__CRM`. G, I and J landed (`person.agent` `e47c227`, `org.crm` and `recovered_at` `2ac7d2d`). The PM's 12 agent records check clean. Patch K landed (`bc73ce2`): `readVault(files, { vault_id })`, and a company cannot point at its own vault. vault-app told about its own call.
 - org-task0039 (ABP audit for cl-1.crm.pm): all inside.
 - [Ontology note: fractal CRMs and agents as records](ontology/2026-12-01-fractal-crms-and-agents-as-records.md).
 
@@ -26,7 +26,7 @@ Updated 2026-12-01 14:21Z UTC.
 - org-task0036: vault-app applied patch F (`f88f556`) and fixed recovery (`9466baf`). [Patch H](ontology/patches/H-2026-12-01-browsers-recovered-at-on-9466baf.patch) adds `recovered_at` to the schema.
 - cl-1.crm.pm: agent fields go in one optional `agent` object on `crm.person/1`, with `session` as the current link only.
 
-- [Plan: flows, agent views, ids and trust](ontology/2026-12-01-plan-flows-views-ids-trust.md), from Dinis's four asks, sent to conductor before building.
+- **org-task0045** (due 5 Dec): [plan: flows, agent views, ids and trust](ontology/2026-12-01-plan-flows-views-ids-trust.md), from Dinis's four asks, sent to conductor before building.
 
 ## Open
 - The personal vault model and schemas reached Site__Tool__CRM in `1d36a48`, with `recovered_at`.
