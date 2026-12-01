@@ -1,0 +1,81 @@
+From af7226b8162d418466612b38551dd6777c39caa6 Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.ontologist" <cl-1.crm.ontologist@sovereignwebsite.dinis>
+Date: Tue, 1 Dec 2026 16:09:05 +0000
+Subject: [PATCH] crm/model: taskFromBoardItem keeps the board item's id, as
+ boardMigration does
+
+Asked by cl-1.crm.decisions (1 Dec 2026), checking org-dec00051 against
+org-dec00009: one destination for a board task. taskFromBoardItem moved one
+item at a time and renamed it (org-task0001 to task0001); boardMigration keeps
+ids, as cl-1.conductor.crm agreed, since board ids are quoted across
+repositories. Now both keep them (`was` only when an id is given that
+differs), and both write where the vault's layout says: crm/tasks/ before the
+migration, board/tasks/ after it (taskPath).
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs        |  6 ++++--
+ crm/tests/tasks.test.mjs | 16 ++++++++--------
+ 2 files changed, 12 insertions(+), 10 deletions(-)
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index 62ef216..338a287 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -1656,7 +1656,9 @@ function answerTaskFiles(v, d, { option, note, by, at, source }) {
+ // Moving one board item held as a company plus a lead into a task. A stage named "Waiting on X" becomes 'waiting' with
+ // waiting_on X; other stage names map by name. Returns { files, remove }: the task (and its decision, now about the
+ // task) to write, and the company and lead paths to delete, in one commit. The person running it checks the list first.
+-export function taskFromBoardItem(v, orgId, { at, id = String(orgId).replace(/^org-/, '') } = {}) {
++// The id is kept by default (org-task0001 stays org-task0001), as boardMigration keeps it (cl-1.conductor.crm, 1 Dec 2026):
++// board ids are quoted across repositories. The task goes where the vault's layout says (taskPath): crm/tasks/, or board/tasks/.
++export function taskFromBoardItem(v, orgId, { at, id = orgId } = {}) {
+   const o = v.orgs.find((x) => x.id === orgId);
+   if (!o) throw new Error(`no such company ${orgId}`);
+   const l = v.leads.find((x) => x.org === orgId) || {};
+@@ -1667,7 +1669,7 @@ export function taskFromBoardItem(v, orgId, { at, id = String(orgId).replace(/^o
+     || ({ won: 'done', new: 'asked' })[l.stage] || null;
+   if (!stage) throw new Error(`${orgId}: stage ${l.stage} (${name}) has no task stage`);
+   const tv = { ...v, tasks: [...(v.tasks || []).filter((t) => t.id !== id)] };
+-  const files = taskFile(tv, { id, title: o.name, stage, owner: l.owner || o.added_by || '', waiting_on: wait ? wait[1] : '', next_step: l.next_step || '', next_step_due: l.next_step_due || '', at, was: orgId, refs: Array.isArray(l.refs) ? l.refs : undefined });
++  const files = taskFile(tv, { id, title: o.name, stage, owner: l.owner || o.added_by || '', waiting_on: wait ? wait[1] : '', next_step: l.next_step || '', next_step_due: l.next_step_due || '', at, was: id !== orgId ? orgId : '', refs: Array.isArray(l.refs) ? l.refs : undefined });
+   files[0].record.created_at = o.added_at || at; files[0].text = JSON.stringify(files[0].record, null, 2) + '\n';
+   const d = decisionFor(v, orgId), remove = [orgPath(v, orgId), `crm/leads/${orgId}.json`];
+   if (d) { const { org: _, ...rest } = d, nd = { ...rest, task: id }; files.push({ path: `crm/decisions/${id}.json`, record: nd, text: JSON.stringify(nd, null, 2) + '\n' }); if (id !== orgId) remove.push(`crm/decisions/${orgId}.json`); }
+diff --git a/crm/tests/tasks.test.mjs b/crm/tests/tasks.test.mjs
+index fde81cb..0940b8d 100644
+--- a/crm/tests/tasks.test.mjs
++++ b/crm/tests/tasks.test.mjs
+@@ -21,11 +21,11 @@ test('a task held as a company moves to crm.task/1, with its decision', () => {
+   assert.deepEqual(crm.checkCrm(v), []);
+   assert.ok(crm.crmWarnings(v).some((w) => /decision org-task0099: is about a task held as a company/.test(w)));
+   const { files, remove } = crm.taskFromBoardItem(v, 'org-task0099', { at: AT });
+-  const task = files.find((f) => f.path === 'crm/tasks/task0099.json').record;
+-  assert.equal(task.stage, 'waiting'); assert.equal(task.waiting_on, 'Owner A'); assert.equal(task.was, 'org-task0099');
++  const task = files.find((f) => f.path === 'crm/tasks/org-task0099.json').record;
++  assert.equal(task.stage, 'waiting'); assert.equal(task.waiting_on, 'Owner A'); assert.equal(task.id, 'org-task0099'); assert.equal(task.was, undefined);
+   assert.equal(task.created_at, '2026-12-01T12:00:00Z'); assert.equal(task.next_step_due, '2026-12-03');
+-  assert.equal(files.find((f) => f.path === 'crm/decisions/task0099.json').record.task, 'task0099');
+-  assert.deepEqual(remove, ['orgs/org-task0099/org.json', 'crm/leads/org-task0099.json', 'crm/decisions/org-task0099.json']);
++  assert.equal(files.find((f) => f.path === 'crm/decisions/org-task0099.json').record.task, 'org-task0099');
++  assert.deepEqual(remove, ['orgs/org-task0099/org.json', 'crm/leads/org-task0099.json']);
+   // Apply it: the task is gone from the companies, the decision is about the task, and answering it does not mark a deal won.
+   const raw = Object.fromEntries(Object.entries({ ...files.reduce((m, f) => ({ ...m, [f.path]: f.text }), {}) }));
+   const before = {
+@@ -35,11 +35,11 @@ test('a task held as a company moves to crm.task/1, with its decision', () => {
+   const w = crm.readVault({ ...before, ...raw });
+   assert.deepEqual(crm.checkCrm(w), []);
+   assert.equal(w.orgs.length, 1);
+-  assert.equal(crm.taskBoard(w, Date.parse(AT))[0].id, 'task0099');
+-  const answered = crm.answerFiles(w, 'task0099', { option: 'parked', by: 'Owner A', at: AT });
+-  assert.deepEqual(answered.map((f) => f.path), ['crm/decisions/task0099.json', 'crm/tasks/task0099.json']);
++  assert.equal(crm.taskBoard(w, Date.parse(AT))[0].id, 'org-task0099');
++  const answered = crm.answerFiles(w, 'org-task0099', { option: 'parked', by: 'Owner A', at: AT });
++  assert.deepEqual(answered.map((f) => f.path), ['crm/decisions/org-task0099.json', 'crm/tasks/org-task0099.json']);
+   assert.equal(answered[1].record.stage, 'done');
+-  assert.equal(crm.decisionGraph(w, 'task0099').center.name, 'Write the glossary');
++  assert.equal(crm.decisionGraph(w, 'org-task0099').center.name, 'Write the glossary');
+ });
+ 
+ test('a company with people is not turned into a task', () => {
