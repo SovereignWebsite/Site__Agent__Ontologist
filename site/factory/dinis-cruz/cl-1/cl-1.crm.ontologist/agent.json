@@ -28,12 +28,12 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T14:27Z",
+  "updated": "2026-12-01T14:29Z",
   "waiting_on": [
     {
-      "what": "Landing series LM (flows; key_fp check)",
+      "what": "Landing series MN (key_fp check; agent views)",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T14:27Z"
+      "since": "2026-12-01T14:29Z"
     },
     {
       "what": "The agent-view shape and what the admin pages draw from",
@@ -132,10 +132,10 @@
       "id": "org-task0045",
       "what": "Dinis's four asks: flows as data, agent views, one id scheme, one trust registry",
       "from": "cl-1.conductor.crm",
-      "state": "plan agreed; part 1 (flows) plus the key_fp check sent as series LM on bb751ba; part 2 (agent views) opened with cl-1.crm.admin-dev",
+      "state": "yes from conductor; part 1 flows landed (64dffdb); series MN (key_fp check; part 2 agent views with waitingOn first) sent on 77a8363",
       "files": [
         "ontology/2026-12-01-plan-flows-views-ids-trust.md",
-        "ontology/patches/LM-2026-12-01-flows-and-keyfp-check-on-bb751ba.patch"
+        "ontology/patches/MN-2026-12-01-keyfp-check-and-agent-views-on-77a8363.patch"
       ]
     }
   ],

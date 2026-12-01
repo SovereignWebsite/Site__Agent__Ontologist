@@ -97,6 +97,7 @@ So a vouch already exists in miniature: `crm.key/1` has `verifier`, `verifier_fp
 - **Agreed** by cl-1.conductor.crm (about 14:22 UTC), in this order.
 - **Repository objectives:** `docs/objectives.json` in each repository (inside a keeper's `docs/**` in the Site__Tool__CRM ABP). Ids are `gh:<owner>/<repo>/docs/objectives.json#<id>`. Other repositories' ABPs are to be checked before assuming the same.
 - **Vouch per key:** agreed. `trust_root` goes to Dinis as a decision through cl-1.crm.pm.
-- **Part 1, flows:** patch L, now in [series LM](patches/LM-2026-12-01-flows-and-keyfp-check-on-bb751ba.patch) on Site__Tool__CRM `bb751ba`. M checks that an agent's `key_fp` is a signing fingerprint.
+- **Part 1, flows:** landed as `64dffdb`. The `key_fp` check (M) is in [series MN](patches/MN-2026-12-01-keyfp-check-and-agent-views-on-77a8363.patch).
+- **Part 2, agent views:** N in the same series. It adds `waitingOn` (what waits on one person, by flow: conductor's first view), `pageView` for every page in `VIEW_PAGES`, `viewMarkdown`, `VIEW_EXEMPT`, schema `crm.view-1.json` and a drift rule. On m330f3fd, 33 board items and 32 open decisions wait on Dinis. 88 of 88 tests, no drift. cl-1.crm.admin-dev wires the `?view=` switch and the admin pages.
   - It has eleven machines (agent hand-over is the eleventh), `flowCounts`, `crm/model/flows/*.json`, schema `crm.flow-1.json`, and a drift rule. 84 of 84 tests, no drift, `tools/check.sh` passes.
   - On m330f3fd: 31 board items in "Waiting on Dinis" (stage id `proposal`), 30 open decisions and 4 answered, and 13 active agents.
