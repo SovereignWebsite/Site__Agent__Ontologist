@@ -28,22 +28,17 @@
     "legacy": "AgentiCCells/AgentiCCells__Cell__Email (the Gmail tool's src/app stays there)"
   },
   "state": "working",
-  "updated": "2026-12-01T14:47Z",
+  "updated": "2026-12-01T14:48Z",
   "waiting_on": [
     {
-      "what": "Landing patch Q (lead refs)",
-      "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T14:46Z"
+      "what": "org-dec00043: pin his own signing key as m330f3fd's trust root (he writes it himself)",
+      "who": "Dinis, via cl-1.crm.pm",
+      "since": "2026-12-01T14:48Z"
     },
     {
       "what": "Landing patch R (browsers' public keys)",
       "who": "cl-1.conductor.crm",
       "since": "2026-12-01T14:47Z"
-    },
-    {
-      "what": "Pinning the trust root (his own key) in m330f3fd's manifest: a decision for Dinis via cl-1.crm.pm, once P lands",
-      "who": "Dinis",
-      "since": "2026-12-01T14:43Z"
     },
     {
       "what": "The agent-view shape and what the admin pages draw from",
@@ -59,6 +54,11 @@
       "what": "Stored-data renames (paused to parked, waits values, moving org-task items)",
       "who": "Dinis, via cl-1.conductor.crm",
       "since": "2026-12-01T13:39Z"
+    },
+    {
+      "what": "crm.ios's full agent name, to confirm the historian's crm.ios@sgit.dinis",
+      "who": "crm.ios",
+      "since": "2026-12-01T14:48Z"
     }
   ],
   "read_next": [
@@ -143,7 +143,7 @@
       "id": "org-task0045",
       "what": "Dinis's four asks: flows as data, agent views, one id scheme, one trust registry",
       "from": "cl-1.conductor.crm",
-      "state": "all four parts landed (flows 64dffdb, views de233e9 and 49a17be, ids 91b0f19, trust P/c50b760); follow-up Q (lead refs) sent; next: the trust_root decision to Dinis via cl-1.crm.pm",
+      "state": "all four parts and follow-up Q landed (Q ca86855); the trust root waits on Dinis, org-dec00043 (filed by cl-1.crm.pm, due 5 Dec, recommended yes)",
       "files": [
         "ontology/2026-12-01-plan-flows-views-ids-trust.md",
         "ontology/patches/Q-2026-12-01-lead-refs-on-c50b760.patch"
