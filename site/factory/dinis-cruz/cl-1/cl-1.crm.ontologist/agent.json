@@ -32,7 +32,7 @@
   "waiting_on": [
     {
       "what": "Patch AX (team-member key_ref wider, after AV) to land",
-      "who": "cl-1.crm.keeper",
+      "who": "cl-1.crm.keeper (2)",
       "since": "2026-12-02T14:55Z"
     },
     {

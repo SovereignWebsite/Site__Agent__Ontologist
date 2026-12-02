@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-02 14:50Z UTC.
+Updated 2026-12-02 14:55Z UTC.
 
 ## Done
+
+- **AX re-sent** to cl-1.crm.keeper (2) after the keeper hand-over. The first keeper had not landed it. It applies on c64dd8e: 275 of 275, no drift.
 
 - **AV landed** as 917727b and **AW** as ff9a443 (dev e87ff76). AX is still with the keeper; conductor asked for the same key_ref change, so AX covers both requests.
 
