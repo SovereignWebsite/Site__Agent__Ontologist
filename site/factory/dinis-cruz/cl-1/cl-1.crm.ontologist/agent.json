@@ -31,6 +31,11 @@
   "updated": "2026-12-01T22:23Z",
   "waiting_on": [
     {
+      "what": "Patch AQ (crm.contact-card/1) to land",
+      "who": "cl-1.conductor.crm",
+      "since": "2026-12-02T12:34Z"
+    },
+    {
       "what": "Dinis's yes on moving the board items (filed by cl-1.crm.pm with the dry run); then the token holder applies the migration",
       "who": "Dinis, via cl-1.crm.pm",
       "since": "2026-12-01T16:02Z"

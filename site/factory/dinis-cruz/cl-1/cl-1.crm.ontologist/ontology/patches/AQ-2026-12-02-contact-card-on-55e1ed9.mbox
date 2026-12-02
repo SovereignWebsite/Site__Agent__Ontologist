@@ -1,0 +1,334 @@
+From 595bb0bfefce01f7e452ea946b9f3f21c27ad996 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 12:33:29 +0000
+Subject: [PATCH] crm/model: crm.contact-card/1, one entry in the public
+ directory
+
+Dinis, 2 Dec about 12:25 UTC: a global directory of public contacts, each
+publishing their public key as a QR code. A card holds name, role, an
+optional short line, both public keys (SPKI PEM) and both fingerprints.
+A person's card needs consent { at, how: typed | join | asked, note? };
+an agent card names its agent, and contactCardFromRecipient fills it
+from the agent's crm.recipient/1 file. Name, role and line are public,
+so plain text with no address, link or markup. The drift check reads
+site/data/directory/<id>.json, recomputes both fingerprints and checks
+the file name. Made-up people only in the tests.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs                         |  57 ++++++++++
+ crm/model/schemas/crm.contact-card-1.json | 128 ++++++++++++++++++++++
+ crm/tests/contact-card.test.mjs           |  67 +++++++++++
+ crm/tools/drift-check.mjs                 |  13 +++
+ 4 files changed, 265 insertions(+)
+ create mode 100644 crm/model/schemas/crm.contact-card-1.json
+ create mode 100644 crm/tests/contact-card.test.mjs
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index 5df20bb..65b24f1 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -1785,6 +1785,63 @@ export function checkRecipient(r) {
+ }
+ export const pemDer = (pem) => String(pem || '').replace(/-{5}[^-]+-{5}/g, '').replace(/\s+/g, '');
+ 
++// A contact card (crm.contact-card/1): one entry in the public directory, site/data/directory/<id>.json in the site
++// repository, built into a public page (Dinis, 2 Dec 2026, about 12:25 UTC: "a global directory of public contacts ... to
++// publish their public key as QR code (and other details about them)"; proposal by cl-1.crm.onboarding). The card holds
++// the person's or agent's name, role, a short line and both public keys (SPKI PEM, as crm.recipient/1), with both
++// fingerprints; the page draws the key QR from the keys. Everything on a card is public, so name, role and line are plain
++// text with no address, link or markup. A person is listed only on their own yes: consent { at, how, note? } says when and
++// how they agreed ('typed': they wrote it themselves; 'join': they chose "List me in the directory" at join; 'asked': they
++// said yes when asked). Consent is required of every person, Dinis included (his yes is his own typed word above); an agent
++// card names its agent instead, and its keys come from its crm.recipient/1 file (contactCardFromRecipient). The drift check
++// recomputes both fingerprints and refuses any private part.
++export const CONTACT_KINDS = ['person', 'agent'];
++export const CONSENT_HOW = ['typed', 'join', 'asked'];
++export const CONTACT_TEXT = /^(?!.*(?:@|:\/\/|[<>]))[^\u0000-\u001f\u007f]+$/;
++const CONTACT_FIELDS = ['schema', 'id', 'kind', 'name', 'role', 'line', 'agent', 'encrypt', 'fingerprint', 'sign', 'signing_fingerprint', 'consent', 'source'];
++export function checkContactCard(c) {
++  const e = [], at = `contact card ${c?.id ?? '?'}:`;
++  if (!c || c.schema !== 'crm.contact-card/1') return [`${at} schema is not crm.contact-card/1`];
++  for (const k of Object.keys(c)) if (!CONTACT_FIELDS.includes(k)) e.push(`${at} field ${k} is not known`);
++  if (!/^[a-z0-9][a-z0-9.-]{0,63}$/.test(c.id || '')) e.push(`${at} id is not a short name (lower case, digits, dots, dashes)`);
++  if (!CONTACT_KINDS.includes(c.kind)) e.push(`${at} kind is not ${CONTACT_KINDS.join(' or ')}`);
++  for (const [f, max, need] of [['name', 80, true], ['role', 80, true], ['line', 140, false]]) {
++    const x = c[f];
++    if (x == null) { if (need) e.push(`${at} no ${f}`); continue; }
++    if (typeof x !== 'string' || !x.trim() || x.trim() !== x || x.length > max || !CONTACT_TEXT.test(x)) e.push(`${at} ${f} is not plain text of 1 to ${max} characters (no address, link or markup)`);
++  }
++  for (const [k, f] of [['encrypt', 'fingerprint'], ['sign', 'signing_fingerprint']]) {
++    if (!/^sha256:[0-9a-f]{16}$/.test(c[f] || '')) e.push(`${at} ${f} is not a fingerprint`);
++    if (!SPKI_PEM.test(c[k] || '')) e.push(`${at} ${k} is not a public key (SPKI PEM)`);
++  }
++  if (c.fingerprint && c.fingerprint === c.signing_fingerprint) e.push(`${at} fingerprint and signing_fingerprint are the same: two keys, two fingerprints`);
++  if (c.kind === 'agent') {
++    if (!/^[a-z0-9][a-z0-9.-]*@[A-Za-z0-9.-]+$/.test(c.agent || '')) e.push(`${at} an agent card needs its agent name`);
++    else if (c.id !== c.agent.split('@')[0]) e.push(`${at} id is not the agent's short name (${c.agent.split('@')[0]})`);
++  }
++  if (c.kind === 'person' && c.agent != null) e.push(`${at} agent is only for an agent card`);
++  const k = c.consent;
++  if (k == null) { if (c.kind === 'person') e.push(`${at} no consent: a person is listed only on their own yes`); }
++  else if (typeof k !== 'object' || Array.isArray(k)) e.push(`${at} consent is not { at, how, note? }`);
++  else {
++    for (const x of Object.keys(k)) if (!['at', 'how', 'note'].includes(x)) e.push(`${at} consent.${x} is not known`);
++    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z$/.test(k.at || '')) e.push(`${at} consent.at is not an ISO time`);
++    if (!CONSENT_HOW.includes(k.how)) e.push(`${at} consent.how is not ${CONSENT_HOW.join(', ')}`);
++    if (k.note != null && (typeof k.note !== 'string' || !k.note.trim() || k.note.length > 200 || !CONTACT_TEXT.test(k.note))) e.push(`${at} consent.note is not plain text of 1 to 200 characters (no address, link or markup)`);
++  }
++  if (c.source != null && (typeof c.source !== 'string' || !c.source.trim())) e.push(`${at} source is not text`);
++  if (/PRIVATE/.test(JSON.stringify(c))) e.push(`${at} holds a private part: refused`);
++  return e;
++}
++// An agent's card from its crm.recipient/1 file: the same keys and fingerprints, so the agents' cards fill from day one.
++export function contactCardFromRecipient(r, { name, role, line } = {}) {
++  const short = String(r?.agent || '').split('@')[0];
++  const c = { schema: 'crm.contact-card/1', id: short, kind: 'agent', name: name ?? short, role, agent: r?.agent,
++    encrypt: r?.encrypt, fingerprint: r?.fingerprint, sign: r?.sign, signing_fingerprint: r?.signing_fingerprint, source: `site/data/recipients/${short}.json` };
++  if (line != null) c.line = line;
++  return c;
++}
++
+ export function checkTask(v, t) {
+   const e = [], at = `task ${t?.id ?? '?'}:`;
+   if (!t || t.schema !== 'crm.task/1') return [`${at} schema is not crm.task/1`];
+diff --git a/crm/model/schemas/crm.contact-card-1.json b/crm/model/schemas/crm.contact-card-1.json
+new file mode 100644
+index 0000000..9dac739
+--- /dev/null
++++ b/crm/model/schemas/crm.contact-card-1.json
+@@ -0,0 +1,128 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://github.com/SovereignWebsite/Site__Tool__CRM/blob/dev/crm/model/schemas/crm.contact-card-1.json",
++  "title": "crm.contact-card/1",
++  "description": "One entry in the public directory: a person's or agent's name, role, short line and both public keys, so anyone can take the key QR, seal to them and check what they sign. Everything on it is public. A person is listed only on their own yes (consent); an agent card names its agent.",
++  "x-crm": {
++    "path": "site/data/directory/<id>.json in the site repository",
++    "status": "current",
++    "model": "Site__Tool__CRM crm/model/crm.mjs checkContactCard, contactCardFromRecipient; the drift check recomputes both fingerprints",
++    "read_as_same": [],
++    "key": "id"
++  },
++  "type": "object",
++  "additionalProperties": false,
++  "required": [
++    "schema",
++    "id",
++    "kind",
++    "name",
++    "role",
++    "encrypt",
++    "fingerprint",
++    "sign",
++    "signing_fingerprint"
++  ],
++  "properties": {
++    "schema": {
++      "const": "crm.contact-card/1"
++    },
++    "id": {
++      "description": "The file name. For an agent, its short name (the part before the @).",
++      "type": "string",
++      "pattern": "^[a-z0-9][a-z0-9.-]{0,63}$"
++    },
++    "kind": {
++      "enum": [
++        "person",
++        "agent"
++      ]
++    },
++    "name": {
++      "description": "Plain text, public: no address, link or markup.",
++      "type": "string",
++      "minLength": 1,
++      "maxLength": 80,
++      "pattern": "^(?!.*(?:@|://|[<>]))[^\\u0000-\\u001f\\u007f]+$"
++    },
++    "role": {
++      "type": "string",
++      "minLength": 1,
++      "maxLength": 80,
++      "pattern": "^(?!.*(?:@|://|[<>]))[^\\u0000-\\u001f\\u007f]+$"
++    },
++    "line": {
++      "description": "Optional: one short line about them.",
++      "type": "string",
++      "minLength": 1,
++      "maxLength": 140,
++      "pattern": "^(?!.*(?:@|://|[<>]))[^\\u0000-\\u001f\\u007f]+$"
++    },
++    "agent": {
++      "description": "Only on an agent card: the agent's name.",
++      "type": "string",
++      "pattern": "^[a-z0-9][a-z0-9.-]*@[A-Za-z0-9.-]+$"
++    },
++    "encrypt": {
++      "type": "string",
++      "pattern": "^-{5}BEGIN PUBLIC KEY-{5}\\s+[A-Za-z0-9+/=\\s]+-{5}END PUBLIC KEY-{5}\\s*$"
++    },
++    "fingerprint": {
++      "description": "The encryption key's fingerprint: sha256 of its SPKI DER, first 16 hex.",
++      "type": "string",
++      "pattern": "^sha256:[0-9a-f]{16}$"
++    },
++    "sign": {
++      "type": "string",
++      "pattern": "^-{5}BEGIN PUBLIC KEY-{5}\\s+[A-Za-z0-9+/=\\s]+-{5}END PUBLIC KEY-{5}\\s*$"
++    },
++    "signing_fingerprint": {
++      "type": "string",
++      "pattern": "^sha256:[0-9a-f]{16}$"
++    },
++    "consent": {
++      "description": "When and how the person agreed to be listed. Required on a person's card.",
++      "type": "object",
++      "additionalProperties": false,
++      "required": [
++        "at",
++        "how"
++      ],
++      "properties": {
++        "at": {
++          "type": "string",
++          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?Z$"
++        },
++        "how": {
++          "description": "typed: they wrote it themselves; join: they chose \"List me in the directory\" at join; asked: they said yes when asked.",
++          "enum": [
++            "typed",
++            "join",
++            "asked"
++          ]
++        },
++        "note": {
++          "type": "string",
++          "minLength": 1,
++          "maxLength": 200,
++          "pattern": "^(?!.*(?:@|://|[<>]))[^\\u0000-\\u001f\\u007f]+$"
++        }
++      }
++    },
++    "source": {
++      "description": "Optional: where the keys came from, e.g. the agent's site/data/recipients file.",
++      "type": "string",
++      "minLength": 1
++    }
++  },
++  "allOf": [
++    {
++      "if": { "properties": { "kind": { "const": "person" } } },
++      "then": { "required": ["consent"] }
++    },
++    {
++      "if": { "properties": { "kind": { "const": "agent" } } },
++      "then": { "required": ["agent"] }
++    }
++  ]
++}
+diff --git a/crm/tests/contact-card.test.mjs b/crm/tests/contact-card.test.mjs
+new file mode 100644
+index 0000000..360825c
+--- /dev/null
++++ b/crm/tests/contact-card.test.mjs
+@@ -0,0 +1,67 @@
++// crm.contact-card/1: one entry in the public directory (cl-1.crm.ontologist, 2 Dec 2026). Made-up people only.
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { generateKeyPairSync, createHash } from 'node:crypto';
++import * as crm from '../model/crm.mjs';
++
++const pem = () => generateKeyPairSync('ec', { namedCurve: 'P-256' }).publicKey.export({ type: 'spki', format: 'pem' });
++const fpOf = (p) => 'sha256:' + createHash('sha256').update(Buffer.from(crm.pemDer(p), 'base64')).digest('hex').slice(0, 16);
++const keys = () => { const encrypt = pem(), sign = pem(); return { encrypt, fingerprint: fpOf(encrypt), sign, signing_fingerprint: fpOf(sign) }; };
++const person = (x = {}) => ({ schema: 'crm.contact-card/1', id: 'owner-a', kind: 'person', name: 'Owner A', role: 'Founder', line: 'Runs a made-up company',
++  ...keys(), consent: { at: '2026-12-02T12:25Z', how: 'typed', note: 'wrote it in the session' }, ...x });
++
++test('a person card needs name, role, both keys and their own yes', () => {
++  const ok = (x) => assert.deepEqual(crm.checkContactCard(person(x)), []);
++  const bad = (x, re) => assert.match(crm.checkContactCard(person(x)).join('\n'), re);
++  ok({});
++  ok({ line: undefined, consent: { at: '2026-12-02T12:25:10Z', how: 'join' } });
++  bad({ consent: undefined }, /no consent: a person is listed only on their own yes/);
++  bad({ consent: { at: '2 Dec', how: 'typed' } }, /consent.at is not an ISO time/);
++  bad({ consent: { at: '2026-12-02T12:25Z', how: 'assumed' } }, /consent.how is not typed, join, asked/);
++  bad({ consent: { at: '2026-12-02T12:25Z', how: 'asked', by: 'x' } }, /consent.by is not known/);
++  bad({ name: 'owner.a@example.com' }, /name is not plain text/);
++  bad({ line: 'see https://example.com' }, /line is not plain text/);
++  bad({ role: '<b>Founder</b>' }, /role is not plain text/);
++  bad({ role: undefined }, /no role/);
++  bad({ line: 'x'.repeat(141) }, /line is not plain text of 1 to 140/);
++  bad({ id: 'Owner A' }, /id is not a short name/);
++  bad({ kind: 'company' }, /kind is not person or agent/);
++  bad({ agent: 'cl-1.crm.example@SovereignWebsite.dinis' }, /agent is only for an agent card/);
++  bad({ email: 'owner.a@example.com' }, /field email is not known/);
++  const k = person();
++  bad({ signing_fingerprint: k.fingerprint, fingerprint: k.fingerprint }, /are the same: two keys, two fingerprints/);
++  bad({ sign: k.sign.replace(/PUBLIC/g, 'PRIVATE') }, /sign is not a public key[\s\S]*private part/);
++});
++
++test("an agent card comes from the agent's recipient file and needs no consent", () => {
++  const r = { schema: 'crm.recipient/1', agent: 'cl-1.crm.example@SovereignWebsite.dinis', label: 'cl-1-crm-example', purpose: 'made up, for the test',
++    created: '2026-12-02T12:30Z', approved_by: 'made up', source: 'made up', ...keys() };
++  assert.deepEqual(crm.checkRecipient(r), []);
++  const c = crm.contactCardFromRecipient(r, { role: 'An example agent' });
++  assert.deepEqual(crm.checkContactCard(c), []);
++  assert.equal(c.id, 'cl-1.crm.example');
++  assert.equal(c.name, 'cl-1.crm.example');
++  assert.equal(c.signing_fingerprint, r.signing_fingerprint);
++  assert.equal(c.source, 'site/data/recipients/cl-1.crm.example.json');
++  assert.match(crm.checkContactCard({ ...c, agent: undefined }).join(), /an agent card needs its agent name/);
++  assert.match(crm.checkContactCard({ ...c, id: 'someone-else' }).join(), /id is not the agent's short name/);
++});
++
++test("the drift check recomputes a card's fingerprints and its file name", async () => {
++  const { mkdtempSync, mkdirSync, writeFileSync } = await import('node:fs');
++  const { tmpdir } = await import('node:os');
++  const { join } = await import('node:path');
++  const { driftCheck } = await import('../tools/drift-check.mjs');
++  const src = mkdtempSync(join(tmpdir(), 'cc-src-')), dir = join(src, 'site', 'data', 'directory');
++  mkdirSync(dir, { recursive: true });
++  const a = person(), b = person({ id: 'owner-b', name: 'Owner B' });
++  writeFileSync(join(dir, 'owner-a.json'), JSON.stringify(a));
++  writeFileSync(join(dir, 'owner-b.json'), JSON.stringify({ ...b, fingerprint: a.fingerprint }));
++  writeFileSync(join(dir, 'wrong-name.json'), JSON.stringify(person({ id: 'owner-c' })));
++  const { drift } = await driftCheck({ sources: src });
++  const d = drift.filter((x) => x.includes('site/data/directory'));
++  assert.ok(!d.some((x) => x.includes('owner-a.json')), d.join('\n'));
++  assert.ok(d.some((x) => /owner-b\.json: fingerprint sha256:[0-9a-f]{16} does not match its encrypt key/.test(x)), d.join('\n'));
++  assert.ok(d.some((x) => /wrong-name\.json: not named after its id \(owner-c\.json\)/.test(x)), d.join('\n'));
++  assert.ok(!drift.some((x) => /contact kinds|consent ways/.test(x)), 'model and schema agree');
++});
+diff --git a/crm/tools/drift-check.mjs b/crm/tools/drift-check.mjs
+index b0a2823..a833d65 100644
+--- a/crm/tools/drift-check.mjs
++++ b/crm/tools/drift-check.mjs
+@@ -47,6 +47,7 @@ if (model) {
+   same('onboarding steps (ONBOARDING_STAGES)', m.ONBOARDING_STAGES.map((s) => s.id), P('crm.onboarding/1').stage['x-site-owner-track']);
+   same('member steps (MEMBER_STAGES)', m.MEMBER_STAGES.map((s) => s.id), P('crm.onboarding/1').stage['x-member-track']);
+   same('waits (WAITS)', m.WAITS, P('crm.onboarding/1').waits.enum);
++  if (m.CONTACT_KINDS) { same('contact kinds (CONTACT_KINDS)', m.CONTACT_KINDS, P('crm.contact-card/1').kind.enum); same('consent ways (CONSENT_HOW)', m.CONSENT_HOW, P('crm.contact-card/1').consent.properties.how.enum); }
+   if (m.VAULT_SCHEMAS) same('CRM manifest schemas (VAULT_SCHEMAS, writable)', Object.keys(m.VAULT_SCHEMAS).filter((s) => m.VAULT_SCHEMAS[s].writable), P('crm.vault/1').schema.enum);
+   else notes.push('model has no VAULT_SCHEMAS yet (reader checks not landed)');
+   if (m.COMMENT_KINDS) {
+@@ -95,6 +96,18 @@ if (model) {
+     }
+     if (r.agent && n !== r.agent.split('@')[0] + '.json') drift.push(`${at}: not named after its agent (${r.agent.split('@')[0]}.json)`);
+   }
++  // The public directory (crm.contact-card/1): one card per person or agent. Both fingerprints are recomputed here.
++  const dDir = sources && join(sources, 'site', 'data', 'directory');
++  if (m.checkContactCard && dDir && existsSync(dDir)) for (const n of readdirSync(dDir).filter((x) => x.endsWith('.json'))) {
++    const at = `site/data/directory/${n}`; let c = null;
++    try { c = JSON.parse(readFileSync(join(dDir, n), 'utf8')); } catch { drift.push(`${at}: not JSON`); continue; }
++    for (const e of m.checkContactCard(c)) drift.push(`${at}: ${e}`);
++    for (const [k, f] of [['encrypt', 'fingerprint'], ['sign', 'signing_fingerprint']]) if (c[k] && c[f]) {
++      const fp = 'sha256:' + createHash('sha256').update(Buffer.from(m.pemDer(c[k]), 'base64')).digest('hex').slice(0, 16);
++      if (fp !== c[f]) drift.push(`${at}: ${f} ${c[f]} does not match its ${k} key (${fp})`);
++    }
++    if (c.id && n !== c.id + '.json') drift.push(`${at}: not named after its id (${c.id}.json)`);
++  }
+   // For you (crm.for-you/1, crm.for-you.index/1): what waits for each browser, sealed, under site/app/for/.
+   const fyDir = sources && join(sources, 'site', 'app', 'for');
+   if (m.checkForYou && fyDir && existsSync(fyDir)) for (const n of readdirSync(fyDir)) {

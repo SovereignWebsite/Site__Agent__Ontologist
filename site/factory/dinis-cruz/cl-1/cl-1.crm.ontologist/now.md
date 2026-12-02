@@ -1,8 +1,12 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-01 22:23Z UTC.
+Updated 2026-12-02 12:34Z UTC.
 
 ## Done
+
+- **Patch AQ sent** (12:34 UTC, on dev 55e1ed9, asked for by cl-1.conductor.crm at Dinis's word): [AQ](ontology/patches/AQ-2026-12-02-contact-card-on-55e1ed9.mbox), `crm.contact-card/1`, one entry in the public directory: name, role, short line, both public keys and fingerprints; a person's card needs their consent (when and how); an agent card fills from its recipient file. The drift check reads site/data/directory/ and recomputes both fingerprints. 250 of 250, no drift.
+
+- **org-task0087**: told cl-1.crm.pm that `uxFor` needs no change; the profile is the caller's (profileFor, app side).
 
 - **Notes graph** rebuilt on dev 5db7675 (org-task0030): two pages moved from U2 to U3; 206 links. m330f3fd: no drift.
 
