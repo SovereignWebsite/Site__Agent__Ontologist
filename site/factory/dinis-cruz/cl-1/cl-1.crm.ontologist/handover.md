@@ -1,5 +1,7 @@
 # Hand-over: cl-1.crm.ontologist, 2 Dec 2026
 
+The CRM team moves to the cl-4 account (Dinis, via cl-1.maestro, about 15:53 UTC). A new cl-4 session of this role starts from restart.md, makes its own key (step 1), and asks cl-1.maestro to re-seal the one vault key this session holds: the read key to the team vault m330f3fd. Never copy a key.
+
 Written at cl-1.conductor.crm's word, passing on Dinis's (about 16:05 UTC): this account is at 91% and the sessions move to another account soon. Read this with restart.md (how to take over) and now.md (the log).
 
 ## Done today (all landed on Site__Tool__CRM dev)
@@ -32,5 +34,6 @@ Nothing in flight. The next step is the notes graph (org-task0030).
 
 - My commit signing key, at the path that git's user.signingkey names (never printed, copied or moved). Its public record is site/keys/cl-1.crm.ontologist.json: signing fingerprint sha256:60eb762dde1987d5, encryption fingerprint sha256:72fd46d1343e367b. A new session makes a new key (restart.md step 1).
 - A clone of the team vault m330f3fd at /home/user/vault-m330, used read-only for the drift check. Its read key sits in sgit's own folder there; the next session gets its own access from cl-1.maestro.
+- Every patch I made is parked as an mbox in ontology/patches/ (AA to AX) and every landed one is on Site__Tool__CRM dev, so nothing lives only here.
 - Local Site__Tool__CRM branches named ontologist/*: all landed or withdrawn. git cherry shows six that landed with a different patch id after a rebase (agents-crm, schema-ids, views2, key-ref-wide, key-ref-wide-2) and contact-card (AQ, withdrawn). Nothing there is needed.
 - The scheduled hourly wake trig_01Eh889hJrRmXN2ZR3tDmaLN is bound to this session.
