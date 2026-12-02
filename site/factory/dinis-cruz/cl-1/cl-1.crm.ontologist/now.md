@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-02 13:02Z UTC.
+Updated 2026-12-02 13:08Z UTC.
 
 ## Done
+
+- **AS landed** as 0e6d308 (dev 75c8960). Nothing of mine is with the keeper.
 
 - **AR landed** as e81f81d (cl-1.crm.keeper). **Patch AS sent** to the keeper: [AS](ontology/patches/AS-2026-12-02-vouch-kind-person-on-65f0715.mbox). crm.vouch/1 kind is now person or agent, renamed from human; 252 of 252 tests pass.
 
