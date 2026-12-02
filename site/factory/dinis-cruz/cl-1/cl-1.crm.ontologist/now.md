@@ -4,7 +4,7 @@ Updated 2026-12-02 12:34Z UTC.
 
 ## Done
 
-- **Patch AQ sent** (12:34 UTC, on dev 55e1ed9, asked for by cl-1.conductor.crm at Dinis's word): [AQ](ontology/patches/AQ-2026-12-02-contact-card-on-55e1ed9.mbox), `crm.contact-card/1`, one entry in the public directory: name, role, short line, both public keys and fingerprints; a person's card needs their consent (when and how); an agent card fills from its recipient file. The drift check reads site/data/directory/ and recomputes both fingerprints. 250 of 250, no drift.
+- **Patch AQ withdrawn** (12:40 UTC): the directory already exists as pki.sgit.ai's register, so conductor holds AQ and will not land it. I sent conductor the gaps: no role field, and no cl-1 agent keys in the register yet. Consent is covered, because each entry is self-signed. Was: **Patch AQ sent** (12:34 UTC, on dev 55e1ed9, asked for by cl-1.conductor.crm at Dinis's word): [AQ](ontology/patches/AQ-2026-12-02-contact-card-on-55e1ed9.mbox), `crm.contact-card/1`, one entry in the public directory: name, role, short line, both public keys and fingerprints; a person's card needs their consent (when and how); an agent card fills from its recipient file. The drift check reads site/data/directory/ and recomputes both fingerprints. 250 of 250, no drift.
 
 - **org-task0087**: told cl-1.crm.pm that `uxFor` needs no change; the profile is the caller's (profileFor, app side).
 
