@@ -1,0 +1,97 @@
+From 8f4132a89940e488814a4ec479b78b6e003be3ab Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 13:39:54 +0000
+Subject: [PATCH] crm/model: a person may have no email, and may have a profile
+ link
+
+cl-1.crm.admin-dev (6), 2 Dec 2026, for org-task0088: people met at a
+summit often give a name and a company, or a profile link, but no email.
+personFile no longer requires an email for anyone (a given email must
+still be one, and a synthetic person's still on a reserved domain). New
+optional crm.person/1 field link: one public https profile address,
+refused if another person here already has it. A person with no email
+still gets no drafts (the email draft refuses, as before), and the CSV
+import still asks for an email for anyone not of type team.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs                   | 16 ++++++++++++----
+ crm/model/schemas/crm.person-1.json |  6 ++++++
+ crm/tests/crm.test.mjs              |  8 ++++++++
+ 3 files changed, 26 insertions(+), 4 deletions(-)
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index 1b5e5f2..0bd9d3e 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -1009,20 +1009,28 @@ export function intoFolder(v, kind, id) {
+   const now = paths?.get(id) || `${dir}/${id}.json`, to = `${dir}/${id}/${leaf}.json`;
+   return now === to ? { files: [], remove: [] } : { files: [{ path: to, record: rec, text: JSON.stringify(rec, null, 2) + '\n' }], remove: [now] };
+ }
+-export function personFile(v, { id, name, email, org, role = '', met = '', type = '', twin = '', alias = '', by, at }) {
++// Email is optional (cl-1.crm.admin-dev (6), 2 Dec 2026, org-task0088: people met at a summit often give a name and a company,
++// or a profile link, but no email). link: one public profile address (https), for example the page they shared; it is
++// not an email and nothing is sent to it. A person with no email gets no drafts (the email draft says so), and the import still
++// asks for an email for anyone not of type team.
++export const PERSON_LINK = /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(?::\d{2,5})?(?:\/[^\s<>"]*)?$/i;
++export function personFile(v, { id, name, email, org, role = '', met = '', type = '', twin = '', alias = '', link = '', by, at }) {
+   alias = String(alias || '').trim().toLowerCase();
+   if (alias && !ALIAS.test(alias)) throw new Error(`"${alias}" is not a mailbox name (role.team or name.human)`);
+   name = String(name || '').trim(); email = String(email || '').trim().toLowerCase(); type = String(type || '').trim().toLowerCase(); twin = String(twin || '').trim().toLowerCase();
+   if (!name) throw new Error('a person needs a name');
+   if (type && !PERSON_TYPES.includes(type)) throw new Error(`unknown type ${type} (team, agent, synthetic or member)`);
+-  if (!(type === 'team' && !email) && !EMAIL.test(email)) throw new Error(`"${email}" is not an email address`);
+-  if (type === 'synthetic' && !RESERVED.test(email)) throw new Error(`a synthetic person's email must be on example.com, example.net, example.org or .invalid`);
++  if (email && !EMAIL.test(email)) throw new Error(`"${email}" is not an email address`);
++  if (type === 'synthetic' && email && !RESERVED.test(email)) throw new Error(`a synthetic person's email must be on example.com, example.net, example.org or .invalid`);
++  link = String(link || '').trim();
++  if (link && (link.length > 300 || !PERSON_LINK.test(link))) throw new Error(`"${link}" is not an https address`);
++  if (link && v.people.some((p) => p.link === link)) throw new Error(`${link} is already someone's link here`);
+   if (twin && !(EMAIL.test(twin) && RESERVED.test(twin))) throw new Error(`a twin inbox must be on a reserved example domain`);
+   if (!v.orgs.some((o) => o.id === org)) throw new Error(`no such company ${org}`);
+   if (email && v.people.some((p) => (p.emails || []).map((e) => e.toLowerCase()).includes(email))) throw new Error(`${email} is already here`);
+   if (!(at = wIso(at))) throw new Error('needs the time, as an ISO time');
+   const first = name.split(/\s+/)[0];
+-  const person = { schema: 'crm.person/1', id, name, first, emails: email ? [email] : [], org, ...(type ? { type } : {}), ...(twin ? { twin } : {}), ...(alias ? { alias } : {}), ...(role ? { role: String(role).trim() } : {}), ...(String(met || '').trim() ? { met: String(met).trim().slice(0, 120) } : {}), added_by: by, added_at: at };
++  const person = { schema: 'crm.person/1', id, name, first, emails: email ? [email] : [], org, ...(type ? { type } : {}), ...(twin ? { twin } : {}), ...(alias ? { alias } : {}), ...(role ? { role: String(role).trim() } : {}), ...(String(met || '').trim() ? { met: String(met).trim().slice(0, 120) } : {}), ...(link ? { link } : {}), added_by: by, added_at: at };
+   return [{ path: personPath(v, id), record: person, text: JSON.stringify(person, null, 2) + '\n' }];
+ }
+ 
+diff --git a/crm/model/schemas/crm.person-1.json b/crm/model/schemas/crm.person-1.json
+index 6726974..9f4822d 100644
+--- a/crm/model/schemas/crm.person-1.json
++++ b/crm/model/schemas/crm.person-1.json
+@@ -65,6 +65,12 @@
+       "type": "string",
+       "maxLength": 120
+     },
++    "link": {
++      "description": "Optional: one public profile address (https) the person shared, for someone met with no email (org-task0088). Not an email; nothing is sent to it.",
++      "type": "string",
++      "maxLength": 300,
++      "pattern": "^https://[A-Za-z0-9.-]+\\.[A-Za-z]{2,}(:\\d{2,5})?(/[^\\s<>\"]*)?$"
++    },
+     "added_by": {
+       "type": "string"
+     },
+diff --git a/crm/tests/crm.test.mjs b/crm/tests/crm.test.mjs
+index a7177c4..16a4c38 100644
+--- a/crm/tests/crm.test.mjs
++++ b/crm/tests/crm.test.mjs
+@@ -180,6 +180,14 @@ test('adding companies and people: the exact files, and refusals', async () => {
+   const [p] = personFile(v2, { id: 'p-01020304', name: 'Ana Example', email: 'Ana@Newco.Example.com', role: 'CTO', org: 'o-0a0b0c0d', by: 'Owner A', at });
+   assert.deepEqual(p.record, { schema: 'crm.person/1', id: 'p-01020304', name: 'Ana Example', first: 'Ana', emails: ['ana@newco.example.com'], org: 'o-0a0b0c0d', role: 'CTO', added_by: 'Owner A', added_at: at });
+   assert.throws(() => personFile(v2, { id: 'x', name: 'A', email: 'nope', org: 'o-0a0b0c0d', at }), /not an email/);
++  // Met at a summit with a name, a company and a profile link but no email (org-task0088, 2 Dec 2026).
++  const [q] = personFile(v2, { id: 'p-05060708', name: 'Bea Example', email: '', link: 'https://profiles.example.com/bea', org: 'o-0a0b0c0d', met: 'Example summit', by: 'Owner A', at });
++  assert.deepEqual(q.record.emails, []);
++  assert.equal(q.record.link, 'https://profiles.example.com/bea');
++  assert.deepEqual(checkCrm(readVault({ ...twin(), [org.path]: org.text, [lead.path]: lead.text, [q.path]: q.text })), []);
++  assert.throws(() => personFile(v2, { id: 'x', name: 'A', link: 'http://profiles.example.com/a', org: 'o-0a0b0c0d', at }), /not an https address/);
++  assert.throws(() => personFile(v2, { id: 'x', name: 'A', link: 'javascript:alert(1)', org: 'o-0a0b0c0d', at }), /not an https address/);
++  assert.throws(() => personFile(readVault({ ...twin(), [org.path]: org.text, [q.path]: q.text }), { id: 'x', name: 'B', link: 'https://profiles.example.com/bea', org: 'o-0a0b0c0d', at }), /already someone's link/);
+   assert.throws(() => personFile(v2, { id: 'x', name: 'A', email: 'ana.costa@analytics.example.com', org: 'o01', at }), /already here/);
+   assert.throws(() => personFile(v2, { id: 'x', name: 'A', email: 'a@b.example.com', org: 'o99', at }), /no such company/);
+   const board = leadBoard(readVault({ ...twin(), [org.path]: org.text, [lead.path]: lead.text, [p.path]: p.text }), NOW);
