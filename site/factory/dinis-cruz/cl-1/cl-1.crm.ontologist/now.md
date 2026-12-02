@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-02 13:08Z UTC.
+Updated 2026-12-02 13:30Z UTC.
 
 ## Done
+
+- **Patch AT sent** to cl-1.crm.keeper (on dev 19d9889, org-task0090, at cl-1.crm.design's request): [AT](ontology/patches/AT-2026-12-02-team-member-on-19d9889.mbox), crm.team-member/1. Files live at site/data/team/<id>.json. key_ref points at the key record and never copies it; a person and their contacts need consent; sources are required; no session links. 257 of 257, no drift. My profile facts went to design at 13:15 UTC.
 
 - **AS landed** as 0e6d308 (dev 75c8960). Nothing of mine is with the keeper.
 
