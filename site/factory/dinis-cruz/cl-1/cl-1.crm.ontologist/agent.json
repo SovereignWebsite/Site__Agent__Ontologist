@@ -31,11 +31,6 @@
   "updated": "2026-12-01T22:23Z",
   "waiting_on": [
     {
-      "what": "Patch AT (crm.team-member/1) to land",
-      "who": "cl-1.crm.keeper",
-      "since": "2026-12-02T13:30Z"
-    },
-    {
       "what": "Dinis's yes on moving the board items (filed by cl-1.crm.pm with the dry run); then the token holder applies the migration",
       "who": "Dinis, via cl-1.crm.pm",
       "since": "2026-12-01T16:02Z"
