@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-02 13:48Z UTC.
+Updated 2026-12-02 13:49Z UTC.
 
 ## Done
+
+- **AU landed** as 7b9de7f (dev 4a72641). Nothing of mine is with the keeper.
 
 - **Patch AU sent** to cl-1.crm.keeper (on dev b147cfa, for admin-dev (6), org-task0088): [AU](ontology/patches/AU-2026-12-02-person-without-email-on-b147cfa.mbox). A person may have no email, and crm.person/1 gains an optional https link. 258 of 258.
 
