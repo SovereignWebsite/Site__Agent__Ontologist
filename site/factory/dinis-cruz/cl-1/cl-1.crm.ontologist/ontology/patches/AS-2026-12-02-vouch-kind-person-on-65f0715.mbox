@@ -1,0 +1,114 @@
+From f169a9516f59599165890f4b5504dd7b09f646df Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 12:58:23 +0000
+Subject: [PATCH] crm/model: crm.vouch/1 kind is person or agent (was human)
+
+One word for a key's owner across the CRM: the pki.sgit.ai register,
+crm.holders/1 and the design say person, so crm.vouch/1 does too
+(cl-1.conductor.crm, 2 Dec: align if safe). It is safe: no vouch file
+has been written in m330f3fd or in this repository. A record still
+saying human is refused with "kind human is now person". VOUCH_KINDS is
+exported and the drift check holds it to the schema.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs                  | 7 +++++--
+ crm/model/schemas/crm.vouch-1.json | 2 +-
+ crm/tests/holders.test.mjs         | 2 +-
+ crm/tests/trust.test.mjs           | 4 +++-
+ crm/tools/drift-check.mjs          | 1 +
+ 5 files changed, 11 insertions(+), 5 deletions(-)
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index a177705..59e528e 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -2661,7 +2661,8 @@ export function checkObjectives(doc) {
+ // which becomes a trusted element"). One vouch per KEY (agreed with cl-1.conductor.crm: an agent's keys end with its
+ // sessions), so beside crm.key/1 (a person's current key, verified in person) and in the same shape:
+ // crm/trust/<signing fingerprint, hex only>.json, crm.vouch/1:
+-//   { schema, person, kind: 'human' | 'agent', code (the key's k1 code), fp (signing), enc_fp, level: 'verified' | 'trusted',
++//   { schema, person, kind: 'person' | 'agent' ('human' until 2 Dec 2026, renamed to match the pki.sgit.ai register and
++//     crm.holders/1; no vouch file had been written), code (the key's k1 code), fp (signing), enc_fp, level: 'verified' | 'trusted',
+ //     scope: ['seal', 'sign', 'member', 'vouch'] (what the vouch lets the key do), source? (a ref: where the key is
+ //     published), verified_by (a name), at, verifier (the voucher's k1 code), verifier_fp, revoked_at?, sig }
+ // sig: the voucher's signature over the record without sig, as crm.key/1's. The model checks the shape and the chain;
+@@ -2669,6 +2670,7 @@ export function checkObjectives(doc) {
+ // Dinis himself. A key is trusted when an unrevoked vouch at level trusted names it, made by the root or by a key the
+ // root vouched for with scope vouch (two steps at most).
+ export const VOUCH_SCOPES = ['seal', 'sign', 'member', 'vouch'];
++export const VOUCH_KINDS = ['person', 'agent'];
+ const fpHex = (fp) => String(fp || '').replace(/^sha256:/, '');
+ function trustRootErrors(r) {
+   const e = [];
+@@ -2683,7 +2685,8 @@ export function checkVouch(v, x) {
+   if (!FPK.test(x.fp || '') || !FPK.test(x.enc_fp || '') || !K1.test(x.code || '')) e.push(`${at} not a key in its shape`);
+   if (x.fp && x.fp === x.enc_fp) e.push(`${at} fp and enc_fp are the same: fp is the SIGNING fingerprint`);
+   if (!v.people.some((p) => p.id === x.person)) e.push(`${at} no such person ${x.person}`);
+-  if (!['human', 'agent'].includes(x.kind)) e.push(`${at} kind is not human or agent`);
++  if (x.kind === 'human') e.push(`${at} kind human is now person`);
++  else if (!VOUCH_KINDS.includes(x.kind)) e.push(`${at} kind is not person or agent`);
+   if (!['verified', 'trusted'].includes(x.level)) e.push(`${at} level is not verified or trusted`);
+   if (!Array.isArray(x.scope) || x.scope.some((s) => !VOUCH_SCOPES.includes(s))) e.push(`${at} scope is not a list of ${VOUCH_SCOPES.join(', ')}`);
+   if (x.source != null && !parseRef(x.source)) e.push(`${at} source is not a ref`);
+diff --git a/crm/model/schemas/crm.vouch-1.json b/crm/model/schemas/crm.vouch-1.json
+index af5bba9..08d1c35 100644
+--- a/crm/model/schemas/crm.vouch-1.json
++++ b/crm/model/schemas/crm.vouch-1.json
+@@ -36,7 +36,7 @@
+     },
+     "kind": {
+       "enum": [
+-        "human",
++        "person",
+         "agent"
+       ]
+     },
+diff --git a/crm/tests/holders.test.mjs b/crm/tests/holders.test.mjs
+index 68302e7..2fa1de4 100644
+--- a/crm/tests/holders.test.mjs
++++ b/crm/tests/holders.test.mjs
+@@ -65,6 +65,6 @@ test("a key's kind: agent if any source says so, person if one says person, else
+   assert.equal(crm.holderKind(v, BOT, { register: reg('agent', { revoked: { at: AT } }) }).ask, true, 'revoked records are not read');
+   const vk = { ...v, people: [{ id: 'p-bot', type: 'agent' }], keys: [{ person: 'p-bot', fp: BOT }] };
+   assert.deepEqual(crm.holderKind(vk, BOT), { kind: 'agent', from: 'key', ask: false });
+-  const vv = { ...v, vouches: [{ fp: BOT, kind: 'human' }] };
++  const vv = { ...v, vouches: [{ fp: BOT, kind: 'person' }] };
+   assert.equal(crm.holderKind(vv, BOT).kind, 'person');
+ });
+diff --git a/crm/tests/trust.test.mjs b/crm/tests/trust.test.mjs
+index 322128c..1940896 100644
+--- a/crm/tests/trust.test.mjs
++++ b/crm/tests/trust.test.mjs
+@@ -16,7 +16,7 @@ const base = () => ({
+   'people/p-helper/person.json': j({ schema: 'crm.person/1', id: 'p-helper', name: 'helper.agent', emails: [], org: 'o-team', type: 'agent' }),
+   'people/p-guest/person.json': j({ schema: 'crm.person/1', id: 'p-guest', name: 'Guest Example', emails: ['guest@example.org'], org: 'o-team' }),
+ });
+-const vouch = (v, who, c, f, level, scope, by) => crm.vouchFile({ ...crm.vouchRecord(v, { person: who, kind: who === 'p-guest' ? 'human' : 'agent', code: code(c), fp: fp(f), enc_fp: fp({ b: 'c', d: 'e', f: '0' }[f]), level, scope, verified_by: by.name, at: AT, verifier: by.code, verifier_fp: by.fp }), sig: 'made-up-signature' });
++const vouch = (v, who, c, f, level, scope, by) => crm.vouchFile({ ...crm.vouchRecord(v, { person: who, kind: who === 'p-guest' ? 'person' : 'agent', code: code(c), fp: fp(f), enc_fp: fp({ b: 'c', d: 'e', f: '0' }[f]), level, scope, verified_by: by.name, at: AT, verifier: by.code, verifier_fp: by.fp }), sig: 'made-up-signature' });
+ 
+ test('a vouch by the root is trusted; through a key the root lets vouch, two steps; otherwise not', () => {
+   const files = base(); let v = crm.readVault(files);
+@@ -57,6 +57,8 @@ test('a vouch is checked: its own key, scope, signature, signing fingerprint', (
+   assert.throws(() => crm.vouchRecord(v, { ...ok, scope: ['everything'] }), /scope/);
+   assert.throws(() => crm.vouchRecord(v, { ...ok, enc_fp: fp('b') }), /SIGNING fingerprint/);
+   assert.throws(() => crm.vouchRecord(v, { ...ok, person: 'p-nobody' }), /no such person/);
++  assert.throws(() => crm.vouchRecord(v, { ...ok, kind: 'human' }), /kind human is now person/);
++  assert.throws(() => crm.vouchRecord(v, { ...ok, kind: 'robot' }), /kind is not person or agent/);
+   assert.ok(crm.checkVouch(v, crm.vouchRecord(v, ok)).some((e) => /not signed/.test(e)), 'an unsigned record does not check');
+ });
+ 
+diff --git a/crm/tools/drift-check.mjs b/crm/tools/drift-check.mjs
+index 7f17183..7e598fe 100644
+--- a/crm/tools/drift-check.mjs
++++ b/crm/tools/drift-check.mjs
+@@ -47,6 +47,7 @@ if (model) {
+   same('onboarding steps (ONBOARDING_STAGES)', m.ONBOARDING_STAGES.map((s) => s.id), P('crm.onboarding/1').stage['x-site-owner-track']);
+   same('member steps (MEMBER_STAGES)', m.MEMBER_STAGES.map((s) => s.id), P('crm.onboarding/1').stage['x-member-track']);
+   same('waits (WAITS)', m.WAITS, P('crm.onboarding/1').waits.enum);
++  if (m.VOUCH_KINDS) same('vouch kinds (VOUCH_KINDS)', m.VOUCH_KINDS, P('crm.vouch/1').kind.enum);
+   if (m.VAULT_ACCESS) { same('vault access (VAULT_ACCESS)', m.VAULT_ACCESS, P('crm.vault/1').access.enum); same('holder kinds (HOLDER_KINDS)', m.HOLDER_KINDS, P('crm.holders/1').holders.items.properties.kind.enum); }
+   if (m.VAULT_SCHEMAS) same('CRM manifest schemas (VAULT_SCHEMAS, writable)', Object.keys(m.VAULT_SCHEMAS).filter((s) => m.VAULT_SCHEMAS[s].writable), P('crm.vault/1').schema.enum);
+   else notes.push('model has no VAULT_SCHEMAS yet (reader checks not landed)');

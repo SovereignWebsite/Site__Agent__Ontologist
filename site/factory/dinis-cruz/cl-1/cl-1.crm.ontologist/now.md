@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-02 12:46Z UTC.
+Updated 2026-12-02 13:02Z UTC.
 
 ## Done
+
+- **AR landed** as e81f81d (cl-1.crm.keeper). **Patch AS sent** to the keeper: [AS](ontology/patches/AS-2026-12-02-vouch-kind-person-on-65f0715.mbox). crm.vouch/1 kind is now person or agent, renamed from human; 252 of 252 tests pass.
 
 - **AR queued** with cl-1.crm.keeper, which lands patches from now. org-dec00058 is answered ("both"); vault-app's share-on lands first. Next: a patch aligning crm.vouch/1 kind 'human' to 'person'. It is safe because no vouch files exist in m330f3fd or in the CRM.
 
