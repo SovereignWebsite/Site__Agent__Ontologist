@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-02 12:34Z UTC.
+Updated 2026-12-02 12:58Z UTC.
 
 ## Done
+
+- **Patch AR sent** (12:58 UTC, on dev e85f983, org-task0088 at cl-1.crm.design's request): [AR](ontology/patches/AR-2026-12-02-vault-holders-on-e85f983.mbox). The manifest gains owner_fp and access ('people' by default); crm/holders.json is crm.holders/1. Functions: isVaultOwner, holdersAdd, holderCounts, holderKind (agent wins, else the maker is asked). 251 of 251 on 55e1ed9; holders 4 of 4 applied on e85f983.
 
 - **Patch AQ withdrawn** (12:40 UTC): the directory already exists as pki.sgit.ai's register, so conductor holds AQ and will not land it. I sent conductor the gaps: no role field, and no cl-1 agent keys in the register yet. Consent is covered, because each entry is self-signed. Was: **Patch AQ sent** (12:34 UTC, on dev 55e1ed9, asked for by cl-1.conductor.crm at Dinis's word): [AQ](ontology/patches/AQ-2026-12-02-contact-card-on-55e1ed9.mbox), `crm.contact-card/1`, one entry in the public directory: name, role, short line, both public keys and fingerprints; a person's card needs their consent (when and how); an agent card fills from its recipient file. The drift check reads site/data/directory/ and recomputes both fingerprints. 250 of 250, no drift.
 
