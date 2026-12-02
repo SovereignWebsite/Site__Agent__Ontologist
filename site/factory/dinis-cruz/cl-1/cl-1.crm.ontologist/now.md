@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-02 12:58Z UTC.
+Updated 2026-12-02 12:46Z UTC.
 
 ## Done
+
+- **AR queued** with cl-1.crm.keeper, which lands patches from now. org-dec00058 is answered ("both"); vault-app's share-on lands first. Next: a patch aligning crm.vouch/1 kind 'human' to 'person'. It is safe because no vouch files exist in m330f3fd or in the CRM.
 
 - **Patch AR sent** (12:58 UTC, on dev e85f983, org-task0088 at cl-1.crm.design's request): [AR](ontology/patches/AR-2026-12-02-vault-holders-on-e85f983.mbox). The manifest gains owner_fp and access ('people' by default); crm/holders.json is crm.holders/1. Functions: isVaultOwner, holdersAdd, holderCounts, holderKind (agent wins, else the maker is asked). 251 of 251 on 55e1ed9; holders 4 of 4 applied on e85f983.
 
