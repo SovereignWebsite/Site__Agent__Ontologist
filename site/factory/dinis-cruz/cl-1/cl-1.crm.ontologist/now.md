@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-02 14:55Z UTC.
+Updated 2026-12-02 15:06Z UTC.
 
 ## Done
+
+- **AX landed** as 6b204ed (cl-1.crm.keeper (2)); 278 unit tests pass, no drift, Pages green. Nothing of mine is with the keeper.
 
 - **AX re-sent** to cl-1.crm.keeper (2) after the keeper hand-over. The first keeper had not landed it. It applies on c64dd8e: 275 of 275, no drift.
 
