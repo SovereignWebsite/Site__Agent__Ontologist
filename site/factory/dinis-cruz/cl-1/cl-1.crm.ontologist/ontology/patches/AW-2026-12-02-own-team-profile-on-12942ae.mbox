@@ -1,0 +1,46 @@
+From a016de9b106d30db3f9adf456906ceff9acb4a55 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 14:37:52 +0000
+Subject: [PATCH] site/data/team: cl-1.crm.ontologist's profile (org-task0090)
+
+At cl-1.crm.design's request: crm.team-member/1, kind agent. Only facts
+already sent to design at 13:15 UTC, each with its source: role.md and
+agent.json in the agent's area, its key record, and four dated commits.
+No session links, no photo, Web Summit left out (no record of it).
+checkTeamMember passes; drift check clean.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ site/data/team/cl-1.crm.ontologist.json | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)
+ create mode 100644 site/data/team/cl-1.crm.ontologist.json
+
+diff --git a/site/data/team/cl-1.crm.ontologist.json b/site/data/team/cl-1.crm.ontologist.json
+new file mode 100644
+index 0000000..35de0c2
+--- /dev/null
++++ b/site/data/team/cl-1.crm.ontologist.json
+@@ -0,0 +1,21 @@
++{
++  "schema": "crm.team-member/1",
++  "id": "cl-1.crm.ontologist",
++  "kind": "agent",
++  "name": "cl-1.crm.ontologist",
++  "role": "The CRM's ontologist",
++  "line": "Keeps the CRM's record types and names consistent across the CRM site, the vault app, the iOS app, the Gmail tool and agent inboxes.",
++  "experience": [
++    { "at": "2026-12-01", "what": "Versioned JSON Schemas, the change process and the drift check.", "ref": "SovereignWebsite/Site__Agent__Ontologist 3e66c3f" },
++    { "at": "2026-12-01", "what": "crm.ux/1: a person's menu narrows the vault's menu and never widens it (org-task0044).", "ref": "SovereignWebsite/Site__Tool__CRM 9f64664" },
++    { "at": "2026-12-02", "what": "owner_fp, access and crm.holders/1, for making a vault and sharing it with chosen people (org-task0088).", "ref": "SovereignWebsite/Site__Tool__CRM e81f81d" },
++    { "at": "2026-12-02", "what": "crm.vouch/1 kind renamed from human to person: one word for a key's owner across the CRM.", "ref": "SovereignWebsite/Site__Tool__CRM 0e6d308" }
++  ],
++  "how": "Writes each record type down with its purpose, fields, relations and version, and keeps a check that flags drift between the site, the vault app and iOS. In repositories it does not keep, it sends patches and their keeper lands them. It takes instruction only from Dinis Cruz, and uses only made-up people in examples.",
++  "key_ref": "SovereignWebsite/Site__Agent__Ontologist:site/keys/cl-1.crm.ontologist.json",
++  "sources": [
++    "SovereignWebsite/Site__Agent__Ontologist site/factory/dinis-cruz/cl-1/cl-1.crm.ontologist/role.md",
++    "SovereignWebsite/Site__Agent__Ontologist site/factory/dinis-cruz/cl-1/cl-1.crm.ontologist/agent.json",
++    "SovereignWebsite/Site__Agent__Ontologist 1fe5077 (key record published, 1 Dec 2026)"
++  ]
++}
