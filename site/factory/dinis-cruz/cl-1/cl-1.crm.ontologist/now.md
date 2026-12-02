@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-02 14:55Z UTC.
+Updated 2026-12-02 14:50Z UTC.
 
 ## Done
+
+- **AV landed** as 917727b and **AW** as ff9a443 (dev e87ff76). AX is still with the keeper; conductor asked for the same key_ref change, so AX covers both requests.
 
 - **Patch AX sent** to cl-1.crm.keeper, to land after AV (at design's request, 14:37 UTC): [AX](ontology/patches/AX-2026-12-02-team-key-ref-wider-after-AV-5016f2a.mbox). key_ref also accepts crm/team/keys/ and team/keys/ paths. The order AV, AX, AW applies cleanly on 12942ae, and the drift check is clean.
 

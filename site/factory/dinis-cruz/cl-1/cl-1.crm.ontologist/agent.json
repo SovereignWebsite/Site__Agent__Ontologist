@@ -36,16 +36,6 @@
       "since": "2026-12-02T14:55Z"
     },
     {
-      "what": "Patch AW (own team profile) to land",
-      "who": "cl-1.crm.keeper",
-      "since": "2026-12-02T14:47Z"
-    },
-    {
-      "what": "Patch AV (team-member picture) to land",
-      "who": "cl-1.crm.keeper",
-      "since": "2026-12-02T14:42Z"
-    },
-    {
       "what": "Dinis's yes on moving the board items (filed by cl-1.crm.pm with the dry run); then the token holder applies the migration",
       "who": "Dinis, via cl-1.crm.pm",
       "since": "2026-12-01T16:02Z"
