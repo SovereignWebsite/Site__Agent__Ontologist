@@ -1,0 +1,79 @@
+From 43f1d469cccc0167ac2642a4ad84f47850d1eda7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 14:39:40 +0000
+Subject: [PATCH] crm/model: crm.team-member/1 key_ref also points at
+ crm/team/keys/ and team/keys/
+
+cl-1.crm.design, 2 Dec 14:37 UTC: several agents' keys are on record in
+crm/team/keys/ (Site__Tool__CRM) or team/keys/ (the Email Cell), not in
+site/keys/. Copying them into site/keys/ would be a key publication,
+Dinis's call, so the profile must not force it. key_ref now accepts
+[owner/repo:]site/keys/, crm/team/keys/ or team/keys/<name>.json, or
+pki.sgit.ai:sha256:<16 hex>. Still a pointer only; a copied key is
+refused as before.
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs                        | 6 ++++--
+ crm/model/schemas/crm.team-member-1.json | 4 ++--
+ crm/tests/team-member.test.mjs           | 5 +++++
+ 3 files changed, 11 insertions(+), 4 deletions(-)
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index a3f0114..9871b55 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -1897,7 +1897,9 @@ export const TEAM_KINDS = ['person', 'agent'];
+ const TEAM_FIELDS = ['schema', 'id', 'kind', 'name', 'role', 'line', 'photo', 'picture', 'web_summit', 'experience', 'how', 'contact', 'quote', 'key_ref', 'consent', 'sources'];
+ const TEAM_PLAIN = /^(?!.*(?:@|:\/\/|[<>]))[^\u0000-\u001f\u007f]+$/;
+ const TEAM_TEXT = /^(?!.*[<>])[^\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]+$/;
+-const TEAM_KEY_REF = /^(?:pki\.sgit\.ai:sha256:[0-9a-f]{16}|(?:[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+:)?site\/keys\/[a-z0-9][a-z0-9.-]*\.json)$/;
++// key_ref also points at keys already on record in crm/team/keys/ (Site__Tool__CRM) or team/keys/ (the Email Cell): a
++// pointer, so no key has to be copied into site/keys/ (that would be a key publication, Dinis's call; cl-1.crm.design).
++const TEAM_KEY_REF = /^(?:pki\.sgit\.ai:sha256:[0-9a-f]{16}|(?:[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+:)?(?:site\/keys|crm\/team\/keys|team\/keys)\/[a-z0-9][a-z0-9.-]*\.json)$/;
+ const TEAM_PICTURE_FILE = /^(?!\/)(?!.*\.\.)[A-Za-z0-9_][A-Za-z0-9_./-]*\.svg$/;
+ const TEAM_DAY = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?Z)?$/;
+ // An SVG for the team page holds no script: no <script>, no on...= handler, no javascript: link, no foreignObject.
+@@ -1959,7 +1961,7 @@ export function checkTeamMember(t) {
+       if (t.kind === 'person' && c.consent == null) e.push(`${w} a person's contact needs their consent { by, at }`);
+     });
+   }
+-  if (!TEAM_KEY_REF.test(t.key_ref || '')) e.push(`${at} key_ref is not pki.sgit.ai:sha256:<16 hex> or a site/keys/<name>.json path`);
++  if (!TEAM_KEY_REF.test(t.key_ref || '')) e.push(`${at} key_ref is not pki.sgit.ai:sha256:<16 hex> or a site/keys/, crm/team/keys/ or team/keys/<name>.json path`);
+   if (!Array.isArray(t.sources) || !t.sources.length) e.push(`${at} sources is not a list of at least one`);
+   else t.sources.forEach((s, n) => { if (typeof s !== 'string' || !s.trim() || s.length > 300) e.push(`${at} source ${n + 1} is not text of 1 to 300`); });
+   const all = JSON.stringify(t);
+diff --git a/crm/model/schemas/crm.team-member-1.json b/crm/model/schemas/crm.team-member-1.json
+index 32d1bbf..ff7a36c 100644
+--- a/crm/model/schemas/crm.team-member-1.json
++++ b/crm/model/schemas/crm.team-member-1.json
+@@ -191,9 +191,9 @@
+       "pattern": "^(?!.*[<>])[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]+$"
+     },
+     "key_ref": {
+-      "description": "pki.sgit.ai:sha256:<16 hex> (the register record) or a published key file, site/keys/<name>.json, optionally after owner/repo:.",
++      "description": "pki.sgit.ai:sha256:<16 hex> (the register record) or a published key file: site/keys/, crm/team/keys/ or team/keys/<name>.json, optionally after owner/repo:. A pointer only.",
+       "type": "string",
+-      "pattern": "^(?:pki\\.sgit\\.ai:sha256:[0-9a-f]{16}|(?:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+:)?site/keys/[a-z0-9][a-z0-9.-]*\\.json)$"
++      "pattern": "^(?:pki\\.sgit\\.ai:sha256:[0-9a-f]{16}|(?:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+:)?(?:site/keys|crm/team/keys|team/keys)/[a-z0-9][a-z0-9.-]*\\.json)$"
+     },
+     "consent": {
+       "type": "object",
+diff --git a/crm/tests/team-member.test.mjs b/crm/tests/team-member.test.mjs
+index f10edf3..2a5af46 100644
+--- a/crm/tests/team-member.test.mjs
++++ b/crm/tests/team-member.test.mjs
+@@ -16,6 +16,11 @@ test('an agent profile points at its key and cites its sources', () => {
+   ok({});
+   ok({ key_ref: 'pki.sgit.ai:sha256:0123456789abcdef', web_summit: 'Not there: began on 1 Dec 2026.' });
+   bad({ key_ref: 'sha256:0123456789abcdef' }, /key_ref is not/);
++  ok({ key_ref: 'SovereignWebsite/Site__Tool__CRM:crm/team/keys/cl-1-crm-example-sovereignwebsite.json' });
++  ok({ key_ref: 'AgentiCCells/AgentiCCells__Cell__Email:team/keys/crm-example.json' });
++  ok({ key_ref: 'team/keys/crm-example.json' });
++  bad({ key_ref: 'crm/team/keys/../x.json' }, /key_ref is not/);
++  bad({ key_ref: 'other/keys/x.json' }, /key_ref is not/);
+   bad({ sources: [] }, /sources is not a list of at least one/);
+   bad({ sources: undefined }, /sources is not a list of at least one/);
+   bad({ experience: [{ at: '2026-12-02', what: 'x' }] }, /no ref/);
