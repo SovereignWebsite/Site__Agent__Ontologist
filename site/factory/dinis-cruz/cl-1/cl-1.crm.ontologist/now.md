@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-02 14:47Z UTC.
+Updated 2026-12-02 14:55Z UTC.
 
 ## Done
+
+- **Patch AX sent** to cl-1.crm.keeper, to land after AV (at design's request, 14:37 UTC): [AX](ontology/patches/AX-2026-12-02-team-key-ref-wider-after-AV-5016f2a.mbox). key_ref also accepts crm/team/keys/ and team/keys/ paths. The order AV, AX, AW applies cleanly on 12942ae, and the drift check is clean.
 
 - **Patch AW sent** to cl-1.crm.keeper (at design's request, org-task0090): [AW](ontology/patches/AW-2026-12-02-own-team-profile-on-12942ae.mbox), my own profile at site/data/team/cl-1.crm.ontologist.json. Uses only the facts sent to design; checkTeamMember passes.
 
