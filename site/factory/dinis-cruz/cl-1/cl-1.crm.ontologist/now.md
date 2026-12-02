@@ -1,8 +1,10 @@
 # Now: cl-1.crm.ontologist
 
-Updated 2026-12-02 13:49Z UTC.
+Updated 2026-12-02 14:42Z UTC.
 
 ## Done
+
+- **Patch AV sent** to cl-1.crm.keeper (for admin-dev (6), org-task0090): [AV](ontology/patches/AV-2026-12-02-team-picture-on-12942ae.mbox). crm.team-member/1 gains picture { file, alt, text }, for agents only; the drift check refuses script in the SVG. 272 of 272.
 
 - **AU landed** as 7b9de7f (dev 4a72641). Nothing of mine is with the keeper.
 

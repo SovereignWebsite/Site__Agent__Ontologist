@@ -1,0 +1,166 @@
+From 5016f2a1109a5d24f834abc73204520c686816d2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 14:36:05 +0000
+Subject: [PATCH] crm/model: crm.team-member/1 picture, an agent's own
+ infographic
+
+cl-1.crm.admin-dev (6), 2 Dec 14:35 UTC, org-task0090: optional
+picture { file, alt, text }, agents only. file is an .svg beside the
+profile under site/data/team/ (no '..', no leading slash); alt is one
+plain line; text is required, the picture in words shown under it. The
+page shows it with <img>; the drift check also opens the file, says if
+it is missing, and refuses script, on...= handlers, javascript: links
+and foreignObject (unsafeSvg).
+
+Agent: cl-1.crm.ontologist@SovereignWebsite.dinis
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_018yvwtMVjeCXSkAtAm9RULD
+---
+ crm/model/crm.mjs                        | 19 +++++++++++++++-
+ crm/model/schemas/crm.team-member-1.json | 28 ++++++++++++++++++++++++
+ crm/tests/team-member.test.mjs           | 24 ++++++++++++++++++++
+ crm/tools/drift-check.mjs                |  5 +++++
+ 4 files changed, 75 insertions(+), 1 deletion(-)
+
+diff --git a/crm/model/crm.mjs b/crm/model/crm.mjs
+index 0bd9d3e..a3f0114 100644
+--- a/crm/model/crm.mjs
++++ b/crm/model/crm.mjs
+@@ -1890,11 +1890,18 @@ export const pemDer = (pem) => String(pem || '').replace(/-{5}[^-]+-{5}/g, '').r
+ // same; a photo carries its credit; every profile cites at least one source; each experience entry has a ref (a commit, a
+ // walk or a record). No session links anywhere (the agents' llm view asked). Text is plain: no markup, no links in names.
+ export const TEAM_KINDS = ['person', 'agent'];
+-const TEAM_FIELDS = ['schema', 'id', 'kind', 'name', 'role', 'line', 'photo', 'web_summit', 'experience', 'how', 'contact', 'quote', 'key_ref', 'consent', 'sources'];
++// picture (agents only; cl-1.crm.admin-dev (6), 2 Dec 2026, 14:35 UTC): the agent's own infographic, { file, alt, text }.
++// file is an .svg beside the profile (under site/data/team/, no '..'); alt one plain line; text the picture in words, shown
++// under it, so nothing is only in the picture. The page shows it with <img>, so no script in it runs; the drift check also
++// opens the file and refuses script, event handlers and javascript: links all the same.
++const TEAM_FIELDS = ['schema', 'id', 'kind', 'name', 'role', 'line', 'photo', 'picture', 'web_summit', 'experience', 'how', 'contact', 'quote', 'key_ref', 'consent', 'sources'];
+ const TEAM_PLAIN = /^(?!.*(?:@|:\/\/|[<>]))[^\u0000-\u001f\u007f]+$/;
+ const TEAM_TEXT = /^(?!.*[<>])[^\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]+$/;
+ const TEAM_KEY_REF = /^(?:pki\.sgit\.ai:sha256:[0-9a-f]{16}|(?:[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+:)?site\/keys\/[a-z0-9][a-z0-9.-]*\.json)$/;
++const TEAM_PICTURE_FILE = /^(?!\/)(?!.*\.\.)[A-Za-z0-9_][A-Za-z0-9_./-]*\.svg$/;
+ const TEAM_DAY = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?Z)?$/;
++// An SVG for the team page holds no script: no <script>, no on...= handler, no javascript: link, no foreignObject.
++export const unsafeSvg = (text) => /<script\b|\son[a-z]+\s*=|javascript:|<foreignObject\b/i.test(String(text || ''));
+ const TEAM_SESSION_LINK = /claude\.ai\/code\/session|session_[0-9A-Za-z]{12,}/;
+ export function checkTeamMember(t) {
+   const e = [], at = `team member ${t?.id ?? '?'}:`;
+@@ -1921,6 +1928,16 @@ export function checkTeamMember(t) {
+       if (typeof p.credit !== 'string' || !p.credit.trim()) e.push(`${at} photo needs its credit`);
+     }
+   }
++  if (t.picture != null) {
++    const p = t.picture;
++    if (t.kind !== 'agent') e.push(`${at} picture is for an agent's profile only`);
++    if (!p || typeof p !== 'object' || Array.isArray(p) || Object.keys(p).some((k) => !['file', 'alt', 'text'].includes(k))) e.push(`${at} picture is not { file, alt, text }`);
++    else {
++      if (!TEAM_PICTURE_FILE.test(p.file || '')) e.push(`${at} picture.file is not an .svg path under site/data/team/`);
++      if (typeof p.alt !== 'string' || !p.alt.trim() || p.alt.length > 200 || !TEAM_PLAIN.test(p.alt)) e.push(`${at} picture.alt is not one plain line of 1 to 200 characters`);
++      if (typeof p.text !== 'string' || !p.text.trim() || p.text.length > 2000 || !TEAM_TEXT.test(p.text)) e.push(`${at} picture.text is not the picture in words (1 to 2000 characters, no markup)`);
++    }
++  }
+   if (t.experience != null) {
+     if (!Array.isArray(t.experience)) e.push(`${at} experience is not a list`);
+     else t.experience.forEach((x, n) => {
+diff --git a/crm/model/schemas/crm.team-member-1.json b/crm/model/schemas/crm.team-member-1.json
+index 72bd7e5..32d1bbf 100644
+--- a/crm/model/schemas/crm.team-member-1.json
++++ b/crm/model/schemas/crm.team-member-1.json
+@@ -72,6 +72,34 @@
+         }
+       }
+     },
++    "picture": {
++      "description": "Agents only: the agent's own infographic. file is an .svg under site/data/team/ (no '..'); alt is one plain line; text is the picture in words, shown under it. Shown with <img>; the drift check refuses script in the file.",
++      "type": "object",
++      "additionalProperties": false,
++      "required": [
++        "file",
++        "alt",
++        "text"
++      ],
++      "properties": {
++        "file": {
++          "type": "string",
++          "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_][A-Za-z0-9_./-]*\\.svg$"
++        },
++        "alt": {
++          "type": "string",
++          "minLength": 1,
++          "maxLength": 200,
++          "pattern": "^(?!.*(?:@|://|[<>]))[^\\u0000-\\u001f\\u007f]+$"
++        },
++        "text": {
++          "type": "string",
++          "minLength": 1,
++          "maxLength": 2000,
++          "pattern": "^(?!.*[<>])[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]+$"
++        }
++      }
++    },
+     "web_summit": {
+       "type": "string",
+       "minLength": 1,
+diff --git a/crm/tests/team-member.test.mjs b/crm/tests/team-member.test.mjs
+index 39c38a4..f10edf3 100644
+--- a/crm/tests/team-member.test.mjs
++++ b/crm/tests/team-member.test.mjs
+@@ -38,6 +38,21 @@ test("a person is listed only on their own yes, and so is each of their contacts
+   assert.match(crm.checkTeamMember(person({ contact: [{ label: 'Email', value: 'x', consent: { by: 'Owner A', at: '2026-12-02' }, note: 'x' }] })).join(), /is not \{ label, value, consent\? \}/);
+ });
+ 
++test("an agent's picture: an .svg beside the profile, a line of alt text and the picture in words", () => {
++  const pic = { file: 'cl-1.crm.example.svg', alt: 'How work flows through the example agent', text: 'A request comes in, the agent writes a patch, and its keeper lands it.' };
++  assert.deepEqual(crm.checkTeamMember(agent({ picture: pic })), []);
++  const bad = (x, re) => assert.match(crm.checkTeamMember(agent(x)).join('\n'), re);
++  bad({ picture: { ...pic, file: '../x.svg' } }, /picture.file is not an .svg path/);
++  bad({ picture: { ...pic, file: '/x.svg' } }, /picture.file is not an .svg path/);
++  bad({ picture: { ...pic, file: 'x.png' } }, /picture.file is not an .svg path/);
++  bad({ picture: { ...pic, text: undefined } }, /picture.text is not the picture in words/);
++  bad({ picture: { ...pic, alt: '<b>x</b>' } }, /picture.alt is not one plain line/);
++  bad({ picture: { ...pic, href: 'x' } }, /picture is not \{ file, alt, text \}/);
++  assert.match(crm.checkTeamMember(person({ picture: pic })).join(), /picture is for an agent's profile only/);
++  assert.equal(crm.unsafeSvg('<svg><rect width="1"/></svg>'), false);
++  for (const x of ['<svg><script>x</script></svg>', '<svg onload="x()"></svg>', '<svg><a href="javascript:x()"/></svg>', '<svg><foreignObject/></svg>']) assert.equal(crm.unsafeSvg(x), true, x);
++});
++
+ test('the drift check reads site/data/team and checks each file name', async () => {
+   const { mkdtempSync, mkdirSync, writeFileSync } = await import('node:fs');
+   const { tmpdir } = await import('node:os');
+@@ -48,10 +63,19 @@ test('the drift check reads site/data/team and checks each file name', async ()
+   writeFileSync(join(dir, 'cl-1.crm.example.json'), JSON.stringify(agent()));
+   writeFileSync(join(dir, 'owner-a.json'), JSON.stringify(person({ consent: undefined })));
+   writeFileSync(join(dir, 'wrong.json'), JSON.stringify(agent()));
++  const pic = (file) => ({ file, alt: 'A picture', text: 'The picture in words.' });
++  writeFileSync(join(dir, 'cl-1.crm.good.json'), JSON.stringify(agent({ id: 'cl-1.crm.good', picture: pic('good.svg') })));
++  writeFileSync(join(dir, 'good.svg'), '<svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>');
++  writeFileSync(join(dir, 'cl-1.crm.bad.json'), JSON.stringify(agent({ id: 'cl-1.crm.bad', picture: pic('bad.svg') })));
++  writeFileSync(join(dir, 'bad.svg'), '<svg onload="x()"></svg>');
++  writeFileSync(join(dir, 'cl-1.crm.gone.json'), JSON.stringify(agent({ id: 'cl-1.crm.gone', picture: pic('gone.svg') })));
+   const { drift } = await driftCheck({ sources: src });
+   const d = drift.filter((x) => x.includes('site/data/team'));
+   assert.ok(!d.some((x) => x.startsWith('site/data/team/cl-1.crm.example.json')), d.join('\n'));
+   assert.ok(d.some((x) => /owner-a\.json: .*no consent/.test(x)), d.join('\n'));
+   assert.ok(d.some((x) => /wrong\.json: not named after its id/.test(x)), d.join('\n'));
++  assert.ok(!d.some((x) => x.startsWith('site/data/team/cl-1.crm.good.json')), d.join('\n'));
++  assert.ok(d.some((x) => /cl-1\.crm\.bad\.json: picture bad\.svg holds script: refused/.test(x)), d.join('\n'));
++  assert.ok(d.some((x) => /cl-1\.crm\.gone\.json: picture gone\.svg is not there/.test(x)), d.join('\n'));
+   assert.ok(!drift.some((x) => /team member kinds/.test(x)), 'model and schema agree');
+ });
+diff --git a/crm/tools/drift-check.mjs b/crm/tools/drift-check.mjs
+index 50f3935..3c3322b 100644
+--- a/crm/tools/drift-check.mjs
++++ b/crm/tools/drift-check.mjs
+@@ -105,6 +105,11 @@ if (model) {
+     try { t = JSON.parse(readFileSync(join(tDir, n), 'utf8')); } catch { drift.push(`${at}: not JSON`); continue; }
+     for (const e of m.checkTeamMember(t)) drift.push(`${at}: ${e}`);
+     if (t.id && n !== t.id + '.json') drift.push(`${at}: not named after its id (${t.id}.json)`);
++    if (t.picture && typeof t.picture.file === 'string' && !/\.\./.test(t.picture.file)) {
++      const pf = join(tDir, t.picture.file);
++      if (!existsSync(pf)) drift.push(`${at}: picture ${t.picture.file} is not there`);
++      else if (m.unsafeSvg && m.unsafeSvg(readFileSync(pf, 'utf8'))) drift.push(`${at}: picture ${t.picture.file} holds script: refused`);
++    }
+   }
+   // For you (crm.for-you/1, crm.for-you.index/1): what waits for each browser, sealed, under site/app/for/.
+   const fyDir = sources && join(sources, 'site', 'app', 'for');
