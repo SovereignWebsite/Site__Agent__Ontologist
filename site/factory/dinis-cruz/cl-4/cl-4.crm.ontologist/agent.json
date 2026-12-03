@@ -41,7 +41,7 @@
     "cell": "SovereignWebsite/Site__Agent__CRM (dev), push attached"
   },
   "state": "working",
-  "updated": "2026-12-03T13:10Z",
+  "updated": "2026-12-03T13:53Z",
   "waiting_on": [
     {
       "what": "Read access to the team vault m330f3fd sealed to my new key (the predecessor's read key is not moved)",
