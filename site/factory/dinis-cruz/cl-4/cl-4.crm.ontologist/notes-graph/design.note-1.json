@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SovereignWebsite/Site__Agent__Ontologist/blob/dev/site/factory/dinis-cruz/cl-1/cl-1.crm.ontologist/ontology/notes-graph/design.note-1.json",
+  "title": "design.note/1",
+  "description": "One entry in cl-1.crm.design's ledger of Dinis Cruz's CRM notes (issues.json, issues[]). Fields as the ledger has them, with pages, principle_id and fix_kind (added by cl-1.crm.design, c5b958f) so the graph joins on ids, and source for entries not from Dinis.",
+  "x-owner": "cl-1.crm.design (entries); cl-1.crm.ontologist (this schema)",
+  "type": "object",
+  "required": [
+    "id",
+    "date",
+    "page",
+    "kind",
+    "quote",
+    "principle",
+    "status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^crm-ux-\\d{3}$"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "page": {
+      "type": "string",
+      "description": "where, as written (a path, or words)"
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(/.*|\\*)$"
+      },
+      "description": "the site paths it is about; * for the whole site"
+    },
+    "kind": {
+      "enum": [
+        "design",
+        "information-design",
+        "wording",
+        "flow",
+        "bug",
+        "concern",
+        "principle"
+      ]
+    },
+    "quote": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Dinis's words, verbatim"
+    },
+    "observed": {
+      "type": "string",
+      "description": "measured facts"
+    },
+    "principle": {
+      "type": "string"
+    },
+    "principle_id": {
+      "type": "string",
+      "pattern": "^p-[a-z0-9-]{1,40}$",
+      "description": "a stable id for the principle, shared by every issue that shows it and by the librarian guide"
+    },
+    "article": {
+      "type": "string",
+      "description": "path of the write-up, or empty"
+    },
+    "fix": {
+      "type": "string",
+      "description": "path of the proposal, or words"
+    },
+    "fix_kind": {
+      "enum": [
+        "page",
+        "spec",
+        "words"
+      ],
+      "description": "page, spec or words"
+    },
+    "sent_to": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "new",
+        "proposed",
+        "sent",
+        "applied",
+        "verified",
+        "wont-fix"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "description": "who observed it; absent means Dinis Cruz (the ledger's own wording: \"default Dinis Cruz\")"
+    }
+  }
+}

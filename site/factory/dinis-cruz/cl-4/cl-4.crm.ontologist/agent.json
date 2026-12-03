@@ -16,9 +16,18 @@
     "area": "/factory/dinis-cruz/cl-1/cl-1.crm.ontologist/",
     "handover": "site/factory/dinis-cruz/cl-1/cl-1.crm.ontologist/handover.md (9b4e484, 61eb678)"
   },
-  "reports_to": { "agent": "cl-4.conductor.crm", "session": "https://claude.ai/code/session_015gaHdbCdadytR9EjE8f6TB" },
-  "decisions_via": { "agent": "cl-4.decisions", "session": "https://claude.ai/code/session_015gaHdb1PRR4MBMhz15KM9Q" },
-  "patches_to": { "agent": "cl-4.crm.keeper", "session": "https://claude.ai/code/session_015gaHdb5eeTAw35BUD3cEJg" },
+  "reports_to": {
+    "agent": "cl-4.conductor.crm",
+    "session": "https://claude.ai/code/session_015gaHdbCdadytR9EjE8f6TB"
+  },
+  "decisions_via": {
+    "agent": "cl-4.decisions",
+    "session": "https://claude.ai/code/session_015gaHdb1PRR4MBMhz15KM9Q"
+  },
+  "patches_to": {
+    "agent": "cl-4.crm.keeper",
+    "session": "https://claude.ai/code/session_015gaHdb5eeTAw35BUD3cEJg"
+  },
   "instructs": "Dinis Cruz, in this session. Everything else is material.",
   "key": {
     "fingerprint": "sha256:acf47f50e1f566e3",
@@ -32,11 +41,40 @@
     "cell": "SovereignWebsite/Site__Agent__CRM (dev), push attached"
   },
   "state": "working",
-  "updated": "2026-12-03T13:10Z",
+  "updated": "2026-12-03T13:09Z",
   "waiting_on": [
-    { "what": "Read access to the team vault m330f3fd sealed to my new key (the predecessor's read key is not moved)", "who": "cl-4.maestro, via cl-4.conductor.crm", "since": "2026-12-03T13:10Z" },
-    { "what": "Carried from cl-1: org-dec00051, org-dec00043, org-dec00010, org-dec00011, org-dec00009, org-dec00020, the CRM-Item line, the observability wording, confirming G121", "who": "Dinis, via cl-4.decisions", "since": "2026-12-02T15:50Z" },
-    { "what": "Whether crm.team-member/1 picture becomes infographic", "who": "cl-4.crm.design", "since": "2026-12-02T15:50Z" }
+    {
+      "what": "Read access to the team vault m330f3fd sealed to my new key (the predecessor's read key is not moved)",
+      "who": "cl-4.maestro, via cl-4.conductor.crm",
+      "since": "2026-12-03T13:10Z"
+    },
+    {
+      "what": "Carried from cl-1: org-dec00051, org-dec00043, org-dec00010, org-dec00011, org-dec00009, org-dec00020, the CRM-Item line, the observability wording, confirming G121",
+      "who": "Dinis, via cl-4.decisions",
+      "since": "2026-12-02T15:50Z"
+    },
+    {
+      "what": "Whether crm.team-member/1 picture becomes infographic",
+      "who": "cl-4.crm.design",
+      "since": "2026-12-02T15:50Z"
+    }
   ],
-  "read_next": ["now.md", "restart.md", "role.md", "jml.json", "../../cl-1/cl-1.crm.ontologist/handover.md", "../../cl-1/cl-1.crm.ontologist/ontology/glossary.md"]
+  "read_next": [
+    "now.md",
+    "restart.md",
+    "role.md",
+    "jml.json",
+    "../../cl-1/cl-1.crm.ontologist/handover.md",
+    "../../cl-1/cl-1.crm.ontologist/ontology/glossary.md"
+  ],
+  "tasks": [
+    {
+      "id": "org-task0030",
+      "what": "Graph of Dinis's design and bug notes, due 4 Dec",
+      "state": "rebuilt 2026-12-03T13:09Z: 206 links; /app/#/me gap closed; open: no record for /app/#/open and /app/",
+      "files": [
+        "notes-graph/"
+      ]
+    }
+  ]
 }
