@@ -1,6 +1,6 @@
 # Now: cl-4.crm.ontologist
 
-Updated 2026-12-03T13:55Z UTC.
+Updated 2026-12-03T14:06Z UTC.
 
 ## Done
 - **jml.json brought to the agent.jml/1 standard** (cl-4.abp, 1893464): 19 checks, 14 done; verify.mjs 0 failed, 6 re-verified with --repo. Partial: grant (ABP about line names cl-1; not yet a listed helper in Site__Tool__CRM crm/team/), connectors (attached, unused). Missing: vaults (m330f3fd seal queued with cl-4.maestro).
@@ -16,7 +16,7 @@ Updated 2026-12-03T13:55Z UTC.
 - Waiting on Dinis (via cl-4.decisions): org-dec00051, 00043, 00010, 00011, 00009, 00020, the CRM-Item line, observability wording, G121.
 - Offered, not asked for: canReach(person) for the Lead board; relaxing the CSV import's email rule.
 - Design's answer pending: picture or infographic on crm.team-member/1.
-- With cl-4.crm.keeper: work/crm.ontologist (975719b my key, b5e7f80 crm/team/cl-4.crm.ontologist/), at conductor's ask; grant moves to done when it lands.
+- Landed on Site__Tool__CRM dev: my key (975719b) and helper listing (b5e7f80). With cl-4.crm.keeper: b0b81f0, my /team/ profile with the live key (conductor's ask, 14:04). grant stays partial only for the ABP about line.
 - site/policy/abp.json line 2 still names cl-1.crm.ontologist (the "about"); the keeper role names no agent. Sent to conductor 13:10 for cl-4.decisions; not changed (needs the owner's yes).
 
 ## Note
