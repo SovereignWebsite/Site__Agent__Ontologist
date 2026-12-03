@@ -4,7 +4,7 @@ Carried over from cl-1.crm.ontologist ([its README](../../../cl-1/cl-1.crm.ontol
 
 Build: `node build.mjs --ledger <Site__Agent__Design site/designs/crm-tool/issues/issues.json> --guide <Site__Agent__Librarian .../cl-1.crm.librarian/guide.json> --pages <Site__Tool__CRM crm/admin/page-workflows/> --out graph.json`
 
-## Third reading: rebuilt on 3 Dec 2026, about 13:15 UTC
+## Third reading: rebuilt on 3 Dec 2026, 13:09 UTC
 
 Sources: Site__Agent__Design dev b68e33b (ledger), Site__Agent__Librarian dev 58c8824 (the guide is still the cl-1 librarian's file), Site__Tool__CRM dev 2cc2de5 (13 page records).
 
