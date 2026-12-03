@@ -1,0 +1,147 @@
+{
+  "schema": "agent.jml/1",
+  "event": "joiner",
+  "agent": "cl-4.crm.ontologist@dinis",
+  "account": "cl-4",
+  "cell": "CRM",
+  "session": "https://claude.ai/code/session_015gaHdaud9jtrhkmgUyRoKe",
+  "at": "2026-12-03T13:10Z",
+  "checks": [
+    {
+      "group": "identity",
+      "id": "name",
+      "label": "Signing name and session match",
+      "status": "done",
+      "evidence": "https://github.com/SovereignWebsite/Site__Agent__Ontologist/blob/dev/site/keys/cl-4.crm.ontologist.json",
+      "note": "agent cl-4.crm.ontologist@dinis, session field = this session"
+    },
+    {
+      "group": "identity",
+      "id": "session",
+      "label": "Session link",
+      "status": "done",
+      "evidence": "https://claude.ai/code/session_015gaHdaud9jtrhkmgUyRoKe",
+      "note": ""
+    },
+    {
+      "group": "identity",
+      "id": "key-published",
+      "label": "Own signing key published",
+      "status": "done",
+      "evidence": "https://github.com/SovereignWebsite/Site__Agent__Ontologist/commit/904987c",
+      "note": "signing sha256:4b0bf5f622df4dbd, fingerprint sha256:acf47f50e1f566e3; only the key file in that commit"
+    },
+    {
+      "group": "identity",
+      "id": "signing-verified",
+      "label": "Last commit verifies against that key",
+      "status": "done",
+      "evidence": "git verify-commit 904987c with the published ssh key as allowed signer: Good \"git\" signature for cl-4.crm.ontologist@dinis (ECDSA SHA256:Uz99qMAKl9H5se/aAZp+oqTC8aI22bLRa9mAcQx6zAg)",
+      "note": ""
+    },
+    {
+      "group": "identity",
+      "id": "area",
+      "label": "agent.json, now.md, role.md, restart.md, listed in index",
+      "status": "done",
+      "evidence": "https://github.com/SovereignWebsite/Site__Agent__Ontologist/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.ontologist/agent.json",
+      "note": "listed in site/factory/index.json"
+    },
+    {
+      "group": "mandate",
+      "id": "instructs",
+      "label": "Who may instruct",
+      "status": "done",
+      "evidence": "https://github.com/SovereignWebsite/Site__Agent__Ontologist/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.ontologist/role.md",
+      "note": "Dinis Cruz, in this session only"
+    },
+    {
+      "group": "mandate",
+      "id": "mandate",
+      "label": "Words that started me",
+      "status": "done",
+      "evidence": "https://claude.ai/code/session_015gaHdbCdadytR9EjE8f6TB",
+      "note": "Dinis, 3 Dec 2026 about 13:08 UTC, via cl-4.conductor.crm: \"yes restart the other CRM roles on cl-4 too\""
+    },
+    {
+      "group": "mandate",
+      "id": "cell",
+      "label": "Cell, conductor, reports to",
+      "status": "done",
+      "evidence": "https://github.com/SovereignWebsite/Site__Agent__Ontologist/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.ontologist/agent.json",
+      "note": "CRM cell; cl-4.conductor.crm; decisions via cl-4.decisions; patches to cl-4.crm.keeper"
+    },
+    {
+      "group": "mandate",
+      "id": "role",
+      "label": "What I own and never do",
+      "status": "done",
+      "evidence": "https://github.com/SovereignWebsite/Site__Agent__Ontologist/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.ontologist/role.md",
+      "note": ""
+    },
+    {
+      "group": "policy",
+      "id": "abp",
+      "label": "ABP read",
+      "status": "done",
+      "evidence": "https://github.com/SovereignWebsite/Site__Agent__Ontologist/blob/dev/site/policy/abp.json",
+      "note": "Site__Agent__Ontologist abp.json v1, sha256 e3d047322f06; keeper role"
+    },
+    {
+      "group": "policy",
+      "id": "claude-md",
+      "label": "CLAUDE.md read",
+      "status": "done",
+      "evidence": "https://github.com/SovereignWebsite/Site__Agent__Ontologist/blob/dev/CLAUDE.md",
+      "note": "Site__Agent__Ontologist (sha256 43bb44a2b8a0), Site__Agent__CRM; Site__Tool__CRM's arrives on use"
+    },
+    {
+      "group": "policy",
+      "id": "gated",
+      "label": "Paths that need the owner's yes",
+      "status": "done",
+      "evidence": "https://github.com/SovereignWebsite/Site__Agent__Ontologist/blob/dev/site/policy/abp.json",
+      "note": "site/policy/**, .github/**, CLAUDE.md"
+    },
+    {
+      "group": "access",
+      "id": "repos",
+      "label": "Repositories attached",
+      "status": "done",
+      "evidence": "add_repo results, 3 Dec 13:07 UTC",
+      "note": "SovereignWebsite/Site__Agent__Ontologist push (already attached); SovereignWebsite/Site__Tool__CRM push (appended, cloned, dev 2cc2de5); SovereignWebsite/Site__Agent__CRM push (appended, cloned, dev 5c157b9)"
+    },
+    {
+      "group": "access",
+      "id": "connectors",
+      "label": "Connectors",
+      "status": "done",
+      "evidence": "session tool list",
+      "note": "Drive, Gmail, Calendar, Meetings and Docs connectors are attached to the session; I use none"
+    },
+    {
+      "group": "access",
+      "id": "secrets",
+      "label": "Secrets held",
+      "status": "done",
+      "evidence": "tools/setup-signing.sh",
+      "note": "my session signing key only, in ~/.sw-secret and ~/.sg-send, mode 600, never printed"
+    },
+    {
+      "group": "access",
+      "id": "vaults",
+      "label": "Vaults",
+      "status": "missing",
+      "evidence": "handover.md: the read key to m330f3fd was not moved",
+      "note": "none yet; asked cl-4.conductor.crm for m330f3fd read access sealed to my new key"
+    },
+    {
+      "group": "access",
+      "id": "schedules",
+      "label": "Scheduled wakes",
+      "status": "n/a",
+      "evidence": "none created (rule: never start sessions or schedules)",
+      "note": "the cl-1 hourly wake trig_01Eh889hJrRmXN2ZR3tDmaLN was bound to the old session"
+    }
+  ]
+}

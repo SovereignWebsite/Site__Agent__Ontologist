@@ -14,9 +14,19 @@
               "agent_json": "/factory/dinis-cruz/cl-1/cl-1.crm.ontologist/agent.json"
             }
           ]
+        },
+        {
+          "account": "cl-4",
+          "agents": [
+            {
+              "agent": "cl-4.crm.ontologist@dinis",
+              "role": "crm.ontologist",
+              "agent_json": "/factory/dinis-cruz/cl-4/cl-4.crm.ontologist/agent.json"
+            }
+          ]
         }
       ]
     }
   ],
-  "updated": "2026-12-01T13:20Z"
+  "updated": "2026-12-03T13:10Z"
 }

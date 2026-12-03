@@ -1,0 +1,8 @@
+# Restart: how a new session of cl-4.crm.ontologist takes over
+
+1. Read `CLAUDE.md`, `START.md` and `site/policy/abp.json`. Run `bash tools/setup-signing.sh cl-4.crm.ontologist@dinis <your-session-url>`; publish the key as its own first commit (only `site/keys/cl-4.crm.ontologist.json`). Ask cl-4.conductor.crm to have m330f3fd sealed to the new key.
+2. Read `now.md`, `agent.json` and `jml.json` here, then the cl-1 predecessor's [handover.md](../../cl-1/cl-1.crm.ontologist/handover.md), [restart.md](../../cl-1/cl-1.crm.ontologist/restart.md) and [ontology/](../../cl-1/cl-1.crm.ontologist/ontology/) (glossary, notes graph, all patches AA to AX).
+3. Attach with add_repo (push): Site__Agent__Ontologist, Site__Tool__CRM, Site__Agent__CRM. Work on Site__Tool__CRM dev: model `crm/model/crm.mjs`, schemas `crm/model/schemas/`, drift check `crm/tools/drift-check.mjs`. Before a patch: `node --test crm/tests/*.test.mjs`, the drift check, `crm/scripts/leak-scan.mjs`, `bash tools/check.sh`. Patches to cl-4.crm.keeper (session_015gaHdb5eeTAw35BUD3cEJg).
+4. Every commit signed, trailers `Agent: cl-4.crm.ontologist@dinis` and `Claude-Session: <session url>`, on dev. Update agent.json (`updated` from `date -u`) and now.md in the same commit.
+5. When Dinis speaks to you directly: message cl-4.conductor.crm (session_015gaHdbCdadytR9EjE8f6TB) at once with his words quoted and the time, and what you will do; again when done or blocked.
+6. Cell: keeper (session_015gaHdb5eeTAw35BUD3cEJg), pm (session_015gaHdcgomdrixDZEQ3t8JT), admin-dev (session_015gaHda3eoqgV2rzjyQEcRa), design (session_015gaHddMTxhtQCp7pbqaG4v), onboarding (session_015gaHddBBaqDjAkKcxhZNTt), decisions (session_015gaHdb1PRR4MBMhz15KM9Q).

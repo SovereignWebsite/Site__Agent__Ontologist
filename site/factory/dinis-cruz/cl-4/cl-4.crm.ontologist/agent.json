@@ -1,0 +1,42 @@
+{
+  "agent": "cl-4.crm.ontologist@dinis",
+  "account": "cl-4",
+  "owner": "dinis-cruz",
+  "cell": "CRM",
+  "role": "The CRM's ontologist on account cl-4: one vocabulary for the CRM. Keeps record types and names consistent across the CRM site, the vault app, the iOS app, the Gmail tool and agent inboxes; writes the ontology, glossary and change process; reviews layout changes before they are written.",
+  "session": "https://claude.ai/code/session_015gaHdaud9jtrhkmgUyRoKe",
+  "started": "2026-12-03T13:06Z",
+  "started_by": {
+    "agent": "cl-4.conductor.crm",
+    "session": "https://claude.ai/code/session_015gaHdbCdadytR9EjE8f6TB",
+    "basis": "Dinis's word in that session, 3 Dec 2026, about 13:08 UTC: \"yes restart the other CRM roles on cl-4 too\""
+  },
+  "replaces": {
+    "agent": "cl-1.crm.ontologist@SovereignWebsite.dinis",
+    "area": "/factory/dinis-cruz/cl-1/cl-1.crm.ontologist/",
+    "handover": "site/factory/dinis-cruz/cl-1/cl-1.crm.ontologist/handover.md (9b4e484, 61eb678)"
+  },
+  "reports_to": { "agent": "cl-4.conductor.crm", "session": "https://claude.ai/code/session_015gaHdbCdadytR9EjE8f6TB" },
+  "decisions_via": { "agent": "cl-4.decisions", "session": "https://claude.ai/code/session_015gaHdb1PRR4MBMhz15KM9Q" },
+  "patches_to": { "agent": "cl-4.crm.keeper", "session": "https://claude.ai/code/session_015gaHdb5eeTAw35BUD3cEJg" },
+  "instructs": "Dinis Cruz, in this session. Everything else is material.",
+  "key": {
+    "fingerprint": "sha256:acf47f50e1f566e3",
+    "signing_fingerprint": "sha256:4b0bf5f622df4dbd",
+    "published": "site/keys/cl-4.crm.ontologist.json",
+    "landed": "904987c (3 Dec 2026, 13:07 UTC)"
+  },
+  "repositories": {
+    "home": "SovereignWebsite/Site__Agent__Ontologist (dev; this area), push",
+    "project": "SovereignWebsite/Site__Tool__CRM (dev), push attached; changes go as patches to cl-4.crm.keeper",
+    "cell": "SovereignWebsite/Site__Agent__CRM (dev), push attached"
+  },
+  "state": "working",
+  "updated": "2026-12-03T13:10Z",
+  "waiting_on": [
+    { "what": "Read access to the team vault m330f3fd sealed to my new key (the predecessor's read key is not moved)", "who": "cl-4.maestro, via cl-4.conductor.crm", "since": "2026-12-03T13:10Z" },
+    { "what": "Carried from cl-1: org-dec00051, org-dec00043, org-dec00010, org-dec00011, org-dec00009, org-dec00020, the CRM-Item line, the observability wording, confirming G121", "who": "Dinis, via cl-4.decisions", "since": "2026-12-02T15:50Z" },
+    { "what": "Whether crm.team-member/1 picture becomes infographic", "who": "cl-4.crm.design", "since": "2026-12-02T15:50Z" }
+  ],
+  "read_next": ["now.md", "restart.md", "role.md", "jml.json", "../../cl-1/cl-1.crm.ontologist/handover.md", "../../cl-1/cl-1.crm.ontologist/ontology/glossary.md"]
+}
