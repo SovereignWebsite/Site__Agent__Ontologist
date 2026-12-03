@@ -37,11 +37,11 @@
   },
   "repositories": {
     "home": "SovereignWebsite/Site__Agent__Ontologist (dev; this area), push",
-    "project": "SovereignWebsite/Site__Tool__CRM (dev), push attached; changes go as patches to cl-4.crm.keeper",
+    "project": "SovereignWebsite/Site__Tool__CRM (dev), push attached; helper on work/crm.ontologist; the keeper lands",
     "cell": "SovereignWebsite/Site__Agent__CRM (dev), push attached"
   },
   "state": "working",
-  "updated": "2026-12-03T13:53Z",
+  "updated": "2026-12-03T13:55Z",
   "waiting_on": [
     {
       "what": "Read access to the team vault m330f3fd sealed to my new key (the predecessor's read key is not moved)",
@@ -62,6 +62,11 @@
       "what": "Owner yes to rename the ABP about line from cl-1.crm.ontologist",
       "who": "Dinis, via cl-4.conductor.crm and cl-4.decisions",
       "since": "2026-12-03T13:10Z"
+    },
+    {
+      "what": "Land work/crm.ontologist (my key and crm/team/ helper listing) on Site__Tool__CRM dev",
+      "who": "cl-4.crm.keeper",
+      "since": "2026-12-03T13:55Z"
     }
   ],
   "read_next": [

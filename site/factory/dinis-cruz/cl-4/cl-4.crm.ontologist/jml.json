@@ -159,9 +159,10 @@
             "path": "site/policy/abp.json",
             "sha256": "e3d047322f0697b2"
           }
-        ]
+        ],
+        "url": "https://github.com/SovereignWebsite/Site__Tool__CRM/tree/work/crm.ontologist"
       },
-      "note": "Site__Agent__Ontologist: keeper (site/**, docs/**, README.md on dev; site/policy/**, .github/**, CLAUDE.md need the owner's yes), but the file's about line still names cl-1.crm.ontologist; sent to conductor 13:10 for cl-4.decisions. Site__Tool__CRM: helper, but not yet listed in crm/team/ (patches only, through cl-4.crm.keeper). Site__Agent__CRM: none, unidentified (I read it only)"
+      "note": "Site__Agent__Ontologist: keeper (site/**, docs/**, README.md on dev; site/policy/**, .github/**, CLAUDE.md need the owner's yes), but the file's about line still names cl-1.crm.ontologist; sent to conductor 13:10 for cl-4.decisions. Site__Tool__CRM: helper; listing sent to cl-4.crm.keeper as work/crm.ontologist (975719b key, b5e7f80 crm/team/cl-4.crm.ontologist/), not landed yet. Site__Agent__CRM: none, unidentified (I read it only)"
     },
     {
       "group": "policy",
