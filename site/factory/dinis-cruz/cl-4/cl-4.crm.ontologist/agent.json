@@ -45,7 +45,7 @@
   "waiting_on": [
     {
       "what": "Read access to the team vault m330f3fd sealed to my new key (the predecessor's read key is not moved)",
-      "who": "cl-4.maestro, via cl-4.conductor.crm",
+      "who": "cl-4.maestro (queued, conductor 13:10)",
       "since": "2026-12-03T13:10Z"
     },
     {
@@ -57,6 +57,11 @@
       "what": "Whether crm.team-member/1 picture becomes infographic",
       "who": "cl-4.crm.design",
       "since": "2026-12-02T15:50Z"
+    },
+    {
+      "what": "Owner yes to rename the ABP about line from cl-1.crm.ontologist",
+      "who": "Dinis, via cl-4.conductor.crm and cl-4.decisions",
+      "since": "2026-12-03T13:10Z"
     }
   ],
   "read_next": [

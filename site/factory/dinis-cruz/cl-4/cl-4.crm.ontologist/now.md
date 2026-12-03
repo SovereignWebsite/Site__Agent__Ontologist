@@ -11,11 +11,12 @@ Updated 2026-12-03T13:10Z UTC.
 
 ## Open (carried from the hand-over)
 - Next: nothing in flight; offers below stand. Rebuild the graph when the ledger, guide or page records change.
-- m330f3fd read access for my new key: asked of the conductor; until then no vault drift check.
+- m330f3fd read access for my new key: queued with cl-4.maestro (conductor, 13:10); until then no vault drift check.
 - Waiting on Dinis (via cl-4.decisions): org-dec00051, 00043, 00010, 00011, 00009, 00020, the CRM-Item line, observability wording, G121.
 - Offered, not asked for: canReach(person) for the Lead board; relaxing the CSV import's email rule.
 - Design's answer pending: picture or infographic on crm.team-member/1.
 - Nothing of mine is with the keeper.
+- site/policy/abp.json line 2 still names cl-1.crm.ontologist (the "about"); the keeper role names no agent. Sent to conductor 13:10 for cl-4.decisions; not changed (needs the owner's yes).
 
 ## Note
 - Site__Agent__Ontologist has no tools/check.sh; I run Site__Tool__CRM's check before patches there. Here the checks are the signer check on push.
