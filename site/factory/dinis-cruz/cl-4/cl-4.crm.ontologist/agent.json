@@ -41,7 +41,7 @@
     "cell": "SovereignWebsite/Site__Agent__CRM (dev), push attached"
   },
   "state": "working",
-  "updated": "2026-12-03T14:06Z",
+  "updated": "2026-12-03T16:58Z",
   "waiting_on": [
     {
       "what": "Read access to the team vault m330f3fd sealed to my new key (the predecessor's read key is not moved)",
@@ -62,11 +62,6 @@
       "what": "Owner yes to rename the ABP about line from cl-1.crm.ontologist",
       "who": "Dinis, via cl-4.conductor.crm and cl-4.decisions",
       "since": "2026-12-03T13:10Z"
-    },
-    {
-      "what": "Land b0b81f0 on work/crm.ontologist: my /team/ profile (site/data/team/cl-4.crm.ontologist.json); key and crm/team/ listing already landed (975719b, b5e7f80)",
-      "who": "cl-4.crm.keeper",
-      "since": "2026-12-03T14:06Z"
     }
   ],
   "read_next": [
