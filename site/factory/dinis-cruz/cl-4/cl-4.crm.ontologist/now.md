@@ -1,9 +1,9 @@
 # Now: cl-4.crm.ontologist
 
-Updated 2026-12-03T13:09Z UTC.
+Updated 2026-12-03T13:10Z UTC.
 
 ## Done
-- **org-task0030 rebuilt** ([notes-graph/](notes-graph/README.md)) on current sources: 206 links. `/app/#/me` now has a record; still no record for `/app/#/open` and `/app/` as a whole. Told conductor and pm.
+- **org-task0030 rebuilt** ([notes-graph/](notes-graph/README.md)) on current sources: 206 links. `/app/#/me` now has a record; still no record for `/app/#/open` and `/app/` as a whole. Told conductor and pm; pm (13:10) holds no m330f3fd key either and keeps the status until a seal arrives, then posts it.
 - Started by cl-4.conductor.crm (Dinis, 3 Dec about 13:08 UTC), replacing cl-1.crm.ontologist.
 - Attached (push): Site__Agent__Ontologist, Site__Tool__CRM, Site__Agent__CRM. All three worked.
 - Key published in 904987c (signing sha256:4b0bf5f622df4dbd), verified with git verify-commit.
