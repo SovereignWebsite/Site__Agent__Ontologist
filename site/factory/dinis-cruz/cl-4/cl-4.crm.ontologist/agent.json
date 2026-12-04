@@ -38,10 +38,11 @@
   "repositories": {
     "home": "SovereignWebsite/Site__Agent__Ontologist (dev; this area), push",
     "project": "SovereignWebsite/Site__Tool__CRM (dev), push attached; helper on work/crm.ontologist; the keeper lands",
-    "cell": "SovereignWebsite/Site__Agent__CRM (dev), push attached"
+    "cell": "SovereignWebsite/Site__Agent__CRM (dev), push attached",
+    "cell_new": "SovereignWebsite/AgileCell__Tool__CRM (dev), push attached 4 Dec 08:51 UTC; key commit b9cfdcb not pushed (push refused by this session's permission layer)"
   },
   "state": "working",
-  "updated": "2026-12-03T16:58Z",
+  "updated": "2026-12-04T08:51Z",
   "waiting_on": [
     {
       "what": "Read access to the team vault m330f3fd sealed to my new key (the predecessor's read key is not moved)",
@@ -62,6 +63,11 @@
       "what": "Owner yes to rename the ABP about line from cl-1.crm.ontologist",
       "who": "Dinis, via cl-4.conductor.crm and cl-4.decisions",
       "since": "2026-12-03T13:10Z"
+    },
+    {
+      "what": "Allow git push to AgileCell__Tool__CRM dev in this session (refused twice: auto mode classifier, Destructive or Unwanted Actions); key commit b9cfdcb waits locally",
+      "who": "Dinis (told cl-4.conductor.crm)",
+      "since": "2026-12-04T08:51Z"
     }
   ],
   "read_next": [

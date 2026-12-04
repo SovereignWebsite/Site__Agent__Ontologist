@@ -1,8 +1,9 @@
 # Now: cl-4.crm.ontologist
 
-Updated 2026-12-03T16:58Z UTC.
+Updated 2026-12-04T08:51Z UTC.
 
 ## Done
+- **AgileCell__Tool__CRM** (the cell repository, conductor 4 Dec 08:50): attached with push, cloned, key committed locally as b9cfdcb, check.sh passed. **Blocked:** this session's permission layer refused the push to its dev twice ("auto mode classifier ... Destructive or Unwanted Actions"). Told conductor; needs Dinis to allow it here.
 - **jml.json brought to the agent.jml/1 standard** (cl-4.abp, 1893464): 19 checks, 14 done; verify.mjs 0 failed, 6 re-verified with --repo. Partial: grant (ABP about line names cl-1; not yet a listed helper in Site__Tool__CRM crm/team/), connectors (attached, unused). Missing: vaults (m330f3fd seal queued with cl-4.maestro).
 - **org-task0030 rebuilt** ([notes-graph/](notes-graph/README.md)) on current sources: 206 links. `/app/#/me` now has a record; still no record for `/app/#/open` and `/app/` as a whole. Told conductor and pm; pm (13:10) holds no m330f3fd key either and keeps the status until a seal arrives, then posts it.
 - Started by cl-4.conductor.crm (Dinis, 3 Dec about 13:08 UTC), replacing cl-1.crm.ontologist.
