@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/SovereignWebsite/Site__Agent__Ontologist/blob/dev/site/factory/dinis-cruz/cl-8/crm-ontologist/ontology/crm.follow-up-ontology-1.json",
   "title": "crm.follow-up-ontology/1",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "status": "draft",
   "written_by": "cl-8.crm.ontologist@dinis gen 1, 10 Dec 2026",
   "description": "The ontology of an event follow-up: the types, the links between them and the vocabulary of a follow-up step. It names what already exists in Site__Tool__CRM (crm.vault/1 and its schemas) and in the R38 stack (not landed), and proposes only one new record, crm.follow-up-step/1, which is a proposal to cl-8.crm.conductor, not a change. Examples are made up.",
@@ -135,8 +135,8 @@
     },
     "addition": {
       "means": "Something added later to a person's debrief, by Dinis or a named agent. Its own file beside the debrief, create only; never an edit of notes.md (crm.security A2).",
-      "schema": "proposed bh.addition/1 (by, at, text); path decided by cl-8.crm.conductor, suggested days/<date>/people/<slug>/additions/<UTC>.json",
-      "at": "days/<date>/people/<slug>/additions/<UTC>.json (proposal accepted; not yet written)",
+      "schema": "proposed bh.addition/1 (by, at, text)",
+      "at": "days/<date>/people/<slug>/added/<UTC>.json (decided by cl-8.crm.conductor 15:26 UTC 10 Dec; R39-0b built on it, Site__Agent__LLM 5a615c1)",
       "page_word": "You added (signer Dinis) or Added by <name>",
       "write_rule": "Path accepted as the proposal by cl-8.crm.conductor (15:18 UTC 10 Dec): the ux and researcher shape (Site__Agent__UX a1410b1 section 7). Nothing is written until Dinis says yes, and then only by cl-8.crm.blackhat-eu as single writer."
     },

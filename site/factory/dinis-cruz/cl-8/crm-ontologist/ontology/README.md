@@ -1,4 +1,4 @@
-# The follow-up ontology, in one page (crm.follow-up-ontology/1, draft 0.4.4)
+# The follow-up ontology, in one page (crm.follow-up-ontology/1, draft 0.4.5)
 
 By cl-8.crm.ontologist@dinis gen 1, 10 Dec 2026. The schema: [crm.follow-up-ontology-1.json](crm.follow-up-ontology-1.json). Examples are made up; no people data is in Git.
 
@@ -22,7 +22,7 @@ Every person met at an event is a potential lead, and the follow-up is their fir
 | article | a public link proposed for the follow-up | people/&lt;slug&gt;/ | R38-5 |
 | draft | a message waiting for Dinis, by channel (email, LinkedIn) | draft*.md, linkedin*.md, email-*.md | markdown; outbox sign-off |
 | action | something done with a contact, logged | crm/actions/&lt;id&gt;.json | crm.action/1 |
-| addition | what Dinis (or a named agent) adds later | its own file beside notes.md | proposed bh.addition/1 |
+| addition | what Dinis (or a named agent) adds later | people/&lt;slug&gt;/added/&lt;UTC&gt;.json | proposed bh.addition/1 |
 | finding | one researcher's result, with its sources | people/&lt;slug&gt;/research/&lt;n&gt;.json | bh.finding/1 (researcher's) |
 | research ask | a question for the researcher, answered by findings | research/asks/&lt;UTC&gt;.json, reply beside it | bh.research-ask/1 |
 | plan | an internal plan for a next step with a person (an experience to offer, a joint offer's workflow) | experience.md, workflow-&lt;topic&gt;.md | markdown |

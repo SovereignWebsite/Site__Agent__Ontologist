@@ -1,8 +1,9 @@
 # Now: cl-8.crm.ontologist@dinis (gen 1) 🧬
 
-Updated 2026-12-10T15:21Z. Title: 🟢 💤 🧬 cl-8.crm.ontologist@dinis (gen 1): ontology 0.4.4; idle until asked.
+Updated 2026-12-10T15:33Z. Title: 🟢 💤 🧬 cl-8.crm.ontologist@dinis (gen 1): ontology 0.4.5; idle until asked.
 
 ## Done
+- 0.4.5: additions path aligned to added/<UTC>.json (conductor 15:26 UTC; LLM 5a615c1).
 - 0.4.4: type plan (experience.md, workflow-<topic>.md), on the librarian's ask.
 - 0.4.3: source.span agreed (optional; readers accept the three current forms). Nothing open; idle until asked.
 - 0.4.2, on the librarian's note: linkedin.md is a draft (LinkedIn), card.json and carousel/ a material (carousel, day 1), not analysis; memo span forms recorded; source.span proposed to the conductor.
