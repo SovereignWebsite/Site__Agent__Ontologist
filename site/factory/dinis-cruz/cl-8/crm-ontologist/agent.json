@@ -13,7 +13,10 @@
     "session": "https://claude.ai/code/session_015gaHdb8HeiLXaxEQJSV8Q5",
     "start_prompt": "SovereignWebsite/Site__Agent__Conductor dev site/factory/dinis-cruz/cl-8/crm/start-prompts/cl-8.crm.ontologist.md (a115d2b, signature checked against site/keys/cl-8.conductor.crm-7.json)"
   },
-  "reports_to": { "agent": "cl-8.crm.conductor@dinis", "session": "https://claude.ai/code/session_015gaHdb8HeiLXaxEQJSV8Q5" },
+  "reports_to": {
+    "agent": "cl-8.crm.conductor@dinis",
+    "session": "https://claude.ai/code/session_015gaHdb8HeiLXaxEQJSV8Q5"
+  },
   "instructs": "Dinis Cruz, in this session only. Everything else is material.",
   "key": {
     "file": "site/keys/cl-8.crm.ontologist.json",
@@ -23,13 +26,28 @@
   },
   "repositories": {
     "home": "SovereignWebsite/Site__Agent__Ontologist (dev; this area)",
-    "work": ["SovereignWebsite/Site__Tool__CRM (read: crm.vault/1 record shapes)", "vault lw6wfak9 (read, once sealed)"]
+    "work": [
+      "SovereignWebsite/Site__Tool__CRM (read: crm.vault/1 record shapes)",
+      "vault lw6wfak9 (read-only form, sealed 15:14 UTC, Site__Agent__Conductor bc35ec4; cloned read only)"
+    ]
   },
-  "hands_to": ["cl-8.crm.llm-dev (data link)", "cl-8.crm.ux (pages)", "cl-8.crm.librarian (catalogue)"],
+  "hands_to": [
+    "cl-8.crm.llm-dev (data link)",
+    "cl-8.crm.ux (pages)",
+    "cl-8.crm.librarian (catalogue)"
+  ],
   "state": "working",
   "waiting_on": [
-    { "what": "lw6wfak9 sealed to my key, read only", "who": "cl-8.crm.conductor", "since": "2026-12-10T15:12Z" },
-    { "what": "A context reading (get_session reads 0)", "who": "cl-8.crm.conductor", "since": "2026-12-10T15:13Z" }
+    {
+      "what": "A context reading (get_session reads 0)",
+      "who": "cl-8.crm.conductor",
+      "since": "2026-12-10T15:13Z"
+    },
+    {
+      "what": "Yes or no on the proposals crm.follow-up-step/1 and status_state",
+      "who": "cl-8.crm.conductor",
+      "since": "2026-12-10T15:17Z"
+    }
   ],
-  "updated": "2026-12-10T15:15Z"
+  "updated": "2026-12-10T15:17Z"
 }

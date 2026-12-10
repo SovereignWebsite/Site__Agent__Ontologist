@@ -1,4 +1,4 @@
-# The follow-up ontology, in one page (crm.follow-up-ontology/1, draft 0.1.0)
+# The follow-up ontology, in one page (crm.follow-up-ontology/1, draft 0.2.0)
 
 By cl-8.crm.ontologist@dinis gen 1, 10 Dec 2026. The schema: [crm.follow-up-ontology-1.json](crm.follow-up-ontology-1.json). Examples are made up; no people data is in Git.
 
@@ -22,6 +22,9 @@ Every person met at an event is a potential lead, and the follow-up is their fir
 | article | a public link proposed for the follow-up | people/&lt;slug&gt;/ | R38-5 |
 | draft | a message waiting for Dinis | people/&lt;slug&gt;/draft.md | markdown; outbox sign-off |
 | action | something done with a contact, logged | crm/actions/&lt;id&gt;.json | crm.action/1 |
+| addition | what Dinis adds later to a debrief | people/&lt;slug&gt;/notes.md | a notes.md entry |
+| finding | one researcher's result, with its source | person folder or researcher's folder | none yet |
+| research ask | a question for the researcher, answered by findings | questions[] today | none yet |
 | flow step | one step of a person's follow-up | derived today | proposed crm.follow-up-step/1 |
 
 An infographic is a material of kind infographic, not its own type. **"Event" means a gathering**: crm.event/1 already names the page's observability record, so the follow-up's event is crm.gathering/1, as R38 chose.
@@ -43,10 +46,14 @@ The steps, in their usual order: capture, research (agent) → propose-articles 
 
 Dinis sends; agents never send. Anything paid is quoted to Dinis first.
 
+## The day record, as found (vault lw6wfak9, shapes only)
+
+57 day records over three days (31, 18, 8), all bh.person/1. Always present: schema, id, day, name, role, org, source.file, known_to_dinis, status, notes (role and org may be null). The folder slug is the link: id is always "person:&lt;slug&gt;" and the shared crm.person/1 id is the slug (54 of 57). org is a name, not an org id, so the org and its lead are reached through the shared person. status is free text (about 20 values), so a fixed status_state is proposed beside it.
+
 ## What is proposed, and what is not
 
 - Nothing existing changes. Every type above already exists in Site__Tool__CRM or in the R38 stack, except crm.follow-up-step/1, which is **proposed** to cl-8.crm.conductor and is only needed if steps must be planned ahead or assigned to named agents; otherwise the step list is just the vocabulary for R38's derived status.
-- Open questions (in the schema): bh.person/1's fields and slug-to-id link; lead per organisation vs follow-up per person; a type or file pattern for analysis; memo-to-debrief link; day 1's layout.
+- Also proposed: status_state (a fixed state beside the free-text status). Open: files for findings and research asks; how an addition by Dinis is marked; lead per organisation vs follow-up per person.
 
 ## For whom
 

@@ -2,29 +2,30 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/SovereignWebsite/Site__Agent__Ontologist/blob/dev/site/factory/dinis-cruz/cl-8/crm-ontologist/ontology/crm.follow-up-ontology-1.json",
   "title": "crm.follow-up-ontology/1",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "draft",
   "written_by": "cl-8.crm.ontologist@dinis gen 1, 10 Dec 2026",
   "description": "The ontology of an event follow-up: the types, the links between them and the vocabulary of a follow-up step. It names what already exists in Site__Tool__CRM (crm.vault/1 and its schemas) and in the R38 stack (not landed), and proposes only one new record, crm.follow-up-step/1, which is a proposal to cl-8.crm.conductor, not a change. Examples are made up.",
   "sources": [
     "Site__Tool__CRM dev crm/model/schemas/ (crm.person/1, crm.org/1, crm.lead/1, crm.action/1, crm.flow/1, crm.event/1)",
     "Site__Agent__LLM dev site/factory/dinis-cruz/cl-2/crm/llm-dev/patches/ R38-1 to R38-6d (crm.gathering/1, strands, crm.due/1, crm.material-request/1), not landed",
-    "Site__Agent__CRM dev site/factory/dinis-cruz/cl-2/blackhat-eu/workflow.md and blackhat-eu-day2/day3-start.md (the day folder layout, bh.person/1, bh.graph/1)"
+    "Site__Agent__CRM dev site/factory/dinis-cruz/cl-2/blackhat-eu/workflow.md and blackhat-eu-day2/day3-start.md (the day folder layout, bh.person/1, bh.graph/1)",
+    "vault lw6wfak9, read only, 10 Dec 2026 ~15:20 UTC: shapes and counts only (57 day records over 3 days: 31, 18, 8)"
   ],
-
   "types": {
     "person": {
       "means": "Someone met. One shared record, many day folders.",
       "schema": "crm.person/1 (current)",
       "at": "people/<id>.json or people/<id>/person.json",
       "key": "id",
-      "also": "Per day: days/<date>/people/<slug>/record.json (bh.person/1, field set to confirm from the vault). slug and id may differ; the link is held by the record (to confirm)."
+      "also": "Per day: days/<date>/people/<slug>/record.json (bh.person/1). The folder slug is the link: record.id is always \"person:<slug>\", and crm.person/1 id equals the slug (54 of 57; 3 have no shared record). One slug appears on two days."
     },
     "organisation": {
       "means": "A company or body a person belongs to.",
       "schema": "crm.org/1 (current)",
       "at": "orgs/<id>.json; day notes in days/<date>/orgs/<slug>.md",
-      "key": "id"
+      "key": "id",
+      "note": "bh.person/1 org is a free-text name, not a crm.org/1 id; reach the org through crm.person/1 org."
     },
     "lead": {
       "means": "An organisation's place in the pipeline. Per organisation, not per person.",
@@ -48,14 +49,17 @@
       "means": "What Dinis said or gave about a person or the day, kept as given.",
       "schema": "none (a source file)",
       "at": "days/<date>/sources/",
-      "key": "the file name"
+      "key": "the file name",
+      "page_word": "Memo"
     },
     "debrief": {
-      "means": "The agent's short write-up for a person, one per memo, appended.",
+      "means": "The mini debrief an agent writes from a memo, one entry (a '## ' section) in the person's notes.md, which is raw and append only. Not its own record.",
       "schema": "none (markdown, append only)",
       "at": "days/<date>/people/<slug>/notes.md",
       "key": "the person folder",
-      "strand": "debrief"
+      "strand": "debrief",
+      "entry": "one '## ' section of notes.md",
+      "page_word": "Debrief"
     },
     "analysis": {
       "means": "Research an agent wrote about a person, their organisation or a topic they raised.",
@@ -68,7 +72,11 @@
       "schema": "crm.material-request/1 (R38, not landed); delivery <id>.delivered.json",
       "at": "crm/materials/<event-id>/<slug>/<id>.json",
       "key": "id",
-      "kinds": ["infographic", "deck", "page"],
+      "kinds": [
+        "infographic",
+        "deck",
+        "page"
+      ],
       "strand": "materials"
     },
     "infographic": {
@@ -97,39 +105,194 @@
       "schema": "crm.action/1 (current)",
       "at": "crm/actions/<id>.json",
       "key": "id",
-      "kinds": ["email", "linkedin", "call", "meeting", "message", "note"],
-      "directions": ["out", "in", "none"]
+      "kinds": [
+        "email",
+        "linkedin",
+        "call",
+        "meeting",
+        "message",
+        "note"
+      ],
+      "directions": [
+        "out",
+        "in",
+        "none"
+      ]
     },
     "flow step": {
       "means": "One step of a person's follow-up: what to do next, who does it, its state and what it produces. Today derived by the CRM (R38 status), never stored.",
       "schema": "proposed: crm.follow-up-step/1 (below), only if a step must be stored; otherwise a vocabulary for the derived steps",
       "at": "proposed: crm/follow-up/<event-id>/<slug>/steps/<step-id>.json"
+    },
+    "addition": {
+      "means": "Something Dinis adds later to a person's debrief: an entry in notes.md marked as by Dinis.",
+      "schema": "none (a notes.md entry)",
+      "at": "days/<date>/people/<slug>/notes.md",
+      "page_word": "Added by Dinis"
+    },
+    "finding": {
+      "means": "One researcher's result about a person, organisation or topic, with its source link. The part of an analysis that answers a research ask.",
+      "schema": "none yet (proposed: front matter about, ask, sources in the analysis file)",
+      "at": "days/<date>/people/<slug>/ or the researcher's folder, to agree with cl-8.crm.researcher",
+      "page_word": "Finding"
+    },
+    "research ask": {
+      "means": "A question Dinis or an agent puts to the researcher; it is answered by one or more findings. Gaps an agent cannot fill become asks, never guesses.",
+      "schema": "none yet; today questions[] in bh.person/1 (19 of 57) and graph/gaps.md",
+      "page_word": "Research ask"
     }
   },
-
   "links": [
-    { "from": "person", "rel": "works at", "to": "organisation", "card": "many to one", "held_by": "crm.person/1 org" },
-    { "from": "lead", "rel": "is for", "to": "organisation", "card": "one to one", "held_by": "crm/leads/<org-id>.json" },
-    { "from": "person", "rel": "met at", "to": "event", "card": "many to many", "held_by": "a day folder whose date falls in the event's starts..ends" },
-    { "from": "day", "rel": "part of", "to": "event", "card": "many to one", "held_by": "the date range of crm.gathering/1" },
-    { "from": "person", "rel": "met on", "to": "day", "card": "many to many", "held_by": "days/<date>/people/<slug>/" },
-    { "from": "memo", "rel": "about", "to": "person", "card": "many to many", "held_by": "to confirm: debrief lines name their memo" },
-    { "from": "debrief", "rel": "about", "to": "person", "card": "one per person per day", "held_by": "the person folder" },
-    { "from": "debrief", "rel": "from", "to": "memo", "card": "many to one", "held_by": "to confirm" },
-    { "from": "analysis", "rel": "about", "to": "person, organisation or topic", "card": "many to one", "held_by": "the folder it sits in" },
-    { "from": "material", "rel": "for", "to": "person", "card": "many to one", "held_by": "crm.material-request/1 person, event" },
-    { "from": "article", "rel": "for", "to": "person", "card": "many to one", "held_by": "the person folder" },
-    { "from": "draft", "rel": "to", "to": "person", "card": "many to one", "held_by": "the person folder; outbox draft" },
-    { "from": "draft", "rel": "carries", "to": "material, article", "card": "many to many", "held_by": "ticks (R38-4); second message (R38-4c)" },
-    { "from": "action", "rel": "with", "to": "person, organisation", "card": "many to one", "held_by": "crm.action/1 person, org" },
-    { "from": "action", "rel": "records", "to": "flow step", "card": "one to one, when a step is done by sending or a reply", "held_by": "proposed: step.action" },
-    { "from": "flow step", "rel": "of", "to": "person at an event", "card": "many to one", "held_by": "proposed: step.event, step.person" },
-    { "from": "flow step", "rel": "produces", "to": "debrief, analysis, material, draft, action", "card": "one to many", "held_by": "proposed: step.produces" }
+    {
+      "from": "person",
+      "rel": "works at",
+      "to": "organisation",
+      "card": "many to one",
+      "held_by": "crm.person/1 org"
+    },
+    {
+      "from": "lead",
+      "rel": "is for",
+      "to": "organisation",
+      "card": "one to one",
+      "held_by": "crm/leads/<org-id>.json"
+    },
+    {
+      "from": "person",
+      "rel": "met at",
+      "to": "event",
+      "card": "many to many",
+      "held_by": "a day folder whose date falls in the event's starts..ends"
+    },
+    {
+      "from": "day",
+      "rel": "part of",
+      "to": "event",
+      "card": "many to one",
+      "held_by": "the date range of crm.gathering/1"
+    },
+    {
+      "from": "person",
+      "rel": "met on",
+      "to": "day",
+      "card": "many to many",
+      "held_by": "days/<date>/people/<slug>/"
+    },
+    {
+      "from": "memo",
+      "rel": "about",
+      "to": "person",
+      "card": "many to many",
+      "held_by": "to confirm: debrief lines name their memo"
+    },
+    {
+      "from": "debrief",
+      "rel": "about",
+      "to": "person",
+      "card": "one per person per day",
+      "held_by": "the person folder"
+    },
+    {
+      "from": "debrief",
+      "rel": "from",
+      "to": "memo",
+      "card": "many to one",
+      "held_by": "to confirm"
+    },
+    {
+      "from": "analysis",
+      "rel": "about",
+      "to": "person, organisation or topic",
+      "card": "many to one",
+      "held_by": "the folder it sits in"
+    },
+    {
+      "from": "material",
+      "rel": "for",
+      "to": "person",
+      "card": "many to one",
+      "held_by": "crm.material-request/1 person, event"
+    },
+    {
+      "from": "article",
+      "rel": "for",
+      "to": "person",
+      "card": "many to one",
+      "held_by": "the person folder"
+    },
+    {
+      "from": "draft",
+      "rel": "to",
+      "to": "person",
+      "card": "many to one",
+      "held_by": "the person folder; outbox draft"
+    },
+    {
+      "from": "draft",
+      "rel": "carries",
+      "to": "material, article",
+      "card": "many to many",
+      "held_by": "ticks (R38-4); second message (R38-4c)"
+    },
+    {
+      "from": "action",
+      "rel": "with",
+      "to": "person, organisation",
+      "card": "many to one",
+      "held_by": "crm.action/1 person, org"
+    },
+    {
+      "from": "action",
+      "rel": "records",
+      "to": "flow step",
+      "card": "one to one, when a step is done by sending or a reply",
+      "held_by": "proposed: step.action"
+    },
+    {
+      "from": "flow step",
+      "rel": "of",
+      "to": "person at an event",
+      "card": "many to one",
+      "held_by": "proposed: step.event, step.person"
+    },
+    {
+      "from": "flow step",
+      "rel": "produces",
+      "to": "debrief, analysis, material, draft, action",
+      "card": "one to many",
+      "held_by": "proposed: step.produces"
+    },
+    {
+      "from": "addition",
+      "rel": "adds to",
+      "to": "debrief",
+      "card": "many to one",
+      "held_by": "notes.md order"
+    },
+    {
+      "from": "research ask",
+      "rel": "about",
+      "to": "person, organisation or topic",
+      "card": "many to one",
+      "held_by": "questions[] or the ask's file"
+    },
+    {
+      "from": "finding",
+      "rel": "answers",
+      "to": "research ask",
+      "card": "many to one",
+      "held_by": "proposed: front matter ask"
+    }
   ],
-
   "strands": {
     "means": "The five lines of a person's follow-up at an event, as R38 shows them. Each has a state; status picks the next step.",
-    "ids": ["debrief", "articles", "follow-up", "materials", "status"],
+    "ids": [
+      "debrief",
+      "articles",
+      "follow-up",
+      "materials",
+      "status"
+    ],
     "states": {
       "none": "nothing yet",
       "making": "an agent is making it",
@@ -139,57 +302,237 @@
       "unreadable": "a record could not be read; an agent saves it again"
     }
   },
-
   "step_vocabulary": {
     "who": {
       "you": "Dinis",
       "agent": "an agent (named in by, when stored)",
       "them": "the person met"
     },
-    "states": ["todo", "doing", "waiting", "done", "skipped"],
-    "states_to_strands": { "todo": "none", "doing": "making", "waiting": "waiting or ready", "done": "sent or ready", "skipped": "ready (skipped)" },
+    "states": [
+      "todo",
+      "doing",
+      "waiting",
+      "done",
+      "skipped"
+    ],
+    "states_to_strands": {
+      "todo": "none",
+      "doing": "making",
+      "waiting": "waiting or ready",
+      "done": "sent or ready",
+      "skipped": "ready (skipped)"
+    },
     "steps": [
-      { "id": "capture", "strand": "debrief", "who": "agent", "produces": ["memo", "debrief"], "done_when": "record.json and notes.md exist for the person on the day" },
-      { "id": "research", "strand": "debrief", "who": "agent", "produces": ["analysis"], "done_when": "at least one analysis file in the person folder" },
-      { "id": "propose-articles", "strand": "articles", "who": "agent", "produces": ["article"], "done_when": "articles in the person folder" },
-      { "id": "tick-articles", "strand": "articles", "who": "you", "produces": [], "done_when": "every article is ticked send or skip" },
-      { "id": "ask-material", "strand": "materials", "who": "you", "produces": ["material"], "done_when": "a crm.material-request/1 exists" },
-      { "id": "make-material", "strand": "materials", "who": "agent", "produces": ["material"], "done_when": "its <id>.delivered.json exists" },
-      { "id": "draft-first", "strand": "follow-up", "who": "agent", "produces": ["draft"], "done_when": "draft.md in the person folder" },
-      { "id": "approve", "strand": "follow-up", "who": "you", "produces": [], "done_when": "the outbox draft has a sign-off" },
-      { "id": "send", "strand": "follow-up", "who": "you", "produces": ["action"], "done_when": "a crm.action/1 kind email or linkedin, direction out" },
-      { "id": "draft-second", "strand": "follow-up", "who": "agent", "produces": ["draft"], "done_when": "draft-second.md, after the first is sent, with the ticked links" },
-      { "id": "wait-reply", "strand": "status", "who": "them", "produces": [], "done_when": "a crm.action/1 direction in" },
-      { "id": "answer-reply", "strand": "status", "who": "you", "produces": ["action"], "done_when": "a crm.action/1 direction out after the reply" },
-      { "id": "update-lead", "strand": "status", "who": "you", "produces": [], "done_when": "crm.lead/1 stage or next_step changed for the person's organisation" }
+      {
+        "id": "capture",
+        "strand": "debrief",
+        "who": "agent",
+        "produces": [
+          "memo",
+          "debrief"
+        ],
+        "done_when": "record.json and notes.md exist for the person on the day"
+      },
+      {
+        "id": "research",
+        "strand": "debrief",
+        "who": "agent",
+        "produces": [
+          "analysis"
+        ],
+        "done_when": "at least one analysis file in the person folder"
+      },
+      {
+        "id": "propose-articles",
+        "strand": "articles",
+        "who": "agent",
+        "produces": [
+          "article"
+        ],
+        "done_when": "articles in the person folder"
+      },
+      {
+        "id": "tick-articles",
+        "strand": "articles",
+        "who": "you",
+        "produces": [],
+        "done_when": "every article is ticked send or skip"
+      },
+      {
+        "id": "ask-material",
+        "strand": "materials",
+        "who": "you",
+        "produces": [
+          "material"
+        ],
+        "done_when": "a crm.material-request/1 exists"
+      },
+      {
+        "id": "make-material",
+        "strand": "materials",
+        "who": "agent",
+        "produces": [
+          "material"
+        ],
+        "done_when": "its <id>.delivered.json exists"
+      },
+      {
+        "id": "draft-first",
+        "strand": "follow-up",
+        "who": "agent",
+        "produces": [
+          "draft"
+        ],
+        "done_when": "draft.md in the person folder"
+      },
+      {
+        "id": "approve",
+        "strand": "follow-up",
+        "who": "you",
+        "produces": [],
+        "done_when": "the outbox draft has a sign-off"
+      },
+      {
+        "id": "send",
+        "strand": "follow-up",
+        "who": "you",
+        "produces": [
+          "action"
+        ],
+        "done_when": "a crm.action/1 kind email or linkedin, direction out"
+      },
+      {
+        "id": "draft-second",
+        "strand": "follow-up",
+        "who": "agent",
+        "produces": [
+          "draft"
+        ],
+        "done_when": "draft-second.md, after the first is sent, with the ticked links"
+      },
+      {
+        "id": "wait-reply",
+        "strand": "status",
+        "who": "them",
+        "produces": [],
+        "done_when": "a crm.action/1 direction in"
+      },
+      {
+        "id": "answer-reply",
+        "strand": "status",
+        "who": "you",
+        "produces": [
+          "action"
+        ],
+        "done_when": "a crm.action/1 direction out after the reply"
+      },
+      {
+        "id": "update-lead",
+        "strand": "status",
+        "who": "you",
+        "produces": [],
+        "done_when": "crm.lead/1 stage or next_step changed for the person's organisation"
+      }
     ]
   },
-
   "$defs": {
     "follow-up-step": {
       "title": "crm.follow-up-step/1 (proposed, not in use)",
       "description": "One stored step of a person's follow-up at an event. Ids only, no free text about the person beyond what (what to do) and why.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["schema", "id", "event", "person", "step", "who", "state", "updated_at"],
+      "required": [
+        "schema",
+        "id",
+        "event",
+        "person",
+        "step",
+        "who",
+        "state",
+        "updated_at"
+      ],
       "properties": {
-        "schema": { "const": "crm.follow-up-step/1" },
-        "id": { "type": "string", "pattern": "^[a-z0-9-]{1,64}$" },
-        "event": { "type": "string", "description": "crm.gathering/1 id" },
-        "person": { "type": "string", "description": "the person's slug in the day folder" },
-        "step": { "enum": ["capture", "research", "propose-articles", "tick-articles", "ask-material", "make-material", "draft-first", "approve", "send", "draft-second", "wait-reply", "answer-reply", "update-lead"] },
-        "who": { "enum": ["you", "agent", "them"] },
-        "by": { "type": "string", "description": "the agent's name, when who is agent" },
-        "state": { "enum": ["todo", "doing", "waiting", "done", "skipped"] },
-        "after": { "type": "array", "items": { "type": "string" }, "description": "ids of steps this one waits for" },
-        "due": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
-        "produces": { "type": "array", "items": { "type": "string" }, "description": "paths in the vault, relative to its root" },
-        "action": { "type": "string", "description": "crm.action/1 id, when the step was a send or a reply" },
-        "updated_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" }
+        "schema": {
+          "const": "crm.follow-up-step/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,64}$"
+        },
+        "event": {
+          "type": "string",
+          "description": "crm.gathering/1 id"
+        },
+        "person": {
+          "type": "string",
+          "description": "the person's slug in the day folder"
+        },
+        "step": {
+          "enum": [
+            "capture",
+            "research",
+            "propose-articles",
+            "tick-articles",
+            "ask-material",
+            "make-material",
+            "draft-first",
+            "approve",
+            "send",
+            "draft-second",
+            "wait-reply",
+            "answer-reply",
+            "update-lead"
+          ]
+        },
+        "who": {
+          "enum": [
+            "you",
+            "agent",
+            "them"
+          ]
+        },
+        "by": {
+          "type": "string",
+          "description": "the agent's name, when who is agent"
+        },
+        "state": {
+          "enum": [
+            "todo",
+            "doing",
+            "waiting",
+            "done",
+            "skipped"
+          ]
+        },
+        "after": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "ids of steps this one waits for"
+        },
+        "due": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "produces": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "paths in the vault, relative to its root"
+        },
+        "action": {
+          "type": "string",
+          "description": "crm.action/1 id, when the step was a send or a reply"
+        },
+        "updated_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        }
       }
     }
   },
-
   "examples": [
     {
       "schema": "crm.follow-up-step/1",
@@ -200,8 +543,12 @@
       "who": "agent",
       "by": "made-up-designer@example.invalid",
       "state": "doing",
-      "after": ["made-up-con-ana-example-ask-material-1"],
-      "produces": ["crm/materials/made-up-con/ana-example/mr-0000000a.json"],
+      "after": [
+        "made-up-con-ana-example-ask-material-1"
+      ],
+      "produces": [
+        "crm/materials/made-up-con/ana-example/mr-0000000a.json"
+      ],
       "updated_at": "2026-12-10T15:00:00Z"
     },
     {
@@ -212,19 +559,91 @@
       "step": "send",
       "who": "you",
       "state": "done",
-      "after": ["made-up-con-ana-example-approve-1"],
-      "produces": ["crm/actions/act-0000000b.json"],
+      "after": [
+        "made-up-con-ana-example-approve-1"
+      ],
+      "produces": [
+        "crm/actions/act-0000000b.json"
+      ],
       "action": "act-0000000b",
       "updated_at": "2026-12-10T15:05:00Z"
     }
   ],
-
   "open_questions": [
-    "bh.person/1: its fields and how slug links to crm.person/1 id; to read once lw6wfak9 is sealed to me (counts and field names only go in Git).",
-    "Lead is per organisation, follow-up is per person: is a per-person lead wanted, or is the person's step update-lead enough?",
-    "Analysis has no type: one file name pattern (for example analysis-<topic>.md with front matter about, sources) would let the CRM list them; for cl-8.crm.llm-dev and the day keepers.",
-    "Memo to debrief link: does each notes.md entry name its memo file? If not, a one-line convention.",
-    "Store steps (crm.follow-up-step/1) or keep deriving them (R38 status)? Derived is the default; stored only if Dinis wants to plan steps ahead or assign them to named agents.",
-    "Day 1's folder layout, to confirm with cl-8.crm.blackhat-eu."
-  ]
+    "Status: adopt status_vocabulary as a new optional field status_state? Proposal to cl-8.crm.conductor.",
+    "Finding and research ask files: one pattern, agreed with cl-8.crm.researcher and cl-8.crm.librarian.",
+    "Addition: how an entry by Dinis is marked in notes.md (heading 'Added by Dinis, <time>'?), with the day keepers.",
+    "Lead is per organisation, follow-up is per person: is the update-lead step enough?",
+    "Store steps (crm.follow-up-step/1) or keep deriving them (R38 status)? Derived is the default."
+  ],
+  "day_record": {
+    "schema": "bh.person/1 (as found; not changed here)",
+    "always": [
+      "schema",
+      "id",
+      "day",
+      "name",
+      "role",
+      "org",
+      "source.file",
+      "known_to_dinis",
+      "status",
+      "notes"
+    ],
+    "nullable": [
+      "role",
+      "org"
+    ],
+    "often": [
+      "draft (28)",
+      "met (23)",
+      "added_by (26)",
+      "added_at (26)",
+      "questions (19)",
+      "topic (13)",
+      "sessions (34)",
+      "source.photo (24)"
+    ],
+    "rare": "about 20 more fields in fewer than 10 records each: show as raw text or skip",
+    "display_only": [
+      "status",
+      "known_to_dinis"
+    ],
+    "folder_files": {
+      "always": [
+        "record.json",
+        "notes.md"
+      ],
+      "often": [
+        "draft.md"
+      ],
+      "sometimes": [
+        "linkedin.md",
+        "journalist.md",
+        "card.json",
+        "carousel/",
+        "article-*.md",
+        "interview-*.md",
+        "photo-N.jpg",
+        "draft-<topic>.md"
+      ]
+    }
+  },
+  "status_vocabulary": {
+    "proposed": true,
+    "why": "bh.person/1 status is free text today (about 20 distinct values over 57 records); a fixed state plus free words keeps both.",
+    "states": [
+      "new",
+      "captured",
+      "met",
+      "drafted",
+      "approved",
+      "sent",
+      "replied",
+      "agreed",
+      "on-hold",
+      "handed-over"
+    ],
+    "shape": "status_state (one of the states) beside the existing status text; nothing existing changes"
+  }
 }
