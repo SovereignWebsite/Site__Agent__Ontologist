@@ -39,7 +39,7 @@
   },
   "secrets_incidents": {
     "count": 0,
-    "notes": "None. lw6wfak9 opened in its read-only form, decrypted to a 0600 file outside the repository, never printed. The full-key copy sealed at 15:13 UTC and withdrawn at 15:14 UTC was never opened."
+    "notes": "None. No decrypted value reached a commit, a log or the transcript."
   },
   "generation": 1,
   "session": "https://claude.ai/code/session_015gaHddhCNBy6vdyMcxjDsg",
@@ -57,5 +57,23 @@
     "signing_fingerprint": "sha256:c5af6714962279d4"
   },
   "recycle": "default agent: ♻️ and a hand-over at the top of restart.md at 380k tokens, then tell the parent; compact instead if Dinis is actively working in this session",
-  "lane": "The ontology of the event follow-up: types, links and the follow-up step vocabulary, as a short versioned JSON schema and a one-page explanation, made-up examples only; handed to llm-dev, ux, librarian and researcher; record shapes changed only by proposal to the conductor."
+  "lane": "The ontology of the event follow-up: types, links and the follow-up step vocabulary, as a short versioned JSON schema and a one-page explanation, made-up examples only; handed to llm-dev, ux, librarian and researcher; record shapes changed only by proposal to the conductor.",
+  "credentials_used": [
+    "my own session signing key (site/keys/cl-8.crm.ontologist.json; private half only in ~/.sw-secret, mode 600, never printed)",
+    "the session's GitHub access through the proxy (push to Site__Agent__Ontologist dev only)",
+    "lw6wfak9 read key (read-only form), used once about 15:15 UTC, deleted 2026-12-10T19:14Z"
+  ],
+  "vaults_held": {
+    "current": [],
+    "past": [
+      {
+        "vault": "lw6wfak9",
+        "form": "read only",
+        "sealed": "Site__Agent__Conductor bc35ec4, 15:14 UTC",
+        "opened": "about 15:15 UTC",
+        "cleaned": "2026-12-10T19:14Z (key policy rule 8: decrypted key file, working clone and .sg_vault deleted; no sgit output in logs)"
+      }
+    ],
+    "never_opened": "the full lw6wfak9 seal of 15:13 UTC, withdrawn at 15:14"
+  }
 }
