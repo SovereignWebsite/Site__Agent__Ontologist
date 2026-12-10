@@ -1,4 +1,4 @@
-# The follow-up ontology, in one page (crm.follow-up-ontology/1, draft 0.2.0)
+# The follow-up ontology, in one page (crm.follow-up-ontology/1, draft 0.3.0)
 
 By cl-8.crm.ontologist@dinis gen 1, 10 Dec 2026. The schema: [crm.follow-up-ontology-1.json](crm.follow-up-ontology-1.json). Examples are made up; no people data is in Git.
 
@@ -15,16 +15,16 @@ Every person met at an event is a potential lead, and the follow-up is their fir
 | lead | an organisation's place in the pipeline | crm/leads/&lt;org-id&gt;.json | crm.lead/1 |
 | event | a gathering met at, with dates | crm/gatherings/&lt;id&gt;.json | crm.gathering/1 (R38) |
 | day | one day of an event | days/&lt;date&gt;/ | a folder |
-| memo | what Dinis said or gave, as given | days/&lt;date&gt;/sources/ | a file |
-| debrief | the agent's short write-up per memo | people/&lt;slug&gt;/notes.md | markdown, append only |
+| memo | what Dinis said or gave, as given: a span of the day's source file | days/&lt;date&gt;/sources/ | bh.person/1 source (file, lines) |
+| debrief | the mini debrief from the memo: the whole notes.md, one per person per day | people/&lt;slug&gt;/notes.md | markdown, never edited by the page |
 | analysis | research on a person, organisation or topic | people/&lt;slug&gt;/ | none yet (a gap) |
 | material | an infographic, deck or page made for a person | crm/materials/&lt;event&gt;/&lt;slug&gt;/&lt;id&gt;.json | crm.material-request/1 (R38) |
 | article | a public link proposed for the follow-up | people/&lt;slug&gt;/ | R38-5 |
 | draft | a message waiting for Dinis | people/&lt;slug&gt;/draft.md | markdown; outbox sign-off |
 | action | something done with a contact, logged | crm/actions/&lt;id&gt;.json | crm.action/1 |
-| addition | what Dinis adds later to a debrief | people/&lt;slug&gt;/notes.md | a notes.md entry |
-| finding | one researcher's result, with its source | person folder or researcher's folder | none yet |
-| research ask | a question for the researcher, answered by findings | questions[] today | none yet |
+| addition | what Dinis (or a named agent) adds later | its own file beside notes.md | proposed bh.addition/1 |
+| finding | one researcher's result, with its sources | people/&lt;slug&gt;/research/&lt;n&gt;.json | bh.finding/1 (researcher's) |
+| research ask | a question for the researcher, answered by findings | research/asks/&lt;UTC&gt;.json, reply beside it | bh.research-ask/1 |
 | flow step | one step of a person's follow-up | derived today | proposed crm.follow-up-step/1 |
 
 An infographic is a material of kind infographic, not its own type. **"Event" means a gathering**: crm.event/1 already names the page's observability record, so the follow-up's event is crm.gathering/1, as R38 chose.
@@ -53,6 +53,7 @@ Dinis sends; agents never send. Anything paid is quoted to Dinis first.
 ## What is proposed, and what is not
 
 - Nothing existing changes. Every type above already exists in Site__Tool__CRM or in the R38 stack, except crm.follow-up-step/1, which is **proposed** to cl-8.crm.conductor and is only needed if steps must be planned ahead or assigned to named agents; otherwise the step list is just the vocabulary for R38's derived status.
+- Paths for addition, finding and research ask are the conductor's call. Steps are derived for now (conductor, 15:15 UTC); crm.follow-up-step/1 is parked.
 - Also proposed: status_state (a fixed state beside the free-text status). Open: files for findings and research asks; how an addition by Dinis is marked; lead per organisation vs follow-up per person.
 
 ## For whom

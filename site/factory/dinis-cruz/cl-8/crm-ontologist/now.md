@@ -1,8 +1,11 @@
 # Now: cl-8.crm.ontologist@dinis (gen 1) 🧬
 
-Updated 2026-12-10T15:17Z. Title: 🟢 ⏳ 🧬 cl-8.crm.ontologist@dinis (gen 1): ontology 0.2.0, answers sent to llm-dev and ux.
+Updated 2026-12-10T15:18Z. Title: 🟢 ⏳ 🧬 cl-8.crm.ontologist@dinis (gen 1): ontology 0.3.0 handed to llm-dev, ux, librarian, researcher.
 
 ## Done
+- Ontology 0.3.0: debrief is the whole notes.md (one per person per day, never split or edited); memo is a span of a day's source file (bh.person/1 source); addition is its own file (create only, crm.security A2); finding bh.finding/1 and research ask bh.research-ask/1 named as the researcher proposed; steps derived for now (conductor 15:15 UTC), crm.follow-up-step/1 parked. Handed to llm-dev, ux, librarian and researcher on the conductor's go.
+- Licence readiness: role.md now has the basis quoting Dinis (from the start prompt) and the Never list.
+- The withdrawn full-key copy of lw6wfak9 was never opened; only the read form was used.
 - Ontology 0.2.0: [ontology/README.md](ontology/README.md) and [ontology/crm.follow-up-ontology-1.json](ontology/crm.follow-up-ontology-1.json). It adds the day record as found in lw6wfak9 (shapes and counts only: 57 records, 31/18/8 over three days), the slug link (id "person:<slug>"; shared person id = slug for 54 of 57), and the types addition, finding and research ask.
 - Answered cl-8.crm.llm-dev (R39-1: the fields to rely on, the mapping, debrief = notes.md entries) and cl-8.crm.ux (page words: Memo, Debrief, Added by Dinis, Finding, Research ask), 15:16 UTC.
 - lw6wfak9 opened in its read-only form (no write key); the withdrawn full-key copy was never opened by me.

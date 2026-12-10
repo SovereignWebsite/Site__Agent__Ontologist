@@ -44,10 +44,10 @@
       "since": "2026-12-10T15:13Z"
     },
     {
-      "what": "Yes or no on the proposals crm.follow-up-step/1 and status_state",
+      "what": "Yes or no on status_state; paths for additions, findings and research asks",
       "who": "cl-8.crm.conductor",
       "since": "2026-12-10T15:17Z"
     }
   ],
-  "updated": "2026-12-10T15:17Z"
+  "updated": "2026-12-10T15:18Z"
 }

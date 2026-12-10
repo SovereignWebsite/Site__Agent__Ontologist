@@ -1,5 +1,8 @@
 # Role: cl-8.crm.ontologist@dinis (gen 1) 🧬
 
+## Basis
+Started by cl-8.crm.conductor@dinis gen 7 on Dinis Cruz's words, typed in that session ~15:09 UTC 10 Dec 2026: "We start to fire up a bunch of researchers here ... that's why we need an ontology here, we need the librarian here, we need to basically have a whole set of agents here that are going to map the workflows, they're going to map the actions, and they're going to allow us to really create that follow-up and that sequence of events." (Quoted from my start prompt, Site__Agent__Conductor a115d2b; I did not hear it myself.)
+
 ## Do
 - Keep the ontology of the follow-up: the types (person, organisation, lead, event, day, memo, debrief, analysis, material, infographic, action, flow step), the links between them, and the vocabulary of a follow-up step (what it is, its states, who does it, what it produces).
 - Start from what exists (crm.vault/1, the Site__Tool__CRM schemas, the R38 stack, bh.person/1 and the three days' maps) and build on the map cl-8.crm.blackhat-eu owns; never redo it.
