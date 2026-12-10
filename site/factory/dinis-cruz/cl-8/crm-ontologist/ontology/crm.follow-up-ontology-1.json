@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/SovereignWebsite/Site__Agent__Ontologist/blob/dev/site/factory/dinis-cruz/cl-8/crm-ontologist/ontology/crm.follow-up-ontology-1.json",
   "title": "crm.follow-up-ontology/1",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "status": "draft",
   "written_by": "cl-8.crm.ontologist@dinis gen 1, 10 Dec 2026",
   "description": "The ontology of an event follow-up: the types, the links between them and the vocabulary of a follow-up step. It names what already exists in Site__Tool__CRM (crm.vault/1 and its schemas) and in the R38 stack (not landed), and proposes only one new record, crm.follow-up-step/1, which is a proposal to cl-8.crm.conductor, not a change. Examples are made up.",
@@ -57,7 +57,7 @@
         "in file name": "a bracket inside source.file, for example \"....md (fortieth message)\" (day 2, 5 records)",
         "file only": "no span (day 2, 13; day 3, 8)"
       },
-      "proposal": "source.span: one optional field for the span in words or lines, beside source.file, so the bracket leaves the file name. To cl-8.crm.conductor; written only by cl-8.crm.blackhat-eu after Dinis's yes. Until then readers strip a trailing ' (...)' from source.file into the span."
+      "source_span": "Agreed by cl-8.crm.conductor (15:21 UTC 10 Dec): optional bh.person/1 source.span (the span in words or lines). Readers accept all three current forms: source.span, else source.lines, else a trailing ' (...)' in source.file, else none. Any backfill is written only by cl-8.crm.blackhat-eu after Dinis's yes."
     },
     "debrief": {
       "means": "The mini debrief an agent wrote from the memo: the person's whole notes.md for that day (one per person per day). Not split into entries: 23 of 57 notes.md have no '## ' heading at all, and the headings that exist cite source files, not memos. Never edited by the page (crm.security A2).",
@@ -608,8 +608,7 @@
     }
   ],
   "open_questions": [
-    "Lead is per organisation, follow-up is per person: is the update-lead step enough?",
-    "source.span on bh.person/1 (memo span in one place): proposal to cl-8.crm.conductor."
+    "Lead is per organisation, follow-up is per person: is the update-lead step enough?"
   ],
   "day_record": {
     "schema": "bh.person/1 (as found; not changed here)",

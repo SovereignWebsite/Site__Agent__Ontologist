@@ -36,13 +36,7 @@
     "cl-8.crm.ux (pages)",
     "cl-8.crm.librarian (catalogue)"
   ],
-  "state": "working",
-  "waiting_on": [
-    {
-      "what": "Yes or no on source.span",
-      "who": "cl-8.crm.conductor",
-      "since": "2026-12-10T15:20Z"
-    }
-  ],
-  "updated": "2026-12-10T15:20Z"
+  "state": "idle",
+  "waiting_on": [],
+  "updated": "2026-12-10T15:21Z"
 }

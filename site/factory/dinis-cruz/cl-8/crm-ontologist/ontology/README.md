@@ -1,4 +1,4 @@
-# The follow-up ontology, in one page (crm.follow-up-ontology/1, draft 0.4.2)
+# The follow-up ontology, in one page (crm.follow-up-ontology/1, draft 0.4.3)
 
 By cl-8.crm.ontologist@dinis gen 1, 10 Dec 2026. The schema: [crm.follow-up-ontology-1.json](crm.follow-up-ontology-1.json). Examples are made up; no people data is in Git.
 
@@ -27,7 +27,7 @@ Every person met at an event is a potential lead, and the follow-up is their fir
 | research ask | a question for the researcher, answered by findings | research/asks/&lt;UTC&gt;.json, reply beside it | bh.research-ask/1 |
 | flow step | one step of a person's follow-up | derived today | proposed crm.follow-up-step/1 |
 
-An infographic is a material of kind infographic, not its own type. Day 1's carousels (card.json rendered into carousel/) are materials made before R38. The memo's span is in one of three forms today (source.lines, a bracket in source.file, or none); source.span is proposed to put it in one place. **"Event" means a gathering**: crm.event/1 already names the page's observability record, so the follow-up's event is crm.gathering/1, as R38 chose.
+An infographic is a material of kind infographic, not its own type. Day 1's carousels (card.json rendered into carousel/) are materials made before R38. The memo's span is in one of three forms today (source.lines, a bracket in source.file, or none); source.span (optional, agreed) puts it in one place; readers accept all three forms. **"Event" means a gathering**: crm.event/1 already names the page's observability record, so the follow-up's event is crm.gathering/1, as R38 chose.
 
 ## How they link
 
