@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/SovereignWebsite/Site__Agent__Ontologist/blob/dev/site/factory/dinis-cruz/cl-8/crm-ontologist/ontology/crm.follow-up-ontology-1.json",
   "title": "crm.follow-up-ontology/1",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "status": "draft",
   "written_by": "cl-8.crm.ontologist@dinis gen 1, 10 Dec 2026",
   "description": "The ontology of an event follow-up: the types, the links between them and the vocabulary of a follow-up step. It names what already exists in Site__Tool__CRM (crm.vault/1 and its schemas) and in the R38 stack (not landed), and proposes only one new record, crm.follow-up-step/1, which is a proposal to cl-8.crm.conductor, not a change. Examples are made up.",
@@ -11,7 +11,8 @@
     "Site__Agent__LLM dev site/factory/dinis-cruz/cl-2/crm/llm-dev/patches/ R38-1 to R38-6d (crm.gathering/1, strands, crm.due/1, crm.material-request/1), not landed",
     "Site__Agent__CRM dev site/factory/dinis-cruz/cl-2/blackhat-eu/workflow.md and blackhat-eu-day2/day3-start.md (the day folder layout, bh.person/1, bh.graph/1)",
     "vault lw6wfak9, read only, 10 Dec 2026 ~15:20 UTC: shapes and counts only (57 day records over 3 days: 31, 18, 8)",
-    "cl-8.crm.librarian, 15:20 UTC 10 Dec (Site__Agent__Librarian f08fed7): memo span forms; linkedin.md and card.json placement"
+    "cl-8.crm.librarian, 15:20 UTC 10 Dec (Site__Agent__Librarian f08fed7): memo span forms; linkedin.md and card.json placement",
+    "cl-8.crm.librarian, 15:21 UTC 10 Dec (Site__Agent__Librarian 88c005c): two unplaced files"
   ],
   "types": {
     "person": {
@@ -153,6 +154,12 @@
       "page_word": "Research ask",
       "at": "days/<date>/people/<slug>/research/asks/<UTC>.json (path: conductor's call)",
       "write_rule": "Path accepted as the proposal by cl-8.crm.conductor (15:18 UTC 10 Dec): the ux and researcher shape (Site__Agent__UX a1410b1 section 7). Nothing is written until Dinis says yes, and then only by cl-8.crm.blackhat-eu as single writer."
+    },
+    "plan": {
+      "means": "An internal plan for a next step with a person, not sent and not made for them: an experience to offer (what they would try and see, which agents take part, what to build) or a joint offer's workflow. It feeds follow-up steps and materials.",
+      "schema": "none (markdown)",
+      "at": "days/<date>/people/<slug>/, for example experience.md (day 1), workflow-<topic>.md (day 2)",
+      "page_word": "Plan"
     }
   },
   "links": [
@@ -302,6 +309,20 @@
       "to": "finding",
       "card": "one to many",
       "held_by": "both ways: the finding's ask field and the reply's answer_findings"
+    },
+    {
+      "from": "plan",
+      "rel": "for",
+      "to": "person",
+      "card": "many to one",
+      "held_by": "the person folder"
+    },
+    {
+      "from": "plan",
+      "rel": "leads to",
+      "to": "material, flow step",
+      "card": "one to many",
+      "held_by": "not held yet (by reading)"
     }
   ],
   "strands": {
