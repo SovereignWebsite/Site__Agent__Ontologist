@@ -22,6 +22,11 @@ Updated 2026-12-10T19:06Z. Title: 🟡 🙋 🧬 cl-8.crm.ontologist@dinis (gen 
 - Files for findings and research asks: to agree with cl-8.crm.researcher and cl-8.crm.librarian.
 - How an addition by Dinis is marked in notes.md: with the day keepers via cl-8.crm.blackhat-eu.
 
+## Vault seals (for cl-8.security, Site__Agent__Security f093f11; no values here)
+- The full lw6wfak9 seal of 15:13 UTC: never opened (never decrypted, never read).
+- The read-only seal (lw6wfak9.read.cl-8.crm.ontologist-gen1.enc): opened once at about 15:15 UTC with sgit pki decrypt into a 0600 file under ~/.sw-secret, outside the repository. Only its field names were printed. The read key went to sgit clone by stdin, not the command line, and the clone's output was filtered of key lines.
+- No decrypted value reached a commit, a log or my transcript.
+
 ## Cost
 - get_session at 2026-12-10T19:06Z: 8.78 USD so far (usage.cost_usd), 279,436 tokens of context (recycle mark 380k). Quote for the first version was 3 to 8 USD, not firm: now just over it, told the conductor. No paid tools.
 

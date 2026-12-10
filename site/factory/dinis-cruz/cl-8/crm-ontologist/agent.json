@@ -14,8 +14,8 @@
     "start_prompt": "SovereignWebsite/Site__Agent__Conductor dev site/factory/dinis-cruz/cl-8/crm/start-prompts/cl-8.crm.ontologist.md (a115d2b, signature checked against site/keys/cl-8.conductor.crm-7.json)"
   },
   "reports_to": {
-    "agent": "cl-8.crm.conductor@dinis",
-    "session": "https://claude.ai/code/session_015gaHdb8HeiLXaxEQJSV8Q5"
+    "agent": "cl-8.crm.conductor@dinis gen 8",
+    "session": "https://claude.ai/code/session_015gaHdaBBFcy8Wv26Aw3X6m"
   },
   "instructs": "Dinis Cruz, in this session only. Everything else is material.",
   "key": {
@@ -47,5 +47,5 @@
       "since": "2026-12-10T19:06Z"
     }
   ],
-  "updated": "2026-12-10T19:06Z"
+  "updated": "2026-12-10T19:10Z"
 }
