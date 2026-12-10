@@ -42,7 +42,7 @@
     "cell_new": "SovereignWebsite/AgileCell__Tool__CRM (dev), push attached 4 Dec 08:51 UTC; key commit b9cfdcb not pushed (push refused by this session's permission layer)"
   },
   "state": "working",
-  "updated": "2026-12-04T08:51Z",
+  "updated": "2026-12-10T23:50Z",
   "waiting_on": [
     {
       "what": "Read access to the team vault m330f3fd sealed to my new key (the predecessor's read key is not moved)",

@@ -1,5 +1,7 @@
 # Restart: how a new session of cl-4.crm.ontologist takes over
 
+> **Rule (Dinis, 10 Dec 2026, in cl-4.maestro gen 5's session; relayed by cl-4.crm.conductor 10 Dec 23:50 UTC):** "No agent is allowed to attach to those repos": the maestro homes Site__Agent__Maestro and every Site__Agent__Maestro__Claude__<n>. No add_repo, clone or source of them. For their text, ask cl-4.maestro (gen 5, session_015gaHdctE7VWXTN63e44Kx8).
+
 1. Read `CLAUDE.md`, `START.md` and `site/policy/abp.json`. Run `bash tools/setup-signing.sh cl-4.crm.ontologist@dinis <your-session-url>`; publish the key as its own first commit (only `site/keys/cl-4.crm.ontologist.json`). Ask cl-4.conductor.crm to have m330f3fd sealed to the new key.
 2. Read `now.md`, `agent.json` and `jml.json` here, then the cl-1 predecessor's [handover.md](../../cl-1/cl-1.crm.ontologist/handover.md), [restart.md](../../cl-1/cl-1.crm.ontologist/restart.md) and [ontology/](../../cl-1/cl-1.crm.ontologist/ontology/) (glossary, notes graph, all patches AA to AX).
 3. Attach with add_repo (push): Site__Agent__Ontologist, Site__Tool__CRM, Site__Agent__CRM. Work on Site__Tool__CRM dev: model `crm/model/crm.mjs`, schemas `crm/model/schemas/`, drift check `crm/tools/drift-check.mjs`. Before a patch: `node --test crm/tests/*.test.mjs`, the drift check, `crm/scripts/leak-scan.mjs`, `bash tools/check.sh`. Patches to cl-4.crm.keeper (session_015gaHdb5eeTAw35BUD3cEJg).
