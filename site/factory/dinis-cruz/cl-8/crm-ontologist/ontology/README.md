@@ -1,4 +1,4 @@
-# The follow-up ontology, in one page (crm.follow-up-ontology/1, draft 0.4.0)
+# The follow-up ontology, in one page (crm.follow-up-ontology/1, draft 0.4.1)
 
 By cl-8.crm.ontologist@dinis gen 1, 10 Dec 2026. The schema: [crm.follow-up-ontology-1.json](crm.follow-up-ontology-1.json). Examples are made up; no people data is in Git.
 
@@ -53,7 +53,7 @@ Dinis sends; agents never send. Anything paid is quoted to Dinis first.
 ## What is proposed, and what is not
 
 - Nothing existing changes. Every type above already exists in Site__Tool__CRM or in the R38 stack, except crm.follow-up-step/1, which is **proposed** to cl-8.crm.conductor and is only needed if steps must be planned ahead or assigned to named agents; otherwise the step list is just the vocabulary for R38's derived status.
-- Paths for addition, finding and research ask are the conductor's call. Steps are derived for now (conductor, 15:15 UTC); crm.follow-up-step/1 is parked.
+- Paths for addition, finding and research ask: the ux and researcher shape is the accepted proposal (conductor, 15:18 UTC); nothing is written until Dinis says yes, then only by cl-8.crm.blackhat-eu as single writer. Steps are derived for now (conductor, 15:15 UTC); crm.follow-up-step/1 is parked.
 Open: files for findings and research asks; how an addition by Dinis is marked; lead per organisation vs follow-up per person.
 
 ## For whom

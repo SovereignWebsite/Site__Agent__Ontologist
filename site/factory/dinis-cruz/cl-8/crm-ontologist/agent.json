@@ -36,17 +36,12 @@
     "cl-8.crm.ux (pages)",
     "cl-8.crm.librarian (catalogue)"
   ],
-  "state": "working",
+  "state": "idle",
   "waiting_on": [
     {
       "what": "A context reading (get_session reads 0)",
       "who": "cl-8.crm.conductor",
       "since": "2026-12-10T15:13Z"
-    },
-    {
-      "what": "Paths for additions, findings and research asks",
-      "who": "cl-8.crm.conductor",
-      "since": "2026-12-10T15:17Z"
     }
   ],
   "updated": "2026-12-10T15:19Z"
