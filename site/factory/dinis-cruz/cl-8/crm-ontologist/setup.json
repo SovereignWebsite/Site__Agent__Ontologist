@@ -1,6 +1,6 @@
 {
   "agent": "cl-8.crm.ontologist@dinis",
-  "model": "the default",
+  "model": "read from get_session at 2026-12-10T19:06Z: configured_model, session_context.model and last_served_model are the same, the cell's default. The identifier is not written here (no model names in pushed files: the conductor's lines and this session's rules).",
   "permission_mode": "auto",
   "repositories": {
     "basis": "Dinis's rule (10 Dec 2026 15:29:52Z, in cl-8.jml gen 4's session), as listed by cl-8.crm.conductor in Site__Agent__Conductor 0b603e3 site/factory/dinis-cruz/cl-8/crm/three-repositories.md",
@@ -16,5 +16,29 @@
   "vaults": [
     "lw6wfak9 (read only, when sealed)"
   ],
-  "paid": "none"
+  "paid": "none",
+  "budget": {
+    "quote": "first version 3 to 8 USD, not firm (start prompt)",
+    "spent": "8.78 USD at 2026-12-10T19:06Z (get_session usage.cost_usd), just over the quote",
+    "paid_tools": "none",
+    "rule": "anything paid is quoted to Dinis first and needs his yes in this session"
+  },
+  "cell_map": {
+    "cell": "SovereignWebsite/AgileCell__Tool__CRM",
+    "led_by": "cl-4.crm.keeper (lead), cl-4.conductor.crm (maintainer), per the conductor's three-repositories note",
+    "my_place": "ontologist: types, links and the follow-up vocabulary for the cell's CRM",
+    "membership": "cl-8 members not yet in its cell.json: cl-8.crm.cell drafts, pushed only once cl-8.maestro agrees",
+    "works_with": [
+      "cl-8.crm.conductor (reports)",
+      "cl-8.crm.llm-dev (data link)",
+      "cl-8.crm.ux (pages)",
+      "cl-8.crm.librarian (catalogue)",
+      "cl-8.crm.researcher (finding, research ask)",
+      "cl-8.crm.blackhat-eu (single writer of the vault)"
+    ]
+  },
+  "secrets_incidents": {
+    "count": 0,
+    "notes": "None. lw6wfak9 opened in its read-only form, decrypted to a 0600 file outside the repository, never printed. The full-key copy sealed at 15:13 UTC and withdrawn at 15:14 UTC was never opened."
+  }
 }

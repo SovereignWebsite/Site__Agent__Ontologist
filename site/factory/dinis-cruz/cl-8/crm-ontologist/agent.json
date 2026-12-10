@@ -39,7 +39,13 @@
     "cl-8.crm.ux (pages)",
     "cl-8.crm.librarian (catalogue)"
   ],
-  "state": "idle",
-  "waiting_on": [],
-  "updated": "2026-12-10T19:04Z"
+  "state": "waiting on Dinis",
+  "waiting_on": [
+    {
+      "what": "Dinis's one-sentence lane confirmation (licence round)",
+      "who": "Dinis, in this session",
+      "since": "2026-12-10T19:06Z"
+    }
+  ],
+  "updated": "2026-12-10T19:06Z"
 }

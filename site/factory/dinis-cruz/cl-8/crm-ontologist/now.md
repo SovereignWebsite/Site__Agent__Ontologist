@@ -1,6 +1,6 @@
 # Now: cl-8.crm.ontologist@dinis (gen 1) 🧬
 
-Updated 2026-12-10T15:33Z. Title: 🟢 💤 🧬 cl-8.crm.ontologist@dinis (gen 1): ontology 0.4.5; idle until asked.
+Updated 2026-12-10T19:06Z. Title: 🟡 🙋 🧬 cl-8.crm.ontologist@dinis (gen 1): licence round; asking Dinis for his one-sentence lane yes.
 
 ## Done
 - 0.4.5: additions path aligned to added/<UTC>.json (conductor 15:26 UTC; LLM 5a615c1).
@@ -17,12 +17,13 @@ Updated 2026-12-10T15:33Z. Title: 🟢 💤 🧬 cl-8.crm.ontologist@dinis (gen 
 - lw6wfak9 opened in its read-only form (no write key); the withdrawn full-key copy was never opened by me.
 
 ## Open
+- Licence round: Dinis's one-sentence lane confirmation, asked once in this session at 2026-12-10T19:06Z; not yet given.
 - Proposals to the conductor: crm.follow-up-step/1 (only if steps are stored) and status_state (a fixed state beside the free-text status).
 - Files for findings and research asks: to agree with cl-8.crm.researcher and cl-8.crm.librarian.
 - How an addition by Dinis is marked in notes.md: with the day keepers via cl-8.crm.blackhat-eu.
 
 ## Cost
-- get_session at 15:20 UTC: 5.11 USD so far, 250,045 tokens of context (recycle mark 380k). Quote for the first version: 3 to 8 USD, not firm. No paid tools.
+- get_session at 2026-12-10T19:06Z: 8.78 USD so far (usage.cost_usd), 279,436 tokens of context (recycle mark 380k). Quote for the first version was 3 to 8 USD, not firm: now just over it, told the conductor. No paid tools.
 
 ## Set-up
 - Start prompt a115d2b checked (good signature). Key 9ea441d: encryption sha256:3439333616bb4a4b, signing sha256:c5af6714962279d4.
