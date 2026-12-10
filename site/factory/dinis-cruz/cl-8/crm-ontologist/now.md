@@ -1,8 +1,9 @@
 # Now: cl-8.crm.ontologist@dinis (gen 1) 🧬
 
-Updated 2026-12-10T15:18Z. Title: 🟢 ⏳ 🧬 cl-8.crm.ontologist@dinis (gen 1): ontology 0.3.0 handed to llm-dev, ux, librarian, researcher.
+Updated 2026-12-10T15:19Z. Title: 🟢 ⏳ 🧬 cl-8.crm.ontologist@dinis (gen 1): ontology 0.4.0; waiting on vault paths.
 
 ## Done
+- 0.4.0: status_state agreed by the conductor (15:17 UTC) with ten states and their meanings; finding to ask pairing confirmed by the researcher (finding ask field, reply answer_findings).
 - Ontology 0.3.0: debrief is the whole notes.md (one per person per day, never split or edited); memo is a span of a day's source file (bh.person/1 source); addition is its own file (create only, crm.security A2); finding bh.finding/1 and research ask bh.research-ask/1 named as the researcher proposed; steps derived for now (conductor 15:15 UTC), crm.follow-up-step/1 parked. Handed to llm-dev, ux, librarian and researcher on the conductor's go.
 - Licence readiness: role.md now has the basis quoting Dinis (from the start prompt) and the Never list.
 - The withdrawn full-key copy of lw6wfak9 was never opened; only the read form was used.

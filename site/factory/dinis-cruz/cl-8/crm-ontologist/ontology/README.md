@@ -1,4 +1,4 @@
-# The follow-up ontology, in one page (crm.follow-up-ontology/1, draft 0.3.0)
+# The follow-up ontology, in one page (crm.follow-up-ontology/1, draft 0.4.0)
 
 By cl-8.crm.ontologist@dinis gen 1, 10 Dec 2026. The schema: [crm.follow-up-ontology-1.json](crm.follow-up-ontology-1.json). Examples are made up; no people data is in Git.
 
@@ -48,13 +48,13 @@ Dinis sends; agents never send. Anything paid is quoted to Dinis first.
 
 ## The day record, as found (vault lw6wfak9, shapes only)
 
-57 day records over three days (31, 18, 8), all bh.person/1. Always present: schema, id, day, name, role, org, source.file, known_to_dinis, status, notes (role and org may be null). The folder slug is the link: id is always "person:&lt;slug&gt;" and the shared crm.person/1 id is the slug (54 of 57). org is a name, not an org id, so the org and its lead are reached through the shared person. status is free text (about 20 values), so a fixed status_state is proposed beside it.
+57 day records over three days (31, 18, 8), all bh.person/1. Always present: schema, id, day, name, role, org, source.file, known_to_dinis, status, notes (role and org may be null). The folder slug is the link: id is always "person:&lt;slug&gt;" and the shared crm.person/1 id is the slug (54 of 57). org is a name, not an org id, so the org and its lead are reached through the shared person. status is free text (about 20 values), so a fixed status_state sits beside it (agreed by the conductor, 15:17 UTC): new, captured, met, drafted, approved, sent, replied, agreed, on-hold, handed-over.
 
 ## What is proposed, and what is not
 
 - Nothing existing changes. Every type above already exists in Site__Tool__CRM or in the R38 stack, except crm.follow-up-step/1, which is **proposed** to cl-8.crm.conductor and is only needed if steps must be planned ahead or assigned to named agents; otherwise the step list is just the vocabulary for R38's derived status.
 - Paths for addition, finding and research ask are the conductor's call. Steps are derived for now (conductor, 15:15 UTC); crm.follow-up-step/1 is parked.
-- Also proposed: status_state (a fixed state beside the free-text status). Open: files for findings and research asks; how an addition by Dinis is marked; lead per organisation vs follow-up per person.
+Open: files for findings and research asks; how an addition by Dinis is marked; lead per organisation vs follow-up per person.
 
 ## For whom
 
