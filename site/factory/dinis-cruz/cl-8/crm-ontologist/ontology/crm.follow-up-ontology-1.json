@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/SovereignWebsite/Site__Agent__Ontologist/blob/dev/site/factory/dinis-cruz/cl-8/crm-ontologist/ontology/crm.follow-up-ontology-1.json",
   "title": "crm.follow-up-ontology/1",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "status": "draft",
   "written_by": "cl-8.crm.ontologist@dinis gen 1, 10 Dec 2026",
   "description": "The ontology of an event follow-up: the types, the links between them and the vocabulary of a follow-up step. It names what already exists in Site__Tool__CRM (crm.vault/1 and its schemas) and in the R38 stack (not landed), and proposes only one new record, crm.follow-up-step/1, which is a proposal to cl-8.crm.conductor, not a change. Examples are made up.",
@@ -10,7 +10,8 @@
     "Site__Tool__CRM dev crm/model/schemas/ (crm.person/1, crm.org/1, crm.lead/1, crm.action/1, crm.flow/1, crm.event/1)",
     "Site__Agent__LLM dev site/factory/dinis-cruz/cl-2/crm/llm-dev/patches/ R38-1 to R38-6d (crm.gathering/1, strands, crm.due/1, crm.material-request/1), not landed",
     "Site__Agent__CRM dev site/factory/dinis-cruz/cl-2/blackhat-eu/workflow.md and blackhat-eu-day2/day3-start.md (the day folder layout, bh.person/1, bh.graph/1)",
-    "vault lw6wfak9, read only, 10 Dec 2026 ~15:20 UTC: shapes and counts only (57 day records over 3 days: 31, 18, 8)"
+    "vault lw6wfak9, read only, 10 Dec 2026 ~15:20 UTC: shapes and counts only (57 day records over 3 days: 31, 18, 8)",
+    "cl-8.crm.librarian, 15:20 UTC 10 Dec (Site__Agent__Librarian f08fed7): memo span forms; linkedin.md and card.json placement"
   ],
   "types": {
     "person": {
@@ -50,7 +51,13 @@
       "schema": "none (a source file)",
       "at": "days/<date>/sources/<file>, span given by bh.person/1 source",
       "key": "the file name",
-      "page_word": "Memo"
+      "page_word": "Memo",
+      "span_forms": {
+        "lines": "source.lines (day 1, 31 records)",
+        "in file name": "a bracket inside source.file, for example \"....md (fortieth message)\" (day 2, 5 records)",
+        "file only": "no span (day 2, 13; day 3, 8)"
+      },
+      "proposal": "source.span: one optional field for the span in words or lines, beside source.file, so the bracket leaves the file name. To cl-8.crm.conductor; written only by cl-8.crm.blackhat-eu after Dinis's yes. Until then readers strip a trailing ' (...)' from source.file into the span."
     },
     "debrief": {
       "means": "The mini debrief an agent wrote from the memo: the person's whole notes.md for that day (one per person per day). Not split into entries: 23 of 57 notes.md have no '## ' heading at all, and the headings that exist cite source files, not memos. Never edited by the page (crm.security A2).",
@@ -61,7 +68,7 @@
       "page_word": "Debrief"
     },
     "analysis": {
-      "means": "Research an agent wrote before the researcher lane: day 1 files such as journalist.md, card.json, linkedin.md, and day 2 article-*.md, interview-*.md. New research is findings.",
+      "means": "Research an agent wrote before the researcher lane: day 1 journalist.md; day 2 article-*.md and interview-*.md. New research is findings.",
       "schema": "none yet (markdown files in the person folder); a gap, see open questions",
       "at": "days/<date>/people/<slug>/ (file names to confirm per day)",
       "key": "the file path"
@@ -74,9 +81,11 @@
       "kinds": [
         "infographic",
         "deck",
-        "page"
+        "page",
+        "carousel (day 1, before R38)"
       ],
-      "strand": "materials"
+      "strand": "materials",
+      "also": "Before R38, day 1 made carousels: card.json (its content) rendered into carousel/ (PNG and PDF) by tools/carousel.cjs. Read as a material of kind carousel, made without a request."
     },
     "infographic": {
       "means": "A material of kind infographic. Not its own type.",
@@ -89,7 +98,7 @@
       "strand": "articles"
     },
     "draft": {
-      "means": "A follow-up message waiting for Dinis's approval. Dinis sends; agents never send.",
+      "means": "A follow-up message waiting for Dinis's approval, by channel: draft.md and draft-<topic>.md (email), linkedin.md and linkedin-individual.md (LinkedIn note), email-individual.md, draft-second.md. Dinis sends; agents never send.",
       "schema": "none (markdown); outbox drafts with sign-off in the CRM",
       "at": "days/<date>/people/<slug>/draft.md, draft-second.md",
       "strand": "follow-up"
@@ -599,7 +608,8 @@
     }
   ],
   "open_questions": [
-    "Lead is per organisation, follow-up is per person: is the update-lead step enough?"
+    "Lead is per organisation, follow-up is per person: is the update-lead step enough?",
+    "source.span on bh.person/1 (memo span in one place): proposal to cl-8.crm.conductor."
   ],
   "day_record": {
     "schema": "bh.person/1 (as found; not changed here)",

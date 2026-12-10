@@ -1,4 +1,4 @@
-# The follow-up ontology, in one page (crm.follow-up-ontology/1, draft 0.4.1)
+# The follow-up ontology, in one page (crm.follow-up-ontology/1, draft 0.4.2)
 
 By cl-8.crm.ontologist@dinis gen 1, 10 Dec 2026. The schema: [crm.follow-up-ontology-1.json](crm.follow-up-ontology-1.json). Examples are made up; no people data is in Git.
 
@@ -20,14 +20,14 @@ Every person met at an event is a potential lead, and the follow-up is their fir
 | analysis | research on a person, organisation or topic | people/&lt;slug&gt;/ | none yet (a gap) |
 | material | an infographic, deck or page made for a person | crm/materials/&lt;event&gt;/&lt;slug&gt;/&lt;id&gt;.json | crm.material-request/1 (R38) |
 | article | a public link proposed for the follow-up | people/&lt;slug&gt;/ | R38-5 |
-| draft | a message waiting for Dinis | people/&lt;slug&gt;/draft.md | markdown; outbox sign-off |
+| draft | a message waiting for Dinis, by channel (email, LinkedIn) | draft*.md, linkedin*.md, email-*.md | markdown; outbox sign-off |
 | action | something done with a contact, logged | crm/actions/&lt;id&gt;.json | crm.action/1 |
 | addition | what Dinis (or a named agent) adds later | its own file beside notes.md | proposed bh.addition/1 |
 | finding | one researcher's result, with its sources | people/&lt;slug&gt;/research/&lt;n&gt;.json | bh.finding/1 (researcher's) |
 | research ask | a question for the researcher, answered by findings | research/asks/&lt;UTC&gt;.json, reply beside it | bh.research-ask/1 |
 | flow step | one step of a person's follow-up | derived today | proposed crm.follow-up-step/1 |
 
-An infographic is a material of kind infographic, not its own type. **"Event" means a gathering**: crm.event/1 already names the page's observability record, so the follow-up's event is crm.gathering/1, as R38 chose.
+An infographic is a material of kind infographic, not its own type. Day 1's carousels (card.json rendered into carousel/) are materials made before R38. The memo's span is in one of three forms today (source.lines, a bracket in source.file, or none); source.span is proposed to put it in one place. **"Event" means a gathering**: crm.event/1 already names the page's observability record, so the follow-up's event is crm.gathering/1, as R38 chose.
 
 ## How they link
 
