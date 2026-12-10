@@ -1,0 +1,9 @@
+{
+  "agent": "cl-8.crm.ontologist@dinis",
+  "model": "the default",
+  "permission_mode": "auto",
+  "repositories": ["SovereignWebsite/Site__Agent__Ontologist (attached, push)", "SovereignWebsite/Site__Tool__CRM (clone, read)", "SovereignWebsite/Site__Agent__CRM (clone, read)", "SovereignWebsite/Site__Agent__LLM (clone, read: the R38 stack)", "SovereignWebsite/Site__Agent__Conductor (clone, read)"],
+  "tools": "sgit-ai 0.27.0 and openssh-client installed by tools/setup-signing.sh",
+  "vaults": ["lw6wfak9 (read only, when sealed)"],
+  "paid": "none"
+}

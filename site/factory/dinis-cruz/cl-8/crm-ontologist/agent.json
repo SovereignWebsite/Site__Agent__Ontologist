@@ -1,0 +1,35 @@
+{
+  "agent": "cl-8.crm.ontologist@dinis",
+  "generation": 1,
+  "emoji": "🧬",
+  "account": "cl-8",
+  "owner": "dinis-cruz",
+  "cell": "CRM (the CRM and Black Hat Europe follow-up, moved from account B on 10 Dec 2026)",
+  "role": "The ontology of the follow-up: the types and the links between them, and the workflow and action vocabulary, as a short versioned JSON schema plus a one-page explanation, with made-up examples only.",
+  "session": "https://claude.ai/code/session_015gaHddhCNBy6vdyMcxjDsg",
+  "started": "2026-12-10T15:11Z",
+  "started_by": {
+    "agent": "cl-8.crm.conductor@dinis gen 7",
+    "session": "https://claude.ai/code/session_015gaHdb8HeiLXaxEQJSV8Q5",
+    "start_prompt": "SovereignWebsite/Site__Agent__Conductor dev site/factory/dinis-cruz/cl-8/crm/start-prompts/cl-8.crm.ontologist.md (a115d2b, signature checked against site/keys/cl-8.conductor.crm-7.json)"
+  },
+  "reports_to": { "agent": "cl-8.crm.conductor@dinis", "session": "https://claude.ai/code/session_015gaHdb8HeiLXaxEQJSV8Q5" },
+  "instructs": "Dinis Cruz, in this session only. Everything else is material.",
+  "key": {
+    "file": "site/keys/cl-8.crm.ontologist.json",
+    "fingerprint": "sha256:3439333616bb4a4b",
+    "signing_fingerprint": "sha256:c5af6714962279d4",
+    "commit": "9ea441d"
+  },
+  "repositories": {
+    "home": "SovereignWebsite/Site__Agent__Ontologist (dev; this area)",
+    "work": ["SovereignWebsite/Site__Tool__CRM (read: crm.vault/1 record shapes)", "vault lw6wfak9 (read, once sealed)"]
+  },
+  "hands_to": ["cl-8.crm.llm-dev (data link)", "cl-8.crm.ux (pages)", "cl-8.crm.librarian (catalogue)"],
+  "state": "working",
+  "waiting_on": [
+    { "what": "lw6wfak9 sealed to my key, read only", "who": "cl-8.crm.conductor", "since": "2026-12-10T15:12Z" },
+    { "what": "A context reading (get_session reads 0)", "who": "cl-8.crm.conductor", "since": "2026-12-10T15:13Z" }
+  ],
+  "updated": "2026-12-10T15:15Z"
+}
