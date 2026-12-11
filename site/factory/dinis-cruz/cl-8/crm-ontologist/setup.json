@@ -76,5 +76,5 @@
     ],
     "never_opened": "the full lw6wfak9 seal of 15:13 UTC, withdrawn at 15:14"
   },
-  "compact_hook": "drafted in proposals/home-hook/, not installed: needs Dinis's yes (ABP)"
+  "compact_hook": "drafted in proposals/home-hook/; installed by cl-8.infra after cl-8.decisions' check (not by me)"
 }

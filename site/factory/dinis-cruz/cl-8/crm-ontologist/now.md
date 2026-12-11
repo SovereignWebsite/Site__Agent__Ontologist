@@ -17,7 +17,7 @@ Updated 2026-12-10T19:06Z. Title: 🟡 🙋 🧬 cl-8.crm.ontologist@dinis (gen 
 - lw6wfak9 opened in its read-only form (no write key); the withdrawn full-key copy was never opened by me.
 
 ## Open
-- Compact hook (Dinis's rule, 11 Dec 10:44:10Z): drafted in proposals/home-hook/ at 2026-12-11T10:47Z; installing .claude/settings.json and tools/after-compact.sh needs Dinis's yes in this session (ABP allows only site/**, docs/**, README.md). Recycle mark is now 600k.
+- Compact hook: cl-8.infra installs it in this home after cl-8.decisions checks it against Dinis's words (cl-8.maestro gen 15's route, relayed by the conductor at 10:47 UTC). My draft stays in proposals/home-hook/; the ask to Dinis was withdrawn at 2026-12-11T10:47Z. Recycle mark is now 600k.
 - Licence round: Dinis's one-sentence lane confirmation, asked once in this session at 2026-12-10T19:06Z; not yet given.
 - Proposals to the conductor: crm.follow-up-step/1 (only if steps are stored) and status_state (a fixed state beside the free-text status).
 - Files for findings and research asks: to agree with cl-8.crm.researcher and cl-8.crm.librarian.

@@ -45,11 +45,6 @@
       "what": "Dinis's one-sentence lane confirmation (licence round)",
       "who": "Dinis, in this session",
       "since": "2026-12-10T19:06Z"
-    },
-    {
-      "what": "Yes to install the compact hook (.claude/settings.json, tools/after-compact.sh)",
-      "who": "Dinis, in this session",
-      "since": "2026-12-11T10:47Z"
     }
   ],
   "updated": "2026-12-11T10:47Z"
