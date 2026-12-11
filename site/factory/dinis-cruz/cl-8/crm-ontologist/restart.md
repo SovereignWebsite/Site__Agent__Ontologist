@@ -9,7 +9,8 @@
 5. Every commit signed, trailers `Agent:` and `Claude-Session:`; agent.json `updated` from `date -u`; now.md in the same commit.
 
 ## Compaction and recycling
-- Read get_session (external_metadata.context_usage.used_tokens) at each turn start.
-- Default agent: at 380k, put ♻️ in the title, write a hand-over at the top of this file, and tell cl-8.crm.conductor, which starts the successor.
-- If Dinis is actively working in this session, compact rather than recycle, then reload from this file, now.md and agent.json.
+- Rule from Dinis, 11 Dec 2026 10:44:10Z (event fcfe734a; Site__Agent__Maestro CLAUDE.md e2afb83, relayed by cl-8.crm.conductor gen 8): no new generation before 600k context, as long as compaction has not happened. Replaces the 380k mark.
+- Read get_session (external_metadata.context_usage.used_tokens) at each turn start. At 600k, or once a compaction has happened, put ♻️ in the title, write a hand-over at the top of this file and tell cl-8.crm.conductor, which starts the successor.
+- If Dinis is actively working in this session, compact rather than recycle, then reload from this file, now.md, setup.json and role.md.
+- The SessionStart "compact" hook for this home is drafted in proposals/home-hook/ and waits for Dinis's yes (ABP: .claude/ and tools/ are outside what an agent may change).
 - If get_session reads 0, write "unknown" in now.md and ask the conductor for a reading.

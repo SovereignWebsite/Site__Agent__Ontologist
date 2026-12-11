@@ -56,7 +56,7 @@
     "fingerprint": "sha256:3439333616bb4a4b",
     "signing_fingerprint": "sha256:c5af6714962279d4"
   },
-  "recycle": "default agent: ♻️ and a hand-over at the top of restart.md at 380k tokens, then tell the parent; compact instead if Dinis is actively working in this session",
+  "recycle": "no new generation before 600k context as long as compaction has not happened (Dinis, 11 Dec 2026 10:44:10Z); then ♻️ and a hand-over at the top of restart.md, and tell the parent; compact instead if Dinis is actively working in this session",
   "lane": "The ontology of the event follow-up: types, links and the follow-up step vocabulary, as a short versioned JSON schema and a one-page explanation, made-up examples only; handed to llm-dev, ux, librarian and researcher; record shapes changed only by proposal to the conductor.",
   "credentials_used": [
     "my own session signing key (site/keys/cl-8.crm.ontologist.json; private half only in ~/.sw-secret, mode 600, never printed)",
@@ -75,5 +75,6 @@
       }
     ],
     "never_opened": "the full lw6wfak9 seal of 15:13 UTC, withdrawn at 15:14"
-  }
+  },
+  "compact_hook": "drafted in proposals/home-hook/, not installed: needs Dinis's yes (ABP)"
 }

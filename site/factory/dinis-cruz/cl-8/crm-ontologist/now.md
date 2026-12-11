@@ -17,6 +17,7 @@ Updated 2026-12-10T19:06Z. Title: 🟡 🙋 🧬 cl-8.crm.ontologist@dinis (gen 
 - lw6wfak9 opened in its read-only form (no write key); the withdrawn full-key copy was never opened by me.
 
 ## Open
+- Compact hook (Dinis's rule, 11 Dec 10:44:10Z): drafted in proposals/home-hook/ at 2026-12-11T10:47Z; installing .claude/settings.json and tools/after-compact.sh needs Dinis's yes in this session (ABP allows only site/**, docs/**, README.md). Recycle mark is now 600k.
 - Licence round: Dinis's one-sentence lane confirmation, asked once in this session at 2026-12-10T19:06Z; not yet given.
 - Proposals to the conductor: crm.follow-up-step/1 (only if steps are stored) and status_state (a fixed state beside the free-text status).
 - Files for findings and research asks: to agree with cl-8.crm.researcher and cl-8.crm.librarian.
@@ -29,7 +30,7 @@ Updated 2026-12-10T19:06Z. Title: 🟡 🙋 🧬 cl-8.crm.ontologist@dinis (gen 
 - Cleaned at 2026-12-10T19:14Z (key policy rule 8): the decrypted key file, the working clone and its .sg_vault deleted; no sgit output kept in any log. I hold no vault key now.
 
 ## Cost
-- get_session at 2026-12-10T19:06Z: 8.78 USD so far (usage.cost_usd), 279,436 tokens of context (recycle mark 380k). Quote for the first version was 3 to 8 USD, not firm: now just over it, told the conductor. No paid tools.
+- get_session at 2026-12-10T19:06Z: 8.78 USD so far (usage.cost_usd), 279,436 tokens of context (recycle mark now 600k). Quote for the first version was 3 to 8 USD, not firm: now just over it, told the conductor. No paid tools.
 
 ## Set-up
 - Start prompt a115d2b checked (good signature). Key 9ea441d: encryption sha256:3439333616bb4a4b, signing sha256:c5af6714962279d4.
